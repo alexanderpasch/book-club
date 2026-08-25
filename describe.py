@@ -14,6 +14,10 @@ from typing import Optional
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
+# The Railway variable is named Open_Router, so accept that as well as the
+# conventional name rather than making anyone rename a working variable.
+API_KEY_VARS = ("OPENROUTER_API_KEY", "Open_Router", "OPEN_ROUTER")
+
 # Vendor-namespaced or OpenRouter 404s the slug.
 DESCRIBE_MODEL = os.getenv("BOOK_CLUB_DESCRIBE_MODEL", "anthropic/claude-sonnet-5")
 
@@ -108,6 +112,15 @@ def clean_description(text: str) -> Optional[str]:
     return cleaned
 
 
+def read_api_key() -> Optional[str]:
+    """First OpenRouter key found among the accepted variable names."""
+    for name in API_KEY_VARS:
+        value = (os.getenv(name) or "").strip()
+        if value:
+            return value
+    return None
+
+
 class DescribeError(Exception):
     """Carries a message that is safe and useful to show a person."""
 
@@ -122,7 +135,7 @@ async def generate_description(
     message on any failure -- the caller turns that into an HTTP error."""
     import httpx
 
-    key = api_key if api_key is not None else os.getenv("OPENROUTER_API_KEY")
+    key = api_key if api_key is not None else read_api_key()
     if not key:
         raise DescribeError(
             "Description writing is not set up yet. It needs an OpenRouter key on the server."

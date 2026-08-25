@@ -124,7 +124,8 @@ class GenerateDescriptionTest(unittest.TestCase):
 
     def test_missing_key_is_a_clear_error(self):
         with mock.patch.dict(os.environ, {}, clear=False):
-            os.environ.pop("OPENROUTER_API_KEY", None)
+            for name in describe.API_KEY_VARS:
+                os.environ.pop(name, None)
             with self.assertRaises(describe.DescribeError) as ctx:
                 self._run(describe.generate_description("Whale", "Cheon"))
         self.assertIn("OpenRouter key", str(ctx.exception))
@@ -164,6 +165,45 @@ class GenerateDescriptionTest(unittest.TestCase):
 
     def test_model_slug_is_vendor_namespaced(self):
         self.assertIn("/", describe.DESCRIBE_MODEL)
+
+
+class ReadApiKeyTest(unittest.TestCase):
+    """Railway holds the key under Open_Router, not the conventional name."""
+
+    def _clear(self):
+        for name in describe.API_KEY_VARS:
+            os.environ.pop(name, None)
+
+    def test_reads_the_conventional_name(self):
+        with mock.patch.dict(os.environ, {}, clear=False):
+            self._clear()
+            os.environ["OPENROUTER_API_KEY"] = "abc"
+            self.assertEqual(describe.read_api_key(), "abc")
+
+    def test_reads_the_railway_name(self):
+        with mock.patch.dict(os.environ, {}, clear=False):
+            self._clear()
+            os.environ["Open_Router"] = "xyz"
+            self.assertEqual(describe.read_api_key(), "xyz")
+
+    def test_conventional_name_wins_when_both_are_set(self):
+        with mock.patch.dict(os.environ, {}, clear=False):
+            self._clear()
+            os.environ["OPENROUTER_API_KEY"] = "abc"
+            os.environ["Open_Router"] = "xyz"
+            self.assertEqual(describe.read_api_key(), "abc")
+
+    def test_blank_value_counts_as_unset(self):
+        with mock.patch.dict(os.environ, {}, clear=False):
+            self._clear()
+            os.environ["OPENROUTER_API_KEY"] = "   "
+            os.environ["Open_Router"] = "xyz"
+            self.assertEqual(describe.read_api_key(), "xyz")
+
+    def test_none_set_returns_none(self):
+        with mock.patch.dict(os.environ, {}, clear=False):
+            self._clear()
+            self.assertIsNone(describe.read_api_key())
 
 
 class DescribeRouteTest(unittest.TestCase):

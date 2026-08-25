@@ -72,6 +72,10 @@ you never touch real ballots.
 - Admin routes are gated by `?password=` against `BALLOT_PASSWORD`, checked with
   `_require_password()`. Every new admin route uses it.
 - Errors shown to people are plain and actionable, never technical.
+- The OpenRouter key is read by `describe.read_api_key()`, which accepts
+  `OPENROUTER_API_KEY` **or** `Open_Router` — the Railway service uses the latter.
+  Never read the key with a bare `os.getenv("OPENROUTER_API_KEY")`; it will be empty
+  in production and the feature will look broken.
 - LLM calls go through `describe.py` (OpenRouter). The model slug is an env var
   (`BOOK_CLUB_DESCRIBE_MODEL`) — never hardcode one at a call site. A generated
   description is always a draft a human edits before saving; never write one straight

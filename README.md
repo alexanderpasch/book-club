@@ -52,7 +52,7 @@ python3 -m unittest discover -p 'test_*.py' -v
 | `ADMIN_SEED_TOKEN` | Token for one-shot `POST /_admin/seed` migration endpoint | unset (endpoint disabled) |
 | `DATABASE_URL` | Override DB URL (otherwise SQLite at `$RAILWAY_VOLUME_MOUNT_PATH/book_club.db`) | unset |
 | `BOOK_CLUB_DB_PATH` | Override SQLite path directly | unset |
-| `OPENROUTER_API_KEY` | Writes book descriptions (*Write it for me* in the admin book form). Unset = the button returns a plain "not set up" message | unset |
+| `OPENROUTER_API_KEY` | Writes book descriptions (*Write it for me* in the admin book form). Also read from `Open_Router` / `OPEN_ROUTER`, which is what the Railway service actually uses. Unset = the button returns a plain "not set up" message | unset |
 | `BOOK_CLUB_DESCRIBE_MODEL` | Model slug for that. Must be vendor-namespaced or OpenRouter 404s it | `anthropic/claude-sonnet-5` |
 
 ## Routes
