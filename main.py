@@ -25,6 +25,7 @@ Routes:
   GET  /vote/history/{id}     → full frozen snapshot of a past round
   PUT  /vote/history/{id}?password    → rename a past round (admin)
   DELETE /vote/history/{id}?password  → delete a past round (admin)
+  POST /vote/history/{id}/copy?password → copy that round's books onto the ballot (admin)
   GET  /vote/cards            → list waiting-room cards
   POST /vote/cards            → create a card
   DELETE /vote/cards/{id}     → delete a card
@@ -46,6 +47,7 @@ from pydantic import BaseModel
 from database import (
     add_book,
     add_vote_card,
+    copy_round_books,
     delete_ballot_by_name,
     delete_book,
     delete_round,
@@ -390,6 +392,31 @@ async def remove_history(round_id: int, password: str = Query(...)):
     if not delete_round(round_id):
         raise HTTPException(status_code=404, detail="Round not found.")
     return {"success": True}
+
+
+@app.post("/vote/history/{round_id}/copy")
+async def copy_history_round(
+    round_id: int,
+    password: str = Query(...),
+    include_winner: bool = Query(False),
+):
+    """Start a new round from an old one: re-add that round's books to the
+    current ballot. The winner is left off unless include_winner=true, and
+    books already on the ballot are skipped. Nothing else is changed."""
+    _require_password(password)
+    result = copy_round_books(round_id, include_winner=include_winner)
+    if not result.get("success"):
+        reason = result.get("reason")
+        if reason == "not_found":
+            raise HTTPException(status_code=404, detail="Round not found.")
+        if reason == "no_books":
+            raise HTTPException(
+                status_code=409,
+                detail="That round has no saved book list to copy.",
+            )
+        raise HTTPException(status_code=500, detail="Could not copy that round.")
+    logger.info(f"Copied round {round_id} to ballot: {result}")
+    return result
 
 
 # ---------------------------------------------------------------------------

@@ -18,7 +18,7 @@ Enter the ballot password to unlock. Everything is in one place:
 - **Books** — add / edit / remove books on the ballot (removing a book someone already voted for is blocked).
 - **Pending suggestions** — approve onto the ballot or reject.
 - **Votes cast** — full ballot table with per-vote delete.
-- **History** — rename or delete archived rounds.
+- **History** — rename or delete archived rounds, or *Copy to ballot* to re-run a past round (its books go back on the current ballot; the winner and anything already listed are skipped).
 - **End this round** — *Archive & Reset* (snapshot to History, then clear) or *Reset without archiving* (clear only).
 
 Originally lived inside the Life project at `https://life-production-a332.up.railway.app/vote`. Extracted to its own Railway project + GitHub repo in April 2026 to decouple from personal systems. The old URL now redirects here.
@@ -36,6 +36,12 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 # http://localhost:8000/vote
+```
+
+Tests (no test runner beyond stdlib `unittest`):
+
+```bash
+python3 -m unittest discover -p 'test_*.py' -v
 ```
 
 ## Environment variables
@@ -70,6 +76,7 @@ uvicorn main:app --reload --port 8000
 | GET | `/vote/history/{id}` | — (full frozen snapshot) |
 | PUT | `/vote/history/{id}?password=…` | password (rename a round) |
 | DELETE | `/vote/history/{id}?password=…` | password (delete a round) |
+| POST | `/vote/history/{id}/copy?password=…` | password (copy that round's books onto the ballot) |
 | GET | `/vote/cards` | — |
 | POST | `/vote/cards` | — |
 | DELETE | `/vote/cards/{id}` | — |
