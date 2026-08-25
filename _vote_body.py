@@ -671,6 +671,16 @@ _BOOK_VOTE_BODY = """
     border: 1px solid rgba(139,100,60,.18); background: #faf8f4; color: var(--text);
     font-size: 14px; font-family: inherit; resize: vertical; outline: none;
   }
+  .bf-gen-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .bf-gen-btn {
+    padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); font-size: 12.5px;
+    font-weight: 600; cursor: pointer; transition: all .2s;
+  }
+  .bf-gen-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .bf-gen-btn:disabled { opacity: .55; cursor: default; }
+  .bf-gen-status { font-size: 12.5px; color: var(--muted); font-style: italic; }
+  .bf-gen-hint { margin: -2px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
   .reset-note { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 0 0 12px; }
   .reset-btn {
     padding: 10px 18px; border-radius: 8px; border: 1px solid #c0392b;
@@ -851,6 +861,11 @@ _BOOK_VOTE_BODY = """
         <input id="bfPages" type="number" placeholder="Pages">
         <input id="bfUrl" placeholder="Link (Goodreads etc.)">
         <textarea id="bfDesc" placeholder="Short description"></textarea>
+        <div class="bf-gen-row">
+          <button class="bf-gen-btn" id="bfGenerate">Write it for me</button>
+          <span class="bf-gen-status" id="bfGenStatus"></span>
+        </div>
+        <p class="bf-gen-hint">Fills the description from the title and author, in the same style as the books already on the ballot. Read it before saving &mdash; it can get a detail wrong.</p>
         <div class="add-card-actions">
           <button class="add-card-cancel" id="bfCancel">Cancel</button>
           <button class="add-card-submit" id="bfSave">Save Book</button>
@@ -1887,6 +1902,7 @@ _BOOK_VOTE_BODY = """
     document.getElementById("bfUrl").value = book ? (book.url || "") : "";
     document.getElementById("bfDesc").value = book ? (book.desc || "") : "";
     document.getElementById("bfError").style.display = "none";
+    document.getElementById("bfGenStatus").textContent = "";
     document.getElementById("bookForm").style.display = "";
     document.getElementById("addBookBtn").style.display = "none";
     document.getElementById("bfTitle").focus();
@@ -1902,6 +1918,49 @@ _BOOK_VOTE_BODY = """
 
   document.getElementById("addBookBtn").addEventListener("click", function() { openBookForm(null); });
   document.getElementById("bfCancel").addEventListener("click", closeBookForm);
+
+  document.getElementById("bfGenerate").addEventListener("click", async function() {
+    const btn = this;
+    const errEl = document.getElementById("bfError");
+    const statusEl = document.getElementById("bfGenStatus");
+    const descEl = document.getElementById("bfDesc");
+    errEl.style.display = "none";
+    statusEl.textContent = "";
+
+    const title = document.getElementById("bfTitle").value.trim();
+    const author = document.getElementById("bfAuthor").value.trim();
+    if (!title || !author) {
+      errEl.style.display = "block";
+      errEl.textContent = "Enter the title and author first.";
+      return;
+    }
+    if (descEl.value.trim() && !confirm("Replace the description that is already there?")) return;
+
+    btn.disabled = true;
+    statusEl.textContent = "Writing\u2026";
+    try {
+      const resp = await fetch("/vote/books/describe?password=" + encodeURIComponent(_adminPw), {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({title: title, author: author}),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        statusEl.textContent = "";
+        errEl.style.display = "block";
+        errEl.textContent = data.detail || "Could not write a description.";
+        return;
+      }
+      descEl.value = data.description;
+      statusEl.textContent = "Draft ready \u2014 edit it if you like.";
+    } catch(e) {
+      statusEl.textContent = "";
+      errEl.style.display = "block";
+      errEl.textContent = "Network error.";
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   document.getElementById("bfSave").addEventListener("click", async function() {
     const errEl = document.getElementById("bfError");

@@ -15,7 +15,7 @@ Standalone voting site for an in-person book club. Ranked-choice ballots + a wai
 
 Enter the ballot password to unlock. Everything is in one place:
 - **Status** — open/close voting and open/close suggestions (enforced server-side, not just in the UI).
-- **Books** — add / edit / remove books on the ballot (removing a book someone already voted for is blocked).
+- **Books** — add / edit / remove books on the ballot (removing a book someone already voted for is blocked). *Write it for me* drafts the description from the title and author, in the style of the books already on the ballot; it fills the box for you to read and edit, and saves nothing on its own.
 - **Pending suggestions** — approve onto the ballot or reject.
 - **Votes cast** — full ballot table with per-vote delete.
 - **History** — rename or delete archived rounds, or *Copy to ballot* to re-run a past round (its books go back on the current ballot; the winner and anything already listed are skipped).
@@ -52,6 +52,8 @@ python3 -m unittest discover -p 'test_*.py' -v
 | `ADMIN_SEED_TOKEN` | Token for one-shot `POST /_admin/seed` migration endpoint | unset (endpoint disabled) |
 | `DATABASE_URL` | Override DB URL (otherwise SQLite at `$RAILWAY_VOLUME_MOUNT_PATH/book_club.db`) | unset |
 | `BOOK_CLUB_DB_PATH` | Override SQLite path directly | unset |
+| `OPENROUTER_API_KEY` | Writes book descriptions (*Write it for me* in the admin book form). Unset = the button returns a plain "not set up" message | unset |
+| `BOOK_CLUB_DESCRIBE_MODEL` | Model slug for that. Must be vendor-namespaced or OpenRouter 404s it | `anthropic/claude-sonnet-5` |
 
 ## Routes
 
@@ -65,6 +67,7 @@ python3 -m unittest discover -p 'test_*.py' -v
 | GET | `/vote/suggestions` | — (pending suggestions) |
 | POST | `/vote/suggest` | — |
 | POST | `/vote/books?password=…` | password (add book) |
+| POST | `/vote/books/describe?password=…` | password (draft a description; writes nothing) |
 | PUT | `/vote/books/{id}?password=…` | password (edit book) |
 | DELETE | `/vote/books/{id}?password=…` | password (remove book/suggestion; 409 if voted on) |
 | POST | `/vote/books/{id}/approve?password=…` | password (suggestion → ballot) |
