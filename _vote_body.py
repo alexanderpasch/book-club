@@ -612,6 +612,8 @@ _BOOK_VOTE_BODY = """
   .admin-book-btn { border-color: rgba(124,58,46,.35) !important; }
   .admin-book-btn.admin-del { color: #c0392b !important; border-color: rgba(192,57,43,.35) !important; }
   .admin-book-btn.admin-approve { color: #2e7d32 !important; border-color: rgba(46,125,50,.4) !important; }
+  .admin-book-btn.admin-copy { color: #1565c0 !important; border-color: rgba(21,101,192,.4) !important; }
+  .admin-book-btn[disabled] { opacity: .5; cursor: default; }
   .admin-bar {
     display: flex; align-items: center; justify-content: space-between;
     margin-top: 24px; padding: 12px 16px; border-radius: 10px;
@@ -653,6 +655,7 @@ _BOOK_VOTE_BODY = """
   .admin-hist-row:last-child { border-bottom: none; }
   .admin-hist-name { flex: 1; min-width: 0; font-size: 14px; color: var(--text); }
   .admin-hist-name span { color: var(--muted); font-size: 12.5px; font-style: italic; }
+  .admin-hint { margin: 0 0 10px; font-size: 13px; color: var(--muted); line-height: 1.5; }
   .book-form {
     margin-top: 12px; padding: 18px; border-radius: 14px; text-align: left;
     background: var(--panel); border: 1px solid var(--border);
@@ -873,6 +876,7 @@ _BOOK_VOTE_BODY = """
 
     <div class="admin-section">
       <h3 class="admin-h3">History</h3>
+      <p class="admin-hint">Copy to ballot puts a past round's books back on the current ballot so you can run the same vote again. The book that won is left off, and anything already on the ballot is skipped.</p>
       <div id="adminHistoryList"></div>
       <div class="results-empty" id="adminHistoryEmpty" style="display:none">No archived rounds.</div>
     </div>
@@ -1997,6 +2001,45 @@ _BOOK_VOTE_BODY = """
   });
 
   // --- Admin: history management ---
+  function _copySummary(data) {
+    const copied = data.copied || [];
+    const skipped = data.skipped || [];
+    let msg = copied.length
+      ? "Added " + copied.length + " book" + (copied.length === 1 ? "" : "s") + " to the ballot."
+      : "Nothing was added \\u2014 every book from that round is already on the ballot.";
+    const winner = skipped.filter(function(s) { return s.reason === "winner"; });
+    const dupes = skipped.filter(function(s) { return s.reason === "duplicate"; });
+    if (winner.length) msg += "\\n\\nLeft off (it won): " + winner.map(function(s) { return s.title; }).join(", ");
+    if (dupes.length) msg += "\\n\\nAlready on the ballot: " + dupes.map(function(s) { return s.title; }).join(", ");
+    return msg;
+  }
+
+  async function copyRoundToBallot(btn, id) {
+    const name = btn.dataset.name || ("Round #" + id);
+    if (!confirm("Copy the books from " + name + " onto the current ballot?\\n\\n"
+        + "The book that won is left off, and any book already on the ballot is skipped. "
+        + "Votes already cast are not touched.")) return;
+    btn.disabled = true;
+    const label = btn.textContent;
+    btn.textContent = "Copying\\u2026";
+    try {
+      const resp = await fetch("/vote/history/" + id + "/copy?password=" + encodeURIComponent(_adminPw), {method: "POST"});
+      if (!resp.ok) {
+        let detail = "Could not copy that round.";
+        try { detail = (await resp.json()).detail || detail; } catch(e) {}
+        alert(detail);
+        return;
+      }
+      alert(_copySummary(await resp.json()));
+      await loadBooks();
+    } catch(e) {
+      alert("Network error \\u2014 nothing was copied.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = label;
+    }
+  }
+
   async function renderAdminHistory() {
     const wrap = document.getElementById("adminHistoryList");
     const empty = document.getElementById("adminHistoryEmpty");
@@ -2011,6 +2054,7 @@ _BOOK_VOTE_BODY = """
         return '<div class="admin-hist-row">'
           + '<div class="admin-hist-name">' + (r.label ? _escHtml(r.label) : "Round #" + r.id)
           +   ' <span>' + (r.winner ? _escHtml(r.winner) : "no winner") + (date ? ' &middot; ' + date : '') + '</span></div>'
+          + '<button class="admin-book-btn admin-copy" data-id="' + r.id + '" data-act="copy" data-name="' + _escHtml(r.label || ("Round #" + r.id)) + '">Copy to ballot</button>'
           + '<button class="admin-book-btn" data-id="' + r.id + '" data-act="rename">Rename</button>'
           + '<button class="admin-book-btn admin-del" data-id="' + r.id + '" data-act="delete">Delete</button>'
           + '</div>';
@@ -2021,7 +2065,9 @@ _BOOK_VOTE_BODY = """
   document.getElementById("adminHistoryList").addEventListener("click", async function(e) {
     const btn = e.target.closest("button"); if (!btn) return;
     const id = btn.dataset.id;
-    if (btn.dataset.act === "rename") {
+    if (btn.dataset.act === "copy") {
+      await copyRoundToBallot(btn, id);
+    } else if (btn.dataset.act === "rename") {
       const label = prompt("New name for this round (blank to clear):");
       if (label === null) return;
       const resp = await fetch("/vote/history/" + id + "?password=" + encodeURIComponent(_adminPw), {

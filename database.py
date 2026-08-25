@@ -658,6 +658,58 @@ def reset_round(label: Optional[str] = None, archive: bool = True) -> Dict:
         db.close()
 
 
+def copy_round_books(round_id: int, include_winner: bool = False) -> Dict:
+    """Put the books from an archived round back on the current ballot.
+
+    Skips the round's winner unless include_winner is True — the club already
+    read it — and skips any title already on the ballot or waiting as a
+    suggestion. Ballots, cards and settings are left alone; this only adds
+    books. Returns {"success", "copied": [titles], "skipped": [{title, reason}]}.
+    """
+    snapshot = get_round(round_id)
+    if snapshot is None:
+        return {"success": False, "reason": "not_found"}
+    books = snapshot.get("books") or []
+    if not books:
+        return {"success": False, "reason": "no_books"}
+
+    winner = (snapshot.get("winner") or "").strip().lower()
+    copied: List[str] = []
+    skipped: List[Dict] = []
+    db = SessionLocal()
+    try:
+        for b in books:
+            title = (b.get("title") or "").strip()
+            author = (b.get("author") or "").strip()
+            if not title or not author:
+                continue
+            if winner and not include_winner and title.lower() == winner:
+                skipped.append({"title": title, "reason": "winner"})
+                continue
+            if _find_duplicate_title(db, title):
+                skipped.append({"title": title, "reason": "duplicate"})
+                continue
+            db.add(Book(
+                title=title,
+                author=author,
+                pages=b.get("pages"),
+                description=b.get("desc") or b.get("description") or None,
+                url=b.get("url") or None,
+                status="active",
+            ))
+            # Flush so a repeated title inside the same snapshot is caught too.
+            db.flush()
+            copied.append(title)
+        db.commit()
+        return {"success": True, "copied": copied, "skipped": skipped}
+    except Exception as e:
+        db.rollback()
+        logger.error(f"copy_round_books failed: {e}")
+        return {"success": False, "reason": "error"}
+    finally:
+        db.close()
+
+
 def get_rounds() -> List[Dict]:
     """History listing, newest first. Summaries only — no full snapshots."""
     db = SessionLocal()
