@@ -72,5 +72,10 @@ you never touch real ballots.
 - Admin routes are gated by `?password=` against `BALLOT_PASSWORD`, checked with
   `_require_password()`. Every new admin route uses it.
 - Errors shown to people are plain and actionable, never technical.
+- LLM calls go through `describe.py` (OpenRouter). The model slug is an env var
+  (`BOOK_CLUB_DESCRIBE_MODEL`) — never hardcode one at a call site. A generated
+  description is always a draft a human edits before saving; never write one straight
+  to the database, and never keep an answer that came back with `finish_reason=length`
+  (that is a half sentence).
 - No emojis unless Alexander asks.
 - Commits: `Type: Brief description`.

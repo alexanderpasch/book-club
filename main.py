@@ -14,6 +14,7 @@ Routes:
   GET  /vote/suggestions      → pending user suggestions
   POST /vote/suggest          → suggest a book (public)
   POST /vote/books?password   → add a book directly (admin)
+  POST /vote/books/describe?password → draft a description with an LLM (admin)
   PUT  /vote/books/{id}?password    → edit a book (admin)
   DELETE /vote/books/{id}?password  → remove a book/suggestion (admin)
   POST /vote/books/{id}/approve?password → suggestion → ballot (admin)
@@ -68,6 +69,8 @@ from database import (
     update_round_label,
     upsert_book_vote,
 )
+
+from describe import DescribeError, generate_description
 
 # Template and body lifted verbatim from Life's backend/main.py.
 from _digest_template import _DIGEST_TEMPLATE  # type: ignore
@@ -279,6 +282,31 @@ async def create_book(payload: BookCreateRequest, password: str = Query(...)):
             raise HTTPException(status_code=409, detail="That book is already on the ballot or suggested.")
         raise HTTPException(status_code=500, detail="Could not add book.")
     return result
+
+
+class BookDescribeRequest(BaseModel):
+    title: str
+    author: str
+    note: Optional[str] = None  # optional steer, e.g. a suggester's "why this book"
+
+
+@app.post("/vote/books/describe")
+async def describe_book(payload: BookDescribeRequest, password: str = Query(...)):
+    """Draft a description in the ballot's house style. Admin-only, and it
+    saves nothing -- the draft goes back to the form for a human to edit."""
+    _require_password(password)
+    title = payload.title.strip()
+    author = payload.author.strip()
+    if not title or not author:
+        raise HTTPException(status_code=400, detail="Title and author are required.")
+    try:
+        description = await generate_description(
+            title, author, (payload.note or "").strip() or None
+        )
+    except DescribeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+    logger.info(f"Drafted description for {title!r} by {author!r}")
+    return {"success": True, "description": description}
 
 
 @app.put("/vote/books/{book_id}")
