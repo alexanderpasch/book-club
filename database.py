@@ -236,9 +236,13 @@ def get_vote_results() -> Dict:
             # ordered by set iteration order, which can change between runs.
             sorted_counts = sorted(counts.items(), key=lambda x: (-x[1], x[0]))
 
-            second_counts = _nth_place_counts(candidates, 1, candidates)
-            third_counts = _nth_place_counts(candidates, 2, candidates)
-            fourth_counts = _nth_place_counts(candidates, 3, candidates)
+            # Display only, and deliberately NOT narrowed to the surviving
+            # books: the page labels these "2nd/3rd/4th", so they have to be
+            # the positions people actually wrote on their ballots. The
+            # tie-breaks below narrow first, which is a different question.
+            second_counts = _nth_place_counts(candidates, 1)
+            third_counts = _nth_place_counts(candidates, 2)
+            fourth_counts = _nth_place_counts(candidates, 3)
 
             round_info = {
                 "counts": {b: c for b, c in sorted_counts},

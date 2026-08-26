@@ -91,11 +91,12 @@ class ZeroFirstVoteOrderingTest(VoteResultsTest):
 class BackupCountsIgnoreEliminatedBooksTest(VoteResultsTest):
     """2nd/3rd/4th place counts are read after eliminated books are dropped."""
 
-    def test_second_place_counts_skip_a_knocked_out_book(self):
-        # "Dead" gets one first-place vote and is eliminated first. Ann's
-        # ballot ranked Dead second, so before the fix her ballot kept feeding
-        # a second-place vote to a book that was already out, and her real
-        # surviving backup (Beta) was never counted.
+    def test_the_displayed_counts_stay_literal_ballot_positions(self):
+        # The page labels these numbers "2nd"/"3rd"/"4th", so they must keep
+        # meaning "how many people wrote this book in that slot" -- not "best
+        # surviving choice", which would show a book as having second-place
+        # votes that nobody actually gave it. Only the tie-breaks narrow to
+        # the books still standing.
         self._vote("Ann", "Alpha", "Dead", "Beta", "Gamma")
         self._vote("Ben", "Alpha", "Beta", "Gamma", "Dead")
         self._vote("Cal", "Beta", "Gamma", "Alpha", "Dead")
@@ -104,16 +105,15 @@ class BackupCountsIgnoreEliminatedBooksTest(VoteResultsTest):
 
         rounds = database.get_vote_results()["rounds"]
 
-        # Round 1 counts every book still standing, Dead included.
+        # Two people wrote Beta second, and that stays true after Dead is out.
+        self.assertEqual(rounds[0]["counts_2nd"].get("Beta"), 2)
         self.assertEqual(rounds[0]["counts_2nd"].get("Dead"), 1)
 
-        # Once Dead is eliminated it stops collecting backup votes, and the
-        # ballots that ranked it promote their next surviving choice: Ann's
-        # second slot becomes Beta, and Eve's whole ballot shifts up. Beta goes
-        # from two second-place votes to four.
+        self.assertEqual(rounds[0].get("eliminated"), "Dead")
+
         later = rounds[1]
         self.assertNotIn("Dead", later["counts_2nd"])
-        self.assertEqual(later["counts_2nd"].get("Beta"), 4)
+        self.assertEqual(later["counts_2nd"].get("Beta"), 2)
 
     def test_a_dead_backup_no_longer_decides_who_is_eliminated(self):
         # Beta and Gamma tie for last once "Dead" is out, and the tie is broken
