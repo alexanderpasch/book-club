@@ -172,19 +172,55 @@ def get_vote_results() -> Dict:
                 if b in candidates:
                     all_first_choices[b] += 1
                     break
+        all_candidates = set(candidates)
         zero_vote_books = {b for b, c in all_first_choices.items() if c == 0}
         candidates -= zero_vote_books
-        eliminated_order = list(sorted(zero_vote_books))
         ranking: List[str] = []
 
         rounds = []
 
-        def _nth_place_counts(books, rank_pos):
+        def _nth_place_counts(books, rank_pos, active=None):
+            """How many ballots put each book at `rank_pos` (0-indexed) once
+            the ballot is narrowed to the books still standing.
+
+            `active` is the set of books still in the running. Eliminated books
+            are dropped from the ballot before positions are read, so a voter's
+            backup choice is their best surviving choice rather than one that
+            was knocked out rounds ago. Defaults to every book on the ballot.
+            """
             pc = {b: 0 for b in books}
             for prefs in ballots:
-                if rank_pos < len(prefs) and prefs[rank_pos] in pc:
-                    pc[prefs[rank_pos]] += 1
+                live = prefs if active is None else [b for b in prefs if b in active]
+                if rank_pos < len(live) and live[rank_pos] in pc:
+                    pc[live[rank_pos]] += 1
             return pc
+
+        def _order_best_first(books, first_counts, active):
+            """Best to worst: first-place votes, then 2nd, 3rd and 4th place
+            support among the books still standing. Falls back to the title so
+            the order never depends on set iteration order."""
+            s2 = _nth_place_counts(books, 1, active)
+            s3 = _nth_place_counts(books, 2, active)
+            s4 = _nth_place_counts(books, 3, active)
+            return sorted(
+                books,
+                key=lambda b: (
+                    -first_counts.get(b, 0),
+                    -s2.get(b, 0),
+                    -s3.get(b, 0),
+                    -s4.get(b, 0),
+                    b,
+                ),
+            )
+
+        # Books nobody ranked first are out before counting starts, but they are
+        # not interchangeable: order them by how much backup support they drew,
+        # so the runner-up on the page is the book voters actually placed second
+        # rather than whichever title happens to sort last. `ranking` runs worst
+        # to best; the page reverses it.
+        eliminated_order = list(
+            reversed(_order_best_first(zero_vote_books, all_first_choices, all_candidates))
+        )
 
         while candidates:
             counts: Dict[str, int] = {c: 0 for c in candidates}
@@ -196,11 +232,13 @@ def get_vote_results() -> Dict:
                         active_ballots += 1
                         break
 
-            sorted_counts = sorted(counts.items(), key=lambda x: x[1], reverse=True)
+            # Title as the last key: books sitting on equal counts must not be
+            # ordered by set iteration order, which can change between runs.
+            sorted_counts = sorted(counts.items(), key=lambda x: (-x[1], x[0]))
 
-            second_counts = _nth_place_counts(candidates, 1)
-            third_counts = _nth_place_counts(candidates, 2)
-            fourth_counts = _nth_place_counts(candidates, 3)
+            second_counts = _nth_place_counts(candidates, 1, candidates)
+            third_counts = _nth_place_counts(candidates, 2, candidates)
+            fourth_counts = _nth_place_counts(candidates, 3, candidates)
 
             round_info = {
                 "counts": {b: c for b, c in sorted_counts},
@@ -219,7 +257,7 @@ def get_vote_results() -> Dict:
                         if v1 == v2:
                             resolved = False
                             for rp in [1, 2, 3]:
-                                pc = _nth_place_counts({b1, b2}, rp)
+                                pc = _nth_place_counts({b1, b2}, rp, candidates)
                                 if pc[b1] != pc[b2]:
                                     top_book = b1 if pc[b1] > pc[b2] else b2
                                     round_info["tiebreak_used"] = rp + 1
@@ -228,20 +266,22 @@ def get_vote_results() -> Dict:
                             if not resolved:
                                 round_info["tied_winners"] = [b1, b2]
                                 rounds.append(round_info)
-                                ranking = eliminated_order + [b1, b2]
+                                # Tied down to the 4th choice — nothing left to
+                                # separate them, so order by title for a stable
+                                # page rather than by set iteration order.
+                                ranking = eliminated_order + sorted([b1, b2], reverse=True)
                                 break
                     round_info["winner"] = top_book
                     rounds.append(round_info)
-                    remaining = [b for b, _ in sorted_counts if b != top_book]
-
-                    def _rank_key(book):
-                        fc = counts.get(book, 0)
-                        s2 = _nth_place_counts([book], 1).get(book, 0)
-                        s3 = _nth_place_counts([book], 2).get(book, 0)
-                        s4 = _nth_place_counts([book], 3).get(book, 0)
-                        return (fc, s2, s3, s4)
-
-                    remaining.sort(key=_rank_key)
+                    remaining = list(
+                        reversed(
+                            _order_best_first(
+                                [b for b, _ in sorted_counts if b != top_book],
+                                counts,
+                                candidates,
+                            )
+                        )
+                    )
                     ranking = eliminated_order + remaining + [top_book]
                     break
 
@@ -251,7 +291,7 @@ def get_vote_results() -> Dict:
 
                 if len(tied_last) > 1:
                     for rank_pos in [1, 2, 3]:
-                        pos_counts = _nth_place_counts(tied_last, rank_pos)
+                        pos_counts = _nth_place_counts(tied_last, rank_pos, candidates)
                         min_pos = min(pos_counts.values())
                         still_tied = [b for b, c in pos_counts.items() if c == min_pos]
                         if len(still_tied) < len(tied_last):
@@ -265,17 +305,26 @@ def get_vote_results() -> Dict:
                     num_to_elim = len(candidates) - 2
                     backup_scores = {}
                     for b in tied_last:
-                        score = sum(_nth_place_counts([b], rp).get(b, 0) for rp in [1, 2, 3])
+                        score = sum(
+                            _nth_place_counts([b], rp, candidates).get(b, 0)
+                            for rp in [1, 2, 3]
+                        )
                         backup_scores[b] = score
-                    sorted_by_backup = sorted(tied_last, key=lambda b: backup_scores[b])
+                    sorted_by_backup = sorted(tied_last, key=lambda b: (backup_scores[b], b))
                     tied_last = sorted_by_backup[:num_to_elim]
                     if not round_info.get("tiebreak_used"):
                         round_info["tiebreak_used"] = "backup"
 
                 if len(tied_last) == len(candidates):
-                    round_info["tied_winners"] = list(candidates)
+                    round_info["tied_winners"] = sorted(candidates)
                     rounds.append(round_info)
-                    ranking = eliminated_order + [b for b, _ in sorted_counts]
+                    ranking = eliminated_order + list(
+                        reversed(
+                            _order_best_first(
+                                [b for b, _ in sorted_counts], counts, candidates
+                            )
+                        )
+                    )
                     break
 
                 round_info["eliminated"] = tied_last[0] if len(tied_last) == 1 else tied_last
