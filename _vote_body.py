@@ -987,7 +987,6 @@ _BOOK_VOTE_BODY = """
   const state = { ranks: [null, null, null, null], veto: null, hasSubmitted: false };
   const suffixes = ["st","nd","rd","th"];
   function suf(n) { return n + suffixes[Math.min(n-1,3)]; }
-  const EXPECTED_VOTERS = ["Gloria","Sheila","Matias","Henry","Matt","Leah","Chris","Scott","Alexander"];
 
   // --- Tabs ---
   document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -1291,19 +1290,19 @@ _BOOK_VOTE_BODY = """
 
       subtitle.textContent = "";
 
-      // Work out who still hasn't voted
-      const voters = data.voters || [];
-      const votedFirstNames = voters.map(v => v.split(/\\s+/)[0].toLowerCase());
-      const awaiting = EXPECTED_VOTERS.filter(n => !votedFirstNames.includes(n.toLowerCase()));
+      // Who still hasn't voted. The server works this out so that a nickname
+      // ("Matthew" for Matt) counts as that person's vote.
+      const expectedVoters = data.expected_voters || [];
+      const awaiting = data.awaiting || [];
       const allIn = awaiting.length === 0;
 
       // Voting in progress banner
       if (!allIn) {
-        const voted = EXPECTED_VOTERS.length - awaiting.length;
+        const voted = expectedVoters.length - awaiting.length;
         topTwo.innerHTML = "<div class=\\"voting-progress-banner\\">"
           + "<div class=\\"voting-progress-dot\\"></div>"
           + "<div class=\\"voting-progress-text\\">Voting in progress &mdash; "
-          + voted + " of " + EXPECTED_VOTERS.length + " votes cast. Results may change.</div>"
+          + voted + " of " + expectedVoters.length + " votes cast. Results may change.</div>"
           + "</div>";
       } else {
         topTwo.innerHTML = "";

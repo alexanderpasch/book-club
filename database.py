@@ -16,6 +16,8 @@ from typing import Dict, List, Optional
 from sqlalchemy import Column, DateTime, Integer, String, Text, create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
+from names import EXPECTED_VOTERS, awaiting_voters, name_key
+
 logger = logging.getLogger("book-club.db")
 
 # Default to data/book_club.db on a Railway volume mount or locally under ./data
@@ -112,14 +114,14 @@ def init_db() -> None:
 
 
 def upsert_book_vote(voter_name: str, vote_data: dict, ip_address: str = None) -> Dict:
-    """Insert or update a vote, matching by first name (case-insensitive)."""
+    """Insert or update a vote, matching the voter by name (see `names.name_key`)."""
     db = SessionLocal()
     try:
-        first_name = voter_name.strip().split()[0].lower()
+        key = name_key(voter_name)
         rows = db.query(BookVote).all()
         row = None
         for r in rows:
-            if r.voter_name.strip().split()[0].lower() == first_name:
+            if name_key(r.voter_name) == key:
                 row = r
                 break
 
@@ -347,6 +349,10 @@ def get_vote_results() -> Dict:
             "ranking": ranking,
             "total_ballots": len(ballots),
             "voters": voter_names,
+            # Who is still missing. Worked out here so nickname matching lives
+            # in one place instead of being re-implemented in the page's JS.
+            "awaiting": awaiting_voters(voter_names),
+            "expected_voters": list(EXPECTED_VOTERS),
         }
     finally:
         db.close()
