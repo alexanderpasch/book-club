@@ -5,7 +5,6 @@ _BOOK_VOTE_BODY = """
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='85'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
 <header class="tc">
   <div class="tc-flowers"></div>
-  <img class="tc-oval" src="/vote/art/club-scene.jpg" width="1040" height="540" alt="A wood engraving of a book club in session" fetchpriority="high">
   <div class="tc-caps">ATX Book Club</div>
   <h1 class="tc-title">Vote for our next read</h1>
 <div class="tabs">
@@ -50,7 +49,7 @@ _BOOK_VOTE_BODY = """
     box-shadow: 0 4px 24px rgba(44, 24, 16, 0.06), 0 1px 3px rgba(44, 24, 16, 0.04) !important;
   }
   .shell { max-width: 920px; }
-  body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: #6b5a44 url(/vote/art/marbled.jpg) center / cover no-repeat; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: #6b5a44 url(/vote/art/marbled.jpg) center top / 560px auto repeat; }
   .shell > .card { margin: 36px auto !important; background: #f1eadb var(--paper) !important; border-radius: 0 !important; box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 0 0 7px #f1eadb, 0 0 0 8px rgba(120,90,40,.6), 0 18px 40px rgba(0,0,0,.4) !important; }
   @media (max-width: 640px) { .shell > .card { margin: 10px 0 !important; } }
 
@@ -61,7 +60,6 @@ _BOOK_VOTE_BODY = """
   .tc, .sh-wrap { background: #f1eadb var(--paper); isolation: isolate; }
   .tc { position: relative; text-align: center; padding: 14px 18px 0; color: #221a14; }
   .tc-flowers { height: 20px; background: url(/vote/art/flowers.png) center/auto 100%; background-repeat: space no-repeat; mix-blend-mode: multiply; }
-  .tc-oval { display: block; width: 100%; max-width: 680px; height: auto; margin: 8px auto 0; mix-blend-mode: multiply; }
   .tc-caps { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0 0;
     font: 600 15px 'Cormorant Garamond', Georgia, serif; letter-spacing: .32em; text-transform: uppercase; color: var(--acc); }
   .tc-caps::before, .tc-caps::after { content: ""; width: 34px; height: 5px; border-top: 1px solid currentColor; border-bottom: 1px solid currentColor; opacity: .7; }
@@ -683,7 +681,7 @@ _BOOK_VOTE_BODY = """
   .sh-note { margin: 6px 0 0; text-align: center; font: italic 400 15px 'EB Garamond', Georgia, serif; color: #6f604f; }
   .sh-ledge { position: relative; margin: 14px 0 0; }
   .sh-stack { position: relative; display: flex; flex-direction: column; }
-  .sh-bk { position: relative; display: flex; align-items: center; gap: 10px; width: auto; min-height: var(--h); margin: 0; padding: 5px 14px 5px 16px;
+  .sh-bk { position: relative; display: flex; align-items: center; gap: 10px; width: auto; height: var(--h); margin: 0; padding: 5px 14px 5px 16px;
     border: 0; text-align: left; cursor: pointer; font: inherit; color: var(--ink); background-color: var(--c); border-radius: 2px 1px 1px 2px;
     box-shadow: 0 1px 0 rgba(0,0,0,.35), 0 3px 5px -2px rgba(0,0,0,.45); -webkit-tap-highlight-color: transparent; transition: transform .15s; }
   .sh-bk + .sh-bk { margin-top: 1px; }
@@ -699,7 +697,7 @@ _BOOK_VOTE_BODY = """
   }
   .sh-bk:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
   .sh-tx { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; }
-  .sh-t { min-width: 0; max-width: 100%; color: var(--ink); line-height: 1.04; overflow-wrap: normal; }
+  .sh-t { min-width: 0; max-width: 100%; color: var(--ink); line-height: 1.04; white-space: nowrap; overflow: hidden; }
   .sh-a { color: var(--ink2, var(--ink)); white-space: nowrap; }
   .sp-serif .sh-t { font: 500 16px 'Libre Baskerville', Georgia, serif; letter-spacing: .06em; text-transform: uppercase; }
   .sp-serif .sh-a { font: 400 10.5px 'Libre Baskerville', Georgia, serif; letter-spacing: .14em; text-transform: uppercase; }
@@ -822,15 +820,13 @@ _BOOK_VOTE_BODY = """
   /* A wide screen: the scene beside the title, the bookcase beside the controls */
   @media (min-width: 1000px) {
     .shell { max-width: 1180px; }
-    .tc { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); column-gap: 36px; align-items: center; padding: 18px 28px 0; }
-    .tc > .tc-flowers { grid-column: 1 / -1; }
-    .tc-oval { grid-column: 1; grid-row: 2 / span 3; margin: 6px 0 4px; max-width: 520px; }
+    .tc { padding: 24px 28px 0; }
     /* Title page: caps over a rule, a large title, the tabs under a hairline, all set left */
-    .tc-caps { grid-column: 2; grid-row: 2; align-self: end; justify-content: flex-start; font-size: 15px; }
+    .tc-caps { justify-content: flex-start; font-size: 15px; margin-top: 14px; }
     .tc-caps::before { display: none; }
     .tc-caps::after { flex: 1; width: auto; }
-    .tc h1.tc-title { grid-column: 2; grid-row: 3; text-align: left; font-size: 58px; line-height: 1; font-weight: 500; margin: 14px 0 22px; }
-    .tc .tabs { grid-column: 2; grid-row: 4; align-self: start; justify-content: flex-start; border-top: 1px solid rgba(46,32,22,.35); padding-top: 4px; }
+    .tc h1.tc-title { text-align: left; font-size: 72px; line-height: 1; font-weight: 500; margin: 18px 0 26px; }
+    .tc .tabs { justify-content: flex-start; border-top: 1px solid rgba(46,32,22,.35); padding-top: 4px; }
     .tc .tab-btn { font: 500 13px 'Jost', sans-serif; letter-spacing: .16em; text-transform: uppercase; padding: 10px 18px 8px 0; }
     .tc .tab-btn.active { box-shadow: none; color: var(--acc); }
     .sh-wrap { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) 330px; column-gap: 48px; padding: 0 12px 8px; }
@@ -1229,7 +1225,7 @@ _BOOK_VOTE_BODY = """
   }
   function coverSrc(b) {
     if (b.cover_url) return b.cover_url;
-    return "/vote/cover/img?title=" + encodeURIComponent(spineOf(b).short || b.title || "") + "&author=" + encodeURIComponent(b.author || "");
+    return "/vote/cover/img?title=" + encodeURIComponent(spineOf(b).short || b.title || "") + "&author=" + encodeURIComponent(b.author || "") + "&v=2";
   }
   function maxPages() {
     var m = 0;
@@ -1259,11 +1255,28 @@ _BOOK_VOTE_BODY = """
   }
   // Titles wrap between words; a word too long for its spine gets smaller type,
   // never a break in the middle and never cut off.
+  // A spine's thickness comes from the page count, never from its lettering:
+  // the title stays on one line and the type shrinks until it fits the spine.
   function fitSpines() {
-    document.querySelectorAll("#shStack .sh-t, #shStack .sh-a").forEach(function(t) {
-      t.style.fontSize = "";
-      var fs = parseFloat(getComputedStyle(t).fontSize), min = t.classList.contains("sh-a") ? 8 : 11;
-      while (t.scrollWidth > t.clientWidth + 1 && fs > min) { fs -= 1; t.style.fontSize = fs + "px"; }
+    document.querySelectorAll("#shStack .sh-bk").forEach(function(bk) {
+      var tx = bk.querySelector(".sh-tx"), t = bk.querySelector(".sh-t"), a = bk.querySelector(".sh-a");
+      t.style.fontSize = a.style.fontSize = "";
+      var ft = parseFloat(getComputedStyle(t).fontSize), fa = parseFloat(getComputedStyle(a).fontSize);
+      t.style.whiteSpace = "";
+      function shrink(el, min) {
+        var fs = parseFloat(getComputedStyle(el).fontSize);
+        while (el.scrollWidth > el.clientWidth + 1 && fs > min) { fs -= 1; el.style.fontSize = fs + "px"; }
+        return el.scrollWidth <= el.clientWidth + 1;
+      }
+      // one line if it reads at 13px or more; otherwise two lines, on a spine thick enough for them
+      if (!shrink(t, 13)) { t.style.fontSize = ""; t.style.whiteSpace = "normal"; shrink(t, 10); }
+      shrink(a, 8);
+      ft = parseFloat(t.style.fontSize || ft); fa = parseFloat(a.style.fontSize || fa);
+      var room = bk.clientHeight - 8;
+      while (tx.offsetHeight > room && (ft > 10 || fa > 8)) {
+        if (ft > 10) { ft -= 1; t.style.fontSize = ft + "px"; }
+        if (fa > 8 && tx.offsetHeight > room) { fa -= 0.5; a.style.fontSize = fa + "px"; }
+      }
     });
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { if (BOOKS.length) fitSpines(); });

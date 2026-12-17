@@ -49,6 +49,7 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from pydantic import BaseModel
 
+from database import _known_key  # noqa: E402
 from database import (
     add_book,
     add_vote_card,
@@ -144,10 +145,13 @@ async def health():
 _ART_DIR = Path(__file__).resolve().parent / "art"
 _ART_FILES = {
     "flowers.png": "image/png",
-    "club-scene.jpg": "image/jpeg",
     "bookcase-oak.jpg": "image/jpeg",
     "marbled.jpg": "image/jpeg",
+    "cover-james.jpg": "image/jpeg",
 }
+
+# Covers Alexander chose himself, kept with the code. They win over any looked-up cover.
+_CHOSEN_COVERS = {"james": "cover-james.jpg"}
 
 
 @app.get("/vote/art/{name}")
@@ -437,6 +441,11 @@ async def book_cover_image(title: str = Query(..., max_length=300), author: str 
     title = title.strip()
     if not title:
         raise HTTPException(status_code=404, detail="No cover.")
+    chosen = _known_key(title, _CHOSEN_COVERS)
+    if chosen:
+        name = _CHOSEN_COVERS[chosen]
+        return Response(content=(_ART_DIR / name).read_bytes(), media_type=_ART_FILES[name],
+                        headers={"Cache-Control": "public, max-age=2592000"})
     key, url = await _cover_url(title, author)
     if not url:
         return Response(status_code=404, headers={"Cache-Control": "public, max-age=3600"})

@@ -24,6 +24,9 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) { console.error('vote_p
     r.clippedAfterScoring = null;
     const hs = await p.$$eval('.sh-bk', els => els.map(e => e.getBoundingClientRect().height));
     r.thickest = Math.max(...hs); r.thinnest = Math.min(...hs);
+    // a spine is as thick as its page count says, however long its title
+    r.spinesGrew = await p.$$eval('.sh-bk', els => els.filter(e => Math.abs(e.getBoundingClientRect().height - parseFloat(e.style.getPropertyValue('--h'))) > 1
+      || e.querySelector('.sh-tx').getBoundingClientRect().height > e.clientHeight).map(e => e.textContent));
     r.labelsBefore = await p.$$eval('.sh-score', e => e.length);
     if (shots) await p.screenshot({ path: `${shots}/${name}-shelf.png`, fullPage: true });
     r.shelfTop = await p.$eval('.sh-case', e => e.getBoundingClientRect().top + window.scrollY);
