@@ -47,7 +47,16 @@ const [url, shots] = process.argv.slice(2);
     r.aboutBesideCover = await p.$eval('#shBook', e => e.querySelector('.sh-about').getBoundingClientRect().left
       >= e.querySelector('.sh-cover').getBoundingClientRect().right);
     r.aboutFontPx = await p.$eval('#shAbout', e => parseFloat(getComputedStyle(e).fontSize));
-    await p.click('#shSave');
+    // letting go of the slider keeps the score; the button moves on to a book still to score
+    await p.$eval('#shRange', e => e.dispatchEvent(new Event('change', { bubbles: true })));
+    await p.waitForTimeout(200);
+    r.nextButton = await p.$eval('#shNext', e => e.textContent);
+    const before = await p.$eval('#shBook .sh-h3', e => e.textContent);
+    await p.click('#shNext');
+    await p.waitForTimeout(300);
+    r.movedOn = (await p.$eval('#shBook .sh-h3', e => e.textContent)) !== before;
+    r.movedToUnscored = await p.$eval('#shSc', e => e.classList.contains('unset'));
+    await p.keyboard.press('Escape');
     await p.waitForTimeout(350);
     r.labelsAfter = await p.$$eval('.sh-score', e => e.map(x => x.textContent));
     r.labelInsideBook = await p.$eval('.sh-score', l => {
@@ -74,7 +83,8 @@ const [url, shots] = process.argv.slice(2);
       if (!todo) break;
       await todo.click();
       await p.waitForTimeout(300);
-      await p.click('#shSave');
+      await p.$eval('#shRange', e => e.dispatchEvent(new Event('change', { bubbles: true })));
+      await p.click('#shNext');
       await p.waitForTimeout(300);
     }
     if (shots) await p.screenshot({ path: `${shots}/${name}-review.png` });
@@ -87,9 +97,14 @@ const [url, shots] = process.argv.slice(2);
     r.sent = /Scores sent|updated/.test(r.sendText);
     await p.keyboard.press('Escape');
     await p.click('.tab-btn[data-tab="results"]');
-    await p.waitForSelector('.top-card', { timeout: 5000 }).catch(() => {});
-    r.resultsLabel = await p.$$eval('.top-card .top-label', e => e.map(x => x.textContent));
-    r.resultsPoints = await p.$$eval('.top-card .top-votes', e => e.map(x => x.textContent));
+    await p.waitForSelector('.sealed, .top-card', { timeout: 5000 }).catch(() => {});
+    r.sealedText = await p.$$eval('.sealed-n', e => e.map(x => x.textContent));
+    r.topCards = await p.$$eval('.top-card', e => e.length);
+    // the same visitor sees the same order on the next visit
+    const order1 = await p.$$eval('.sh-bk .sh-t', e => e.map(x => x.textContent));
+    await p.reload({ waitUntil: 'networkidle' });
+    await p.waitForTimeout(300);
+    r.sameOrder = JSON.stringify(order1) === JSON.stringify(await p.$$eval('.sh-bk .sh-t', e => e.map(x => x.textContent)));
     if (shots) await p.screenshot({ path: `${shots}/${name}-results.png`, fullPage: true });
     report[name] = r;
     await ctx.close();

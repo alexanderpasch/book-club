@@ -1,6 +1,6 @@
 # Auto-extracted from Life's backend/main.py (book-vote body).
 _BOOK_VOTE_BODY = """
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Kalam:wght@400&family=Jost:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@500;600;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='85'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='85'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
 <header class="tc">
@@ -64,8 +64,8 @@ _BOOK_VOTE_BODY = """
   .tc-caps::before, .tc-caps::after { content: ""; width: 34px; height: 5px; border-top: 1px solid currentColor; border-bottom: 1px solid currentColor; opacity: .7; }
   .tc h1.tc-title { margin: 4px 0 6px; font: 600 30px/1.05 'Cormorant Garamond', Georgia, serif; color: #1f1712; -webkit-text-fill-color: currentColor; background: none; }
   .tc .tabs { justify-content: center; gap: 0; border: 0; margin: 6px 0 0; flex-wrap: nowrap; }
-  .tc .tab-btn { flex: none; margin: 0 !important; color: #6f604f; background: none; border: 0; font: 400 14px 'Jost', sans-serif; letter-spacing: .04em; padding: 10px 9px 8px; }
-  @media (max-width: 380px) { .tc .tab-btn { font-size: 13px; padding: 10px 6px 8px; } }
+  .tc .tab-btn { flex: none; margin: 0 !important; color: #6f604f; background: none; border: 0; font: 400 17.5px 'EB Garamond', Georgia, serif; padding: 10px 9px 8px; }
+  @media (max-width: 380px) { .tc .tab-btn { font-size: 16px; padding: 10px 6px 8px; } }
   .tc .tab-btn.active { color: #221a14; font-weight: 500; box-shadow: inset 0 -1px 0 #221a14; background: none; }
   .tc .tabs > .tab-btn::after { display: none; }
 
@@ -730,20 +730,23 @@ _BOOK_VOTE_BODY = """
   .sh-board::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; top: 6px;
     background: linear-gradient(rgba(255,226,180,.1), transparent 30%, transparent 70%, rgba(0,0,0,.32)); }
   .sh-foot { margin: 22px 16px 0; text-align: center; }
-  .sh-count { font: 400 13px 'Jost', sans-serif; color: #6f604f; letter-spacing: .04em; }
+  .sh-count { font: 400 16.5px 'EB Garamond', Georgia, serif; color: #6f604f; }
   .sh-go { display: block; width: 100%; max-width: 420px; margin: 8px auto 0; padding: 14px; border: 0; border-radius: 0; background: var(--acc); color: #f4eee2;
-    font: 500 12.5px 'Jost', sans-serif; letter-spacing: .24em; text-transform: uppercase; cursor: pointer; }
+    font: 500 18px 'EB Garamond', Georgia, serif; cursor: pointer; }
   .sh-go[disabled] { background: transparent; color: #8b7c68; box-shadow: inset 0 0 0 1px #cdbf9f; cursor: default; }
   /* Results, history: the same quiet type as the shelf */
   #tab-results, #tab-history { max-width: 760px; margin-left: auto; margin-right: auto; }
   .results-header span { font: italic 400 16px 'EB Garamond', Georgia, serif; color: #6f604f; }
   .results-refresh { border: 0 !important; border-radius: 0; background: none; padding: 8px 4px; color: var(--acc) !important;
-    font: 500 12px 'Jost', sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+    font: italic 400 16.5px 'EB Garamond', Georgia, serif; }
   .results-empty { font: italic 400 17px 'EB Garamond', Georgia, serif; color: #7b6c58; }
+  .sealed { margin: 26px 0 10px; text-align: center; }
+  .sealed-n { font: 500 30px 'Cormorant Garamond', Georgia, serif; color: #221a14; }
+  .sealed p { margin: 4px 0 14px; font: italic 400 17px 'EB Garamond', Georgia, serif; color: #6f604f; }
   .sh-link { display: inline-block; margin-top: 12px; padding: 6px 4px; border: 0; background: none; color: var(--acc); cursor: pointer;
-    font: 500 12px 'Jost', sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+    font: italic 400 16.5px 'EB Garamond', Georgia, serif; }
   .sh-how { max-width: 420px; margin: 20px auto 0; padding: 14px 4px 0; border-top: 1px solid #d8ccb4; text-align: left; }
-  .sh-how-h { font: 500 11.5px 'Jost', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--acc); margin-bottom: 4px; }
+  .sh-how-h { font: 600 16.5px 'EB Garamond', Georgia, serif; color: var(--acc); margin-bottom: 4px; }
   .sh-how p { margin: 4px 0 0; font: 400 15.5px/1.4 'EB Garamond', Georgia, serif; color: #33281f; }
   .sh-tail { display: block; width: 74%; max-width: 520px; margin: 26px auto 0; mix-blend-mode: multiply;
     -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%); }
@@ -765,15 +768,15 @@ _BOOK_VOTE_BODY = """
   .sh-about { grid-column: 1 / -1; }
   .sh-h3 { margin: 0; padding-right: 30px; font: 600 25px/1.05 'Cormorant Garamond', Georgia, serif; }
   .sh-sub { font: italic 400 15px/1.3 'EB Garamond', Georgia, serif; color: #5f5244; margin-top: 3px; }
-  .sh-facts { font: 400 12.5px 'Jost', sans-serif; letter-spacing: .04em; color: #6f604f; margin-top: 8px; line-height: 1.5; }
+  .sh-facts { font: 400 16px 'EB Garamond', Georgia, serif; color: #6f604f; margin-top: 8px; line-height: 1.5; }
   .sh-len { height: 3px; background: #e2d7c0; margin-top: 6px; max-width: 160px; } .sh-len i { display: block; height: 100%; background: var(--acc); }
   .sh-p { font: 400 16px/1.45 'EB Garamond', Georgia, serif; color: #33281f; margin: 14px 0 0; }
   .sh-p.clamp { display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
-  .sh-more { margin: 4px 0 0; padding: 4px 0; border: 0; background: none; color: var(--acc); cursor: pointer; font: 500 12px 'Jost', sans-serif; letter-spacing: .12em; text-transform: uppercase; }
-  .sh-k { margin: 18px 0 6px; font: 500 11.5px 'Jost', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--acc); }
+  .sh-more { margin: 4px 0 0; padding: 4px 0; border: 0; background: none; color: var(--acc); cursor: pointer; font: italic 400 16px 'EB Garamond', Georgia, serif; }
+  .sh-k { margin: 18px 0 6px; font: 600 16.5px 'EB Garamond', Georgia, serif; color: var(--acc); }
   .sh-q { margin: 0 0 12px; } .sh-q blockquote { margin: 0; font: italic 400 16px/1.4 'EB Garamond', Georgia, serif; }
   .sh-q.para blockquote { font-style: normal; }
-  .sh-q figcaption { font: 400 12.5px 'Jost', sans-serif; color: #6f604f; margin-top: 3px; } .sh-q figcaption a { color: inherit; }
+  .sh-q figcaption { font: 400 16px 'EB Garamond', Georgia, serif; color: #6f604f; margin-top: 3px; } .sh-q figcaption a { color: inherit; }
   .sh-q.against blockquote { color: #5a1d17; }
   .sh-none { font: italic 400 15px 'EB Garamond', Georgia, serif; color: #7b6c58; }
   .sh-ifs { font: 400 15.5px/1.45 'EB Garamond', Georgia, serif; } .sh-ifs b { font-weight: 600; }
@@ -786,18 +789,18 @@ _BOOK_VOTE_BODY = """
   .sh-sc input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 3px #f4eee2, 0 0 0 4px var(--acc); }
   .sh-sc.unset input[type=range]::-webkit-slider-thumb { background: #f4eee2; }
   .sh-sc.unset input[type=range]::-moz-range-thumb { background: #f4eee2; }
-  .sh-ticks { display: flex; justify-content: space-between; font: 400 12px 'Jost', sans-serif; color: #8b7c68; font-variant-numeric: tabular-nums; }
-  .sh-ticks span { width: 24px; text-align: center; }
+  .sh-ticks { display: flex; justify-content: space-between; font: 400 15.5px 'EB Garamond', Georgia, serif; color: #8b7c68; font-variant-numeric: tabular-nums; }
+  .sh-ticks span { width: 30px; padding: 4px 0; text-align: center; cursor: pointer; }
   .sh-ends { display: flex; justify-content: space-between; font: italic 400 13.5px 'EB Garamond', Georgia, serif; color: #6f604f; margin-top: 2px; }
   .sh-sheet .sh-go { max-width: none; margin-top: 16px; }
   .sh-nav { display: flex; justify-content: space-between; margin-top: 10px; }
-  .sh-nav button { border: 0; background: none; padding: 8px 2px; color: #6f604f; font: 400 13px 'Jost', sans-serif; letter-spacing: .04em; cursor: pointer; }
+  .sh-nav button { border: 0; background: none; padding: 8px 2px; color: #6f604f; font: 400 16.5px 'EB Garamond', Georgia, serif; cursor: pointer; }
   .sh-rows { margin-top: 6px; }
   .sh-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 0; border: 0; border-top: 1px solid #d8ccb4; background: none; text-align: left; cursor: pointer; color: inherit; }
   .sh-row .tt { flex: 1; min-width: 0; font: 500 17px/1.2 'EB Garamond', Georgia, serif; }
   .sh-row .sh-score { min-width: 44px; height: 30px; font-size: 18px; }
   .sh-row .todo { font: italic 400 14px 'EB Garamond', serif; color: #a0402f; }
-  .sh-name { display: block; margin-top: 16px; font: 400 13px 'Jost', sans-serif; color: #6f604f; letter-spacing: .04em; }
+  .sh-name { display: block; margin-top: 16px; font: 400 16.5px 'EB Garamond', Georgia, serif; color: #6f604f; }
   .sh-name input { display: block; width: 100%; margin-top: 6px; min-height: 46px; padding: 0 2px; border: 0; border-bottom: 1px solid #7a5a3a; border-radius: 0; background: transparent;
     font: 400 22px 'Cormorant Garamond', Georgia, serif; color: #221a14; outline: none; }
   .sh-err { margin-top: 10px; font: 400 14px 'EB Garamond', serif; color: #a0402f; min-height: 0; }
@@ -807,9 +810,9 @@ _BOOK_VOTE_BODY = """
   .sh-cmp { width: 100%; border-collapse: collapse; table-layout: fixed; font: 400 15px/1.35 'EB Garamond', Georgia, serif; }
   .sh-cmp th { text-align: left; font: 600 19px/1.1 'Cormorant Garamond', serif; padding: 8px 6px 8px 0; vertical-align: bottom; }
   .sh-cmp td { padding: 8px 6px 8px 0; border-top: 1px solid #d8ccb4; vertical-align: top; }
-  .sh-cmp tr.k td { padding: 12px 0 0; border-top: 0; font: 500 11px 'Jost', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); }
+  .sh-cmp tr.k td { padding: 12px 0 0; border-top: 0; font: 600 15px 'EB Garamond', Georgia, serif; color: var(--acc); }
   .sh-cmp tr.k + tr td { border-top: 0; }
-  .sh-cmp .src { display: block; font: 400 12px 'Jost', sans-serif; color: #6f604f; margin-top: 2px; }
+  .sh-cmp .src { display: block; font: 400 15.5px 'EB Garamond', Georgia, serif; color: #6f604f; margin-top: 2px; }
   @media (min-width: 900px) {
     .sp-condensed .sh-t { font-size: 30px; }
     .sh-sheet { left: 50%; right: auto; bottom: auto; top: 50%; width: 780px; max-height: 90vh; padding: 26px 34px 28px; border: 3px double #b9a27a;
@@ -834,13 +837,13 @@ _BOOK_VOTE_BODY = """
     .tc-caps { grid-column: 2; grid-row: 2; align-self: end; font-size: 17px; }
     .tc h1.tc-title { grid-column: 2; grid-row: 3; font-size: 50px; margin: 6px 0 10px; }
     .tc .tabs { grid-column: 2; grid-row: 4; align-self: start; }
-    .tc .tab-btn { font-size: 15.5px; padding: 10px 13px 8px; }
+    .tc .tab-btn { font-size: 19px; padding: 10px 13px 8px; }
     .sh-wrap { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) 330px; column-gap: 48px; padding: 0 12px 8px; }
     .sh-note { grid-column: 1 / -1; margin-top: 18px; }
     .sh-ledge { grid-column: 1; grid-row: 2; margin: 18px 0 0; }
     .sp-condensed .sh-t { font-size: 32px; }
     .sh-foot { grid-column: 2; grid-row: 2; margin: 18px 0 0; text-align: left; align-self: start; }
-    .sh-count { font-size: 14px; }
+    .sh-count { font-size: 17.5px; }
     .sh-go { margin: 10px 0 0; max-width: none; }
     .sh-how { margin: 22px 0 0; padding: 16px 0 0; }
     .sh-how p { font-size: 17px; }
@@ -850,15 +853,15 @@ _BOOK_VOTE_BODY = """
 
   /* Score results */
   .sc-table { width: 100%; border-collapse: collapse; margin-top: 6px; font: 400 15px 'EB Garamond', Georgia, serif; }
-  .sc-table th { text-align: left; font: 500 11px 'Jost', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #6f604f; padding: 6px 4px; }
+  .sc-table th { text-align: left; font: 500 14.5px 'EB Garamond', Georgia, serif; color: #6f604f; padding: 6px 4px; }
   .sc-table td { padding: 9px 4px; border-top: 1px solid #d8ccb4; vertical-align: middle; }
   .sc-table .n { width: 26px; font-style: italic; color: var(--acc); }
   .sc-table .tot { width: 48px; text-align: right; font: 600 18px 'Cormorant Garamond', serif; }
   .sc-table tr.win td { font-weight: 600; }
   .sc-spread { display: grid; grid-template-columns: repeat(6, minmax(22px, 1fr)); gap: 2px; margin-top: 5px; max-width: 260px; }
-  .sc-spread span { text-align: center; font: 400 11px/18px 'Jost', sans-serif; color: #221a14; background: #ece4d2; }
+  .sc-spread span { text-align: center; font: 400 14.5px/18px 'EB Garamond', Georgia, serif; color: #221a14; background: #ece4d2; }
   .sc-spread span.z { color: #b3a68f; }
-  .sc-spread span b { display: block; font: 400 9.5px/12px 'Jost', sans-serif; color: #6f604f; background: #f4eee2; }
+  .sc-spread span b { display: block; font: 400 13px/12px 'EB Garamond', Georgia, serif; color: #6f604f; background: #f4eee2; }
   .sc-why { margin: 8px 0 0; font: italic 400 15px 'EB Garamond', serif; color: #5f5244; }
 
   .bf-section-title { margin: 14px 0 2px; font-family: 'Libre Baskerville', Georgia, serif; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -885,7 +888,6 @@ _BOOK_VOTE_BODY = """
   </div>
 
   <div class="sh-wrap" id="bsShop" style="display:none">
-    <div class="sh-note">Tap a book to read about it and score it.</div>
     <div class="sh-ledge">
       <div class="sh-case"><div class="sh-niche"><div class="sh-stack" id="shStack"></div></div><div class="sh-board"></div></div>
     </div>
@@ -1146,9 +1148,13 @@ _BOOK_VOTE_BODY = """
       const resp = await fetch("/vote/books");
       const data = await resp.json();
       BOOKS = data.books || [];
-      // Shuffle books so order is different for each visitor
+      // Each visitor gets their own order, and keeps it on every visit.
+      let seed = parseInt(localStorage.getItem("bc_order") || "0", 10);
+      if (!seed) { seed = 1 + Math.floor(Math.random() * 2147483646); try { localStorage.setItem("bc_order", String(seed)); } catch(e) {} }
+      BOOKS.sort(function(a, b) { return (a.title || "") < (b.title || "") ? -1 : 1; });
+      const rnd = function() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
       for (let i = BOOKS.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
+        const j = Math.floor(rnd() * (i + 1));
         [BOOKS[i], BOOKS[j]] = [BOOKS[j], BOOKS[i]];
       }
     } catch(e) { BOOKS = []; }
@@ -1312,12 +1318,25 @@ _BOOK_VOTE_BODY = """
     return '<figure class="sh-q ' + (n.side === "against" ? "against" : "for") + (n.para ? " para" : "") + '">'
       + '<blockquote>' + q + '</blockquote><figcaption>' + who + '</figcaption></figure>';
   }
+  // The next book still to score after book i, or -1 when every book has a score.
+  function nextUnscored(i) {
+    for (var k = 1; k < BOOKS.length; k++) {
+      var j = (i + k) % BOOKS.length;
+      if (!hasScore(BOOKS[j])) return j;
+    }
+    return -1;
+  }
+  function nextLabel(b) {
+    if (cur.fromReview) return "Back to your scores";
+    var n = nextUnscored(cur.book);
+    return n < 0 ? "Review scores" : "Next book \u203a";
+  }
   function drawBookSheet() {
     var b = BOOKS[cur.book], inf = info(b), sp = spineOf(b), max = maxPages();
     var has = hasScore(b), v = has ? scores[b.title] : 0;
     var facts = [inf.kind, inf.year, inf.pages ? inf.pages + " pages, about " + inf.hours + " hours" : ""].filter(Boolean).join(" · ");
     var ticks = [];
-    for (var t = SCORE_MIN; t <= SCORE_MAX; t++) ticks.push('<span>' + fmt(t) + '</span>');
+    for (var t = SCORE_MIN; t <= SCORE_MAX; t++) ticks.push('<span data-v="' + t + '">' + fmt(t) + '</span>');
     var html = '<button class="sh-x" data-close="1" aria-label="Close">&times;</button><div class="sh-grab"></div>'
       + '<div class="sh-top"><div class="sh-cover" style="--c:' + sp.bg + '"><img alt="Cover of ' + _escHtml(inf.main) + '" src="' + _escHtml(coverSrc(b)) + '"></div>'
       + '<div><h3 class="sh-h3">' + _escHtml(inf.main) + '</h3>'
@@ -1333,7 +1352,7 @@ _BOOK_VOTE_BODY = """
       + '<input type="range" id="shRange" min="' + SCORE_MIN + '" max="' + SCORE_MAX + '" step="1" value="' + v + '" aria-label="Your score for ' + _escHtml(inf.main) + '">'
       + '<div class="sh-ticks">' + ticks.join("") + '</div>'
       + '<div class="sh-ends"><span>not for me</span><span>very keen</span></div>'
-      + '<button class="sh-go" id="shSave">' + (has ? "Update score" : "Save score") + '</button></div>'
+      + '<button class="sh-go" id="shNext">' + nextLabel(b) + '</button></div>'
       + (inf.praise.length ? '<div class="sh-k">Critics for</div>' + inf.praise.map(noticeHtml).join("") : '')
       + (inf.crit.length ? '<div class="sh-k">Critics against</div>' + inf.crit.map(noticeHtml).join("") : '')
       + ((inf.note || inf.goodIf || inf.skipIf)
@@ -1345,7 +1364,7 @@ _BOOK_VOTE_BODY = """
           + '</div>'
         : '')
       + (b.url ? '<a class="sh-link" href="' + _escHtml(b.url) + '" target="_blank" rel="noreferrer">More about it &rsaquo;</a>' : '')
-      + (BOOKS.length > 1 ? '<div class="sh-nav"><button id="shPrev">&lsaquo; Previous book</button><button id="shNext">Next book &rsaquo;</button></div>' : '');
+      + (BOOKS.length > 1 ? '<div class="sh-nav"><button id="shPrev">&lsaquo; Previous book</button></div>' : '');
     var sheet = document.getElementById("shBook");
     sheet.innerHTML = html;
     var img = sheet.querySelector(".sh-cover img");
@@ -1357,20 +1376,33 @@ _BOOK_VOTE_BODY = """
     if (about.scrollHeight > about.clientHeight + 2) more.hidden = false;
     more.addEventListener("click", function() { about.classList.remove("clamp"); more.hidden = true; });
     var range = document.getElementById("shRange");
+    // Setting the slider is the vote: it is kept the moment you let go.
+    function keep() {
+      scores[b.title] = parseInt(range.value, 10);
+      saveLocal();
+      document.getElementById("shVal").textContent = fmt(scores[b.title]);
+      document.getElementById("shSc").classList.remove("unset");
+      document.getElementById("shNext").textContent = nextLabel(b);
+      drawShelf();
+    }
     range.addEventListener("input", function() {
       document.getElementById("shVal").textContent = fmt(parseInt(range.value, 10));
       document.getElementById("shSc").classList.remove("unset");
     });
-    document.getElementById("shSave").addEventListener("click", function() {
-      scores[b.title] = parseInt(range.value, 10);
-      saveLocal();
-      drawShelf();
-      if (cur.fromReview) { drawReview(); openSheet("shReviewSheet"); }
-      else closeSheet();
+    range.addEventListener("change", keep);
+    range.addEventListener("pointerup", keep);
+    range.addEventListener("keyup", keep);
+    sheet.querySelectorAll(".sh-ticks span").forEach(function(sp) {
+      sp.addEventListener("click", function() { range.value = sp.dataset.v; keep(); });
     });
-    var prev = document.getElementById("shPrev"), next = document.getElementById("shNext");
+    document.getElementById("shNext").addEventListener("click", function() {
+      if (cur.fromReview) { drawReview(); openSheet("shReviewSheet"); return; }
+      var n = nextUnscored(cur.book);
+      if (n < 0) { drawReview(); openSheet("shReviewSheet"); return; }
+      cur.book = n; drawBookSheet(); sheet.scrollTop = 0;
+    });
+    var prev = document.getElementById("shPrev");
     if (prev) prev.addEventListener("click", function() { cur.book = (cur.book - 1 + BOOKS.length) % BOOKS.length; drawBookSheet(); sheet.scrollTop = 0; });
-    if (next) next.addEventListener("click", function() { cur.book = (cur.book + 1) % BOOKS.length; drawBookSheet(); sheet.scrollTop = 0; });
   }
 
   // Compare two books
@@ -1536,6 +1568,16 @@ _BOOK_VOTE_BODY = """
       return;
     }
     subtitle.textContent = "";
+    if (data.sealed) {
+      const ev = data.expected_voters || [], aw = data.awaiting || [];
+      topTwo.innerHTML = '<div class="sealed"><div class="sealed-n">' + (ev.length ? (ev.length - aw.length) + ' of ' + ev.length : data.total_ballots) + ' have voted</div>'
+        + '<p>Scores show once everyone has voted or voting closes.</p>'
+        + (aw.length ? '<div class="awaiting-block"><div class="awaiting-label">Still to vote</div><div class="awaiting-names">' + aw.map(_escHtml).join(", ") + '</div></div>' : '')
+        + '</div>';
+      list.innerHTML = "";
+      await initCarousel(true);
+      return;
+    }
     const expectedVoters = data.expected_voters || [];
     const awaiting = data.awaiting || [];
     const allIn = awaiting.length === 0;

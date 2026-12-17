@@ -179,5 +179,23 @@ class SubmitRouteTest(unittest.TestCase):
         self.assertNotIn("Rank this book", page)
 
 
+
+class SealedResultsTest(unittest.TestCase):
+    def test_totals_hidden_while_people_are_still_voting(self):
+        r = {"method": "score", "total_ballots": 2, "voters": ["A", "B"], "awaiting": ["C"], "expected_voters": ["A", "B", "C"],
+             "books": [{"title": "Z", "total": 5, "spread": {}}, {"title": "Y", "total": 1, "spread": {}}]}
+        import main
+        out = main.seal_results(r, True)
+        self.assertTrue(out["sealed"])
+        self.assertEqual(out["books"], [{"title": "Y"}, {"title": "Z"}])
+        self.assertNotIn("total", str(out["books"]))
+
+    def test_totals_show_once_closed_or_everyone_is_in(self):
+        import main
+        r = {"method": "score", "total_ballots": 3, "awaiting": ["C"], "books": []}
+        self.assertNotIn("sealed", main.seal_results(r, False))
+        self.assertNotIn("sealed", main.seal_results(dict(r, awaiting=[]), True))
+
+
 if __name__ == "__main__":
     unittest.main()

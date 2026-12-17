@@ -61,7 +61,7 @@ class ShopCssTest(unittest.TestCase):
         body, _ = self._css()
         for kitsch in ("Look around the shop", "The shelf", "Bookseller", "Ring up", "the till", "Vote cast"):
             self.assertNotIn(kitsch, body)
-        for plain in ("Save score", "Compare two books", "Review scores", "Submit scores"):
+        for plain in ("Next book", "Compare two books", "Review scores", "Submit scores"):
             self.assertIn(plain, body)
 
     def test_no_preview_mode(self):
@@ -283,7 +283,7 @@ class RoutesTest(unittest.TestCase):
     def test_page_has_the_shop_and_its_script_parses(self):
         page = self.client.get("/vote").text
         self.assertIn('id="bsShop"', page)
-        self.assertIn("IM+Fell+English", page)
+        self.assertNotIn("Tap a book to read about it", page)
         node = shutil.which("node")
         if not node:
             self.skipTest("node is not installed")

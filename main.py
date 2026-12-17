@@ -198,9 +198,24 @@ async def submit_vote(payload: VoteSubmitRequest, request: Request):
     return {"success": True, "updated": result["updated"]}
 
 
+def seal_results(r: dict, voting_open: bool) -> dict:
+    """While score voting is open and someone has still to vote, nobody sees
+    the totals: only who has voted. (Alexander, 2026-12-17: running results
+    sway the people who vote late.)"""
+    if r.get("method") != "score" or not voting_open or not r.get("awaiting") or not r.get("total_ballots"):
+        return r
+    return {
+        "method": "score", "sealed": True,
+        "books": [{"title": b["title"]} for b in sorted(r.get("books", []), key=lambda b: b["title"])],
+        "total_ballots": r["total_ballots"], "voters": r.get("voters", []),
+        "awaiting": r["awaiting"], "expected_voters": r.get("expected_voters", []),
+        "tiebreak": None, "tied_winners": [], "ranking": [], "rounds": [], "vetoed": [],
+    }
+
+
 @app.get("/vote/results/data")
 async def vote_results_data():
-    return get_vote_results()
+    return seal_results(get_vote_results(), get_settings().get("voting_open") == "1")
 
 
 @app.post("/vote/ballots")

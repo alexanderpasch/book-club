@@ -845,11 +845,23 @@ def known_spine_for(title: str) -> Optional[Dict]:
 _re_year = __import__("re").compile(r"[ ]*[(][0-9]{4}[)][ ]*$")
 
 
+KNOWN_KINDS = {
+    "regeneration": "Novel",
+    "james": "Novel",
+    "the wilderness warrior": "History",
+    "headshot": "Novel",
+    "land is a big deal": "Economics",
+}
+
+
 def seed_known_spines() -> int:
     db = SessionLocal()
     try:
         n = 0
         for b in db.query(Book).all():
+            kind_key = _known_key(b.title, KNOWN_KINDS)
+            if kind_key and not (b.kind or "").strip():
+                b.kind = KNOWN_KINDS[kind_key]
             spine = known_spine_for(b.title)
             if not spine:
                 continue
