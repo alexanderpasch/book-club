@@ -788,14 +788,26 @@ KNOWN_SPINES = {
 }
 
 
+def known_spine_for(title: str) -> Optional[Dict]:
+    """Match "Regeneration (1991)" or "The Wilderness Warrior Theodore Roosevelt..."."""
+    t = _re_year.sub("", title or "").split(":")[0].strip().lower()
+    for key, spine in KNOWN_SPINES.items():
+        if t == key or t.startswith(key + " "):
+            return spine
+    return None
+
+
+_re_year = __import__("re").compile(r"[ ]*[(][0-9]{4}[)][ ]*$")
+
+
 def seed_known_spines() -> int:
     db = SessionLocal()
     try:
         n = 0
         for b in db.query(Book).filter(Book.spine.is_(None)).all():
-            main = (b.title or "").split(":")[0].strip().lower()
-            if main in KNOWN_SPINES:
-                b.spine = _json.dumps(KNOWN_SPINES[main])
+            spine = known_spine_for(b.title)
+            if spine:
+                b.spine = _json.dumps(spine)
                 n += 1
         db.commit()
         return n

@@ -90,6 +90,14 @@ class SpineTest(unittest.TestCase):
         self.assertEqual(database.clean_spine({"bg": "#000000", "ink": "#ffffff", "type": "comic"}), {"bg": "#000000", "ink": "#ffffff"})
         self.assertEqual(database.clean_spine("not json"), {})
 
+    def test_known_spines_match_live_titles(self):
+        self.assertEqual(database.known_spine_for("Regeneration (1991)")["type"], "spaced")
+        self.assertEqual(database.known_spine_for("James (2024)")["type"], "condensed")
+        self.assertEqual(database.known_spine_for("The Wilderness Warrior Theodore Roosevelt and the Crusade for America (2009)")["bg"], "#2f3a2e")
+        self.assertEqual(database.known_spine_for("Land is a Big Deal: Why rent is too high (2022)")["bg"], "#1d4382")
+        self.assertIsNone(database.known_spine_for("Jameson Raid"))
+        self.assertIsNone(database.known_spine_for("Regenerations"))
+
     def test_known_spines_fill_only_unset(self):
         a = database.add_book("Headshot", "Rita Bullwinkel")["book"]
         b = database.add_book("James", "Percival Everett", details={"spine": {"bg": "#111111", "ink": "#eeeeee"}})["book"]
