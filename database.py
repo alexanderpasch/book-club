@@ -81,6 +81,7 @@ class Book(Base):
     note = Column(Text, nullable=True)           # the bookseller's note (club's take)
     good_if = Column(String, nullable=True)      # "Pick it if ..."
     skip_if = Column(String, nullable=True)      # "Pass if ..."
+    spine = Column(Text, nullable=True)          # JSON {bg, ink, ink2, type}: the real cover's look
 
 
 class CoverCache(Base):
@@ -134,6 +135,7 @@ _BOOK_EXTRA_COLUMNS = {
     "note": "TEXT",
     "good_if": "VARCHAR",
     "skip_if": "VARCHAR",
+    "spine": "TEXT",
 }
 
 
@@ -268,8 +270,114 @@ def upsert_book_vote(voter_name: str, vote_data: dict, ip_address: str = None) -
         db.close()
 
 
+# Score voting (from December 2026): each voter gives every book a whole score
+# from -2 to +3. Highest total wins; ties go to the book with fewer -2s, then
+# more +3s. Ballots are stored as {"scores": {title: score}}.
+SCORE_MIN = -2
+SCORE_MAX = 3
+SCORE_VALUES = list(range(SCORE_MIN, SCORE_MAX + 1))
+
+
+def clean_scores(raw) -> Dict[str, int]:
+    """Keep only whole scores in range, keyed by non-empty titles."""
+    out: Dict[str, int] = {}
+    if not isinstance(raw, dict):
+        return out
+    for title, value in raw.items():
+        if not isinstance(title, str) or not title.strip():
+            continue
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            continue
+        if isinstance(value, float) and not value.is_integer():
+            continue
+        n = int(value)
+        if SCORE_MIN <= n <= SCORE_MAX:
+            out[title.strip()] = n
+    return out
+
+
+def score_tally(ballots: List[Dict[str, int]], titles: Optional[List[str]] = None) -> List[Dict]:
+    """Best first: total, then fewest -2s, then most +3s, then title.
+
+    `titles` adds books nobody scored yet, so every book on the ballot shows.
+    Each entry carries the spread: how many voters gave each score.
+    """
+    books = {}
+    for t in (titles or []):
+        books.setdefault(t, {v: 0 for v in SCORE_VALUES})
+    for scores in ballots:
+        for t, v in scores.items():
+            books.setdefault(t, {v2: 0 for v2 in SCORE_VALUES})[v] += 1
+    rows = []
+    for t, spread in books.items():
+        total = sum(v * n for v, n in spread.items())
+        rows.append({
+            "title": t,
+            "total": total,
+            "voters": sum(spread.values()),
+            "spread": {str(v): spread[v] for v in SCORE_VALUES},
+            "minus2": spread[SCORE_MIN],
+            "plus3": spread[SCORE_MAX],
+        })
+    rows.sort(key=lambda r: (-r["total"], r["minus2"], -r["plus3"], r["title"]))
+    return rows
+
+
+def _same_place(a: Dict, b: Dict) -> bool:
+    return (a["total"], a["minus2"], a["plus3"]) == (b["total"], b["minus2"], b["plus3"])
+
+
 def get_vote_results() -> Dict:
-    """Ranked choice voting (instant runoff) with veto elimination."""
+    """Score results, or the old ranked-choice count for a round that still
+    holds ranked ballots (anything cast before score voting shipped)."""
+    db = SessionLocal()
+    try:
+        rows = db.query(BookVote).all()
+        parsed = []
+        for row in rows:
+            try:
+                parsed.append((row.voter_name, _json.loads(row.vote_data)))
+            except Exception:
+                continue
+        active_titles = [b.title for b in db.query(Book).filter(Book.status == "active").all()]
+    finally:
+        db.close()
+    has_scores = any(isinstance(d, dict) and "scores" in d for _, d in parsed)
+    if parsed and not has_scores:
+        return get_ranked_results()
+    ballots = [clean_scores(d.get("scores")) for _, d in parsed if isinstance(d, dict) and "scores" in d]
+    tally = score_tally(ballots, active_titles)
+    tiebreak = None
+    tied = []
+    if len(tally) >= 2 and tally[0]["total"] == tally[1]["total"]:
+        if _same_place(tally[0], tally[1]):
+            tied = [r["title"] for r in tally if _same_place(r, tally[0])]
+        elif tally[0]["minus2"] != tally[1]["minus2"]:
+            tiebreak = "fewest_minus2"
+        else:
+            tiebreak = "most_plus3"
+    voter_names = [n for n, d in parsed if isinstance(d, dict) and "scores" in d]
+    return {
+        "method": "score",
+        "books": tally,
+        "tiebreak": tiebreak,
+        "tied_winners": tied,
+        # Worst to best, like the ranked count, so reset_round and History
+        # read the winner from the end of the list either way.
+        "ranking": [r["title"] for r in reversed(tally)] if ballots else [],
+        "rounds": [],
+        "vetoed": [],
+        "total_ballots": len(ballots),
+        "voters": voter_names,
+        "awaiting": awaiting_voters(voter_names),
+        "expected_voters": list(EXPECTED_VOTERS),
+    }
+
+
+def get_ranked_results() -> Dict:
+    """Ranked choice voting (instant runoff) with veto elimination.
+
+    Used until December 2026; kept so a round with ranked ballots still counts."""
     db = SessionLocal()
     try:
         rows = db.query(BookVote).all()
@@ -470,6 +578,7 @@ def get_vote_results() -> Dict:
 
         voter_names = [row.voter_name for row in rows]
         return {
+            "method": "ranked",
             "vetoed": sorted(vetoed),
             "rounds": rounds,
             "ranking": ranking,
@@ -494,6 +603,9 @@ def get_all_ballots() -> List[Dict]:
             try:
                 ballot = _json.loads(row.vote_data)
             except Exception:
+                continue
+            if isinstance(ballot, dict) and "scores" in ballot:
+                results.append({"voter": row.voter_name, "scores": clean_scores(ballot.get("scores"))})
                 continue
             results.append({
                 "voter": row.voter_name,
@@ -607,12 +719,13 @@ def _book_to_dict(b: Book) -> Dict:
         "note": b.note or "",
         "good_if": b.good_if or "",
         "skip_if": b.skip_if or "",
+        "spine": clean_spine(b.spine),
     }
 
 
 # Bookstore fields a caller may set on a book, besides title/author/pages/
 # description/url/status. Shared by add_book, update_book and copy_round_books.
-BOOK_DETAIL_FIELDS = ("year", "kind", "cover_url", "notices", "note", "good_if", "skip_if")
+BOOK_DETAIL_FIELDS = ("year", "kind", "cover_url", "notices", "note", "good_if", "skip_if", "spine")
 
 
 def _detail_values(fields: Dict) -> Dict:
@@ -624,6 +737,8 @@ def _detail_values(fields: Dict) -> Dict:
         value = fields[attr]
         if attr == "notices":
             value = _json.dumps(clean_notices(value))
+        elif attr == "spine":
+            value = _json.dumps(clean_spine(value)) if clean_spine(value) else None
         elif attr == "year":
             if value == "":
                 value = None  # cleared in the admin form
@@ -636,6 +751,60 @@ def _detail_values(fields: Dict) -> Dict:
             value = value.strip()
         out[attr] = value
     return out
+
+
+# How a book's spine looks on the shelf, taken from its real cover:
+# background, title ink, author ink, and one of four type styles.
+SPINE_TYPES = ("serif", "spaced", "condensed", "bold")
+_HEX = __import__("re").compile(r"^#[0-9a-fA-F]{6}$")
+
+
+def clean_spine(raw) -> Dict:
+    if isinstance(raw, str):
+        try:
+            raw = _json.loads(raw) if raw.strip() else {}
+        except Exception:
+            return {}
+    if not isinstance(raw, dict):
+        return {}
+    out = {}
+    for k in ("bg", "ink", "ink2"):
+        v = raw.get(k)
+        if isinstance(v, str) and _HEX.match(v.strip()):
+            out[k] = v.strip().lower()
+    if raw.get("type") in SPINE_TYPES:
+        out["type"] = raw["type"]
+    return out if "bg" in out and "ink" in out else {}
+
+
+# Spines for the December 2026 ballot, matched to each real cover. Applied at
+# startup only to a book of that title whose spine is still unset.
+KNOWN_SPINES = {
+    "the wilderness warrior": {"bg": "#2f3a2e", "ink": "#c98d4b", "ink2": "#e8dcc0", "type": "serif"},
+    "regeneration": {"bg": "#6b7a3a", "ink": "#f2ead3", "type": "spaced"},
+    "james": {"bg": "#141c24", "ink": "#f2a81d", "ink2": "#f4f1ea", "type": "condensed"},
+    "land is a big deal": {"bg": "#1d4382", "ink": "#ffffff", "ink2": "#d7e36a", "type": "bold"},
+    "headshot": {"bg": "#f2d9cf", "ink": "#d42f1e", "ink2": "#1c1a1a", "type": "bold"},
+}
+
+
+def seed_known_spines() -> int:
+    db = SessionLocal()
+    try:
+        n = 0
+        for b in db.query(Book).filter(Book.spine.is_(None)).all():
+            main = (b.title or "").split(":")[0].strip().lower()
+            if main in KNOWN_SPINES:
+                b.spine = _json.dumps(KNOWN_SPINES[main])
+                n += 1
+        db.commit()
+        return n
+    except Exception as e:
+        db.rollback()
+        logger.error(f"seed_known_spines failed: {e}")
+        return 0
+    finally:
+        db.close()
 
 
 def seed_books_if_empty() -> int:

@@ -41,6 +41,7 @@ Routes:
 import json
 import logging
 import os
+from pathlib import Path
 from typing import List, Optional
 
 from fastapi import FastAPI, HTTPException, Query, Request
@@ -68,6 +69,10 @@ from database import (
     reset_round,
     seed_books_if_empty,
     seed_if_empty,
+    seed_known_spines,
+    clean_scores,
+    SCORE_MIN,
+    SCORE_MAX,
     set_cached_cover,
     set_setting,
     update_book,
@@ -98,6 +103,9 @@ def _startup() -> None:
     seeded = seed_books_if_empty()
     if seeded:
         logger.info(f"Seeded {seeded} legacy books into books table")
+    spines = seed_known_spines()
+    if spines:
+        logger.info(f"Set spine styles for {spines} books")
     logger.info("Book Club DB initialized")
 
 
@@ -124,6 +132,28 @@ async def health():
     return {"status": "ok"}
 
 
+# The page's engravings. Served by name from a fixed list, never by mounting
+# a directory, so no other file in the repo can be reached.
+_ART_DIR = Path(__file__).resolve().parent / "art"
+_ART_FILES = {
+    "club-oval.jpg": "image/jpeg",
+    "flowers.png": "image/png",
+    "willow.jpg": "image/jpeg",
+    "tailpiece.jpg": "image/jpeg",
+}
+
+
+@app.get("/vote/art/{name}")
+async def vote_art(name: str):
+    if name not in _ART_FILES:
+        raise HTTPException(status_code=404, detail="Not found.")
+    return Response(
+        content=(_ART_DIR / name).read_bytes(),
+        media_type=_ART_FILES[name],
+        headers={"Cache-Control": "public, max-age=604800"},
+    )
+
+
 @app.get("/vote", response_class=HTMLResponse)
 async def book_vote():
     return _render_page("Book Vote", _BOOK_VOTE_BODY)
@@ -131,11 +161,8 @@ async def book_vote():
 
 class VoteSubmitRequest(BaseModel):
     display_name: str
-    rank1: str
-    rank2: str
-    rank3: str
-    rank4: str
-    veto: Optional[str] = None
+    # One whole score per book on the ballot, -2 to +3, keyed by title.
+    scores: Optional[dict] = None
 
 
 @app.post("/vote/submit")
@@ -145,16 +172,20 @@ async def submit_vote(payload: VoteSubmitRequest, request: Request):
     voter_name = payload.display_name.strip()
     if not voter_name:
         raise HTTPException(status_code=400, detail="Name is required.")
-    result = upsert_book_vote(
-        voter_name,
-        {
-            "rank1": payload.rank1,
-            "rank2": payload.rank2,
-            "rank3": payload.rank3,
-            "rank4": payload.rank4,
-            "veto": payload.veto,
-        },
-    )
+    if payload.scores is None:
+        # A page opened before score voting shipped still sends rankings.
+        raise HTTPException(status_code=400, detail="The voting page has changed. Please reload it and vote again.")
+    scores = clean_scores(payload.scores)
+    if len(scores) != len(payload.scores):
+        raise HTTPException(status_code=400, detail=f"Each score must be a whole number from {SCORE_MIN} to +{SCORE_MAX}.")
+    titles = [b["title"] for b in get_books("active")]
+    missing = [t for t in titles if t not in scores]
+    if missing:
+        raise HTTPException(status_code=400, detail="Score every book before you send: " + ", ".join(missing) + ".")
+    extra = [t for t in scores if t not in titles]
+    if extra:
+        raise HTTPException(status_code=400, detail="The ballot has changed. Please reload the page and vote again.")
+    result = upsert_book_vote(voter_name, {"scores": scores})
     if not result["success"]:
         raise HTTPException(status_code=500, detail="Could not save vote.")
     return {"success": True, "updated": result["updated"]}
@@ -239,9 +270,10 @@ class BookDetails(BaseModel):
     note: Optional[str] = None
     good_if: Optional[str] = None
     skip_if: Optional[str] = None
+    spine: Optional[dict] = None   # {bg, ink, ink2, type}; see database.clean_spine
 
     def detail_fields(self) -> dict:
-        fields = self.model_dump(include={"year", "kind", "cover_url", "note", "good_if", "skip_if"})
+        fields = self.model_dump(include={"year", "kind", "cover_url", "note", "good_if", "skip_if", "spine"})
         if self.notices is not None:
             fields["notices"] = [n.model_dump() for n in self.notices]
         return fields

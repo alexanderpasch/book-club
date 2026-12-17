@@ -1,0 +1,82 @@
+// Drives /vote in Chromium at phone and desktop width and prints one JSON
+// line of measurements for test_vote_ui.py. Usage: node ui/vote_page.js URL [shotdir]
+const { chromium } = require('playwright');
+const [url, shots] = process.argv.slice(2);
+(async () => {
+  const browser = await chromium.launch();
+  const report = {};
+  for (const [name, vp] of [['phone', { width: 390, height: 844 }], ['desktop', { width: 1366, height: 900 }]]) {
+    const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: shots ? 2 : 1 });
+    const p = await ctx.newPage();
+    const errors = [];
+    p.on('pageerror', e => errors.push(e.message));
+    await p.goto(url, { waitUntil: 'networkidle' });
+    await p.evaluate(() => document.fonts.ready);
+    await p.waitForTimeout(300);
+    const r = { errors, viewport: vp.width };
+    r.books = await p.$$eval('.sh-bk', els => els.length);
+    r.clipped = await p.$$eval('.sh-bk', els => els.flatMap(b => [...b.querySelectorAll('.sh-t,.sh-a')]
+      .filter(t => t.scrollWidth > t.clientWidth + 1 || t.getBoundingClientRect().right > b.getBoundingClientRect().right + 1)
+      .map(t => t.textContent)));
+    r.scrollWidth = await p.evaluate(() => document.documentElement.scrollWidth);
+    r.clippedAfterScoring = null;
+    const hs = await p.$$eval('.sh-bk', els => els.map(e => e.getBoundingClientRect().height));
+    r.thickest = Math.max(...hs); r.thinnest = Math.min(...hs);
+    r.labelsBefore = await p.$$eval('.sh-score', e => e.length);
+    if (shots) await p.screenshot({ path: `${shots}/${name}-shelf.png`, fullPage: true });
+    const target = await p.$('.sh-bk >> text=Headshot');
+    await target.click();
+    await p.waitForTimeout(350);
+    r.sheetOpen = await p.$eval('#shBook', e => e.classList.contains('on') && getComputedStyle(e).visibility === 'visible');
+    await p.$eval('#shRange', e => { e.value = '2'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+    if (shots) await p.screenshot({ path: `${shots}/${name}-book.png` });
+    await p.click('#shSave');
+    await p.waitForTimeout(350);
+    r.labelsAfter = await p.$$eval('.sh-score', e => e.map(x => x.textContent));
+    r.labelInsideBook = await p.$eval('.sh-score', l => {
+      const a = l.getBoundingClientRect(), b = l.closest('.sh-bk').getBoundingClientRect();
+      return a.left >= b.left && a.right <= b.right && a.top >= b.top && a.bottom <= b.bottom;
+    });
+    r.labelFontPx = await p.$eval('.sh-score', l => parseFloat(getComputedStyle(l).fontSize));
+    r.clippedAfterScoring = await p.$$eval('.sh-bk', els => els.flatMap(b => [...b.querySelectorAll('.sh-t,.sh-a')]
+      .filter(t => t.scrollWidth > t.clientWidth + 1 || t.getBoundingClientRect().right > b.getBoundingClientRect().right + 1)
+      .map(t => t.textContent)));
+    r.count = await p.$eval('#shCount', e => e.textContent);
+    r.reviewButton = await p.$eval('#shReview', e => e.textContent);
+    if (shots) await p.screenshot({ path: `${shots}/${name}-scored.png`, fullPage: true });
+    await p.click('#shReview');
+    await p.waitForTimeout(350);
+    r.reviewRows = await p.$$eval('#shRows .sh-row', e => e.length);
+    await p.fill('#displayName', 'Tester ' + name);
+    await p.click('#submitBtn');
+    await p.waitForTimeout(300);
+    r.earlyError = await p.$eval('#nameError', e => e.textContent);
+    // score the rest from the review list
+    for (let i = 0; i < 5; i++) {
+      const todo = await p.$('#shRows .sh-row:has(.todo)');
+      if (!todo) break;
+      await todo.click();
+      await p.waitForTimeout(300);
+      await p.click('#shSave');
+      await p.waitForTimeout(300);
+    }
+    if (shots) await p.screenshot({ path: `${shots}/${name}-review.png` });
+    r.clippedAllScored = await p.$$eval('.sh-bk', els => els.flatMap(b => [...b.querySelectorAll('.sh-t,.sh-a')]
+      .filter(t => t.scrollWidth > t.clientWidth + 1 || t.getBoundingClientRect().right > b.getBoundingClientRect().right + 1)
+      .map(t => t.textContent)));
+    await p.click('#submitBtn');
+    await p.waitForTimeout(600);
+    r.sendText = await p.$eval('#toast', e => e.textContent) + ' | ' + await p.$eval('#nameError', e => e.textContent);
+    r.sent = /Scores sent|updated/.test(r.sendText);
+    await p.keyboard.press('Escape');
+    await p.click('.tab-btn[data-tab="results"]');
+    await p.waitForSelector('.top-card', { timeout: 5000 }).catch(() => {});
+    r.resultsLabel = await p.$$eval('.top-card .top-label', e => e.map(x => x.textContent));
+    r.resultsPoints = await p.$$eval('.top-card .top-votes', e => e.map(x => x.textContent));
+    if (shots) await p.screenshot({ path: `${shots}/${name}-results.png`, fullPage: true });
+    report[name] = r;
+    await ctx.close();
+  }
+  await browser.close();
+  console.log(JSON.stringify(report));
+})().catch(e => { console.error(e); process.exit(1); });

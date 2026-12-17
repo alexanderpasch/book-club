@@ -52,7 +52,7 @@ class ShopCssTest(unittest.TestCase):
     def test_header_is_compact_and_holds_the_tabs(self):
         body, css = self._css()
         self.assertNotIn("vote-hero", body)
-        mast = body.split('<header class="vote-mast">', 1)[1].split("</header>", 1)[0]
+        mast = body.split('<header class="tc">', 1)[1].split("</header>", 1)[0]
         self.assertIn("Vote for our next read", mast)
         self.assertIn('data-tab="vote"', mast)
         self.assertNotRegex(css, r"(^|\n)\s*h1\s*\{")
@@ -61,7 +61,7 @@ class ShopCssTest(unittest.TestCase):
         body, _ = self._css()
         for kitsch in ("Look around the shop", "The shelf", "Bookseller", "Ring up", "the till", "Vote cast"):
             self.assertNotIn(kitsch, body)
-        for plain in ("Rank this book", "Compare two books", "Submit vote"):
+        for plain in ("Save score", "Compare two books", "Review scores", "Submit scores"):
             self.assertIn(plain, body)
 
     def test_no_preview_mode(self):
@@ -70,9 +70,12 @@ class ShopCssTest(unittest.TestCase):
         self.assertNotIn("PREVIEW", body)
 
     def test_spine_text_is_fitted_not_cut(self):
-        body, _ = self._css()
+        body, css = self._css()
+        rule = re.search(r"\.sh-t\s*\{([^}]*)\}", css).group(1)
+        self.assertNotIn("anywhere", rule, "never break a word in the middle")
+        self.assertNotIn("ellipsis", rule)
         self.assertIn("function fitSpines()", body)
-        self.assertIn("fitSpines();", body)
+        self.assertIn("flex-wrap: wrap", re.search(r"\.sh-tx\s*\{([^}]*)\}", css).group(1))
 
 
 class CleanNoticesTest(unittest.TestCase):

@@ -1,0 +1,164 @@
+"""Tests for score voting (-2 to +3 per book) and the art route.
+
+Run with:  python3 -m unittest test_score_vote -v
+Uses a throwaway SQLite file, so it never touches the real database.
+"""
+
+import os
+import tempfile
+import unittest
+
+_TMPDIR = tempfile.mkdtemp()
+os.environ["BOOK_CLUB_DB_PATH"] = os.path.join(_TMPDIR, "test_score_vote.db")
+os.environ.pop("DATABASE_URL", None)
+
+import database  # noqa: E402
+
+TITLES = ["Alpha", "Beta", "Gamma", "Delta", "Epsilon"]
+
+
+class ScoreTallyTest(unittest.TestCase):
+    def setUp(self):
+        database.Base.metadata.drop_all(bind=database.engine)
+        database.init_db()
+        for t in TITLES:
+            database.add_book(t, "Author")
+
+    def _vote(self, name, **scores):
+        database.upsert_book_vote(name, {"scores": {k.capitalize(): v for k, v in scores.items()}})
+
+    def test_highest_total_wins_with_spread(self):
+        self._vote("Ann", alpha=3, beta=0, gamma=-2, delta=1, epsilon=0)
+        self._vote("Bob", alpha=2, beta=3, gamma=-1, delta=1, epsilon=0)
+        res = database.get_vote_results()
+        self.assertEqual(res["method"], "score")
+        self.assertEqual(res["total_ballots"], 2)
+        top = res["books"][0]
+        self.assertEqual((top["title"], top["total"]), ("Alpha", 5))
+        self.assertEqual(top["spread"], {"-2": 0, "-1": 0, "0": 0, "1": 0, "2": 1, "3": 1})
+        self.assertEqual(res["ranking"][-1], "Alpha", "winner is last, as reset_round expects")
+        self.assertIsNone(res["tiebreak"])
+
+    def test_tie_goes_to_fewest_minus_twos(self):
+        self._vote("Ann", alpha=3, beta=1, gamma=0, delta=0, epsilon=0)
+        self._vote("Bob", alpha=-2, beta=0, gamma=0, delta=0, epsilon=0)  # Alpha 1, Beta 1
+        res = database.get_vote_results()
+        self.assertEqual(res["books"][0]["title"], "Beta")
+        self.assertEqual(res["tiebreak"], "fewest_minus2")
+
+    def test_then_most_plus_threes(self):
+        self._vote("Ann", alpha=3, beta=2, gamma=0, delta=0, epsilon=0)
+        self._vote("Bob", alpha=0, beta=1, gamma=0, delta=0, epsilon=0)  # both 3, no -2s
+        res = database.get_vote_results()
+        self.assertEqual(res["books"][0]["title"], "Alpha")
+        self.assertEqual(res["tiebreak"], "most_plus3")
+
+    def test_dead_heat_is_reported(self):
+        self._vote("Ann", alpha=2, beta=2, gamma=0, delta=0, epsilon=0)
+        res = database.get_vote_results()
+        self.assertEqual(res["tied_winners"], ["Alpha", "Beta"])
+
+    def test_unscored_books_still_listed(self):
+        res = database.get_vote_results()
+        self.assertEqual(sorted(b["title"] for b in res["books"]), sorted(TITLES))
+        self.assertEqual(res["total_ballots"], 0)
+        self.assertEqual(res["ranking"], [])
+
+    def test_old_ranked_ballots_still_count_the_old_way(self):
+        database.upsert_book_vote("Ann", {"rank1": "Alpha", "rank2": "Beta", "rank3": "Gamma", "rank4": "Delta", "veto": None})
+        self.assertEqual(database.get_vote_results()["method"], "ranked")
+
+    def test_clean_scores(self):
+        self.assertEqual(database.clean_scores({"A": 3, "B": -2, "C": 2.0}), {"A": 3, "B": -2, "C": 2})
+        self.assertEqual(database.clean_scores({"A": 4, "B": -3, "C": 1.5, "D": True, "E": "2", "": 1}), {})
+        self.assertEqual(database.clean_scores(None), {})
+
+    def test_ballots_listing_shows_scores(self):
+        self._vote("Ann", alpha=3, beta=0, gamma=-2, delta=1, epsilon=0)
+        self.assertEqual(database.get_all_ballots()[0]["scores"]["Gamma"], -2)
+
+
+class SpineTest(unittest.TestCase):
+    def setUp(self):
+        database.Base.metadata.drop_all(bind=database.engine)
+        database.init_db()
+
+    def test_clean_spine(self):
+        self.assertEqual(database.clean_spine({"bg": "#AABBCC", "ink": "#ffffff", "type": "bold"}),
+                         {"bg": "#aabbcc", "ink": "#ffffff", "type": "bold"})
+        self.assertEqual(database.clean_spine({"bg": "red", "ink": "#fff"}), {})
+        self.assertEqual(database.clean_spine({"bg": "#000000", "ink": "#ffffff", "type": "comic"}), {"bg": "#000000", "ink": "#ffffff"})
+        self.assertEqual(database.clean_spine("not json"), {})
+
+    def test_known_spines_fill_only_unset(self):
+        a = database.add_book("Headshot", "Rita Bullwinkel")["book"]
+        b = database.add_book("James", "Percival Everett", details={"spine": {"bg": "#111111", "ink": "#eeeeee"}})["book"]
+        c = database.add_book("Something Else", "Someone")["book"]
+        self.assertEqual(database.seed_known_spines(), 1)
+        books = {x["title"]: x for x in database.get_books()}
+        self.assertEqual(books["Headshot"]["spine"]["bg"], "#f2d9cf")
+        self.assertEqual(books["James"]["spine"]["bg"], "#111111", "a spine set by hand is kept")
+        self.assertEqual(books["Something Else"]["spine"], {})
+        self.assertEqual(database.seed_known_spines(), 0)
+
+
+class SubmitRouteTest(unittest.TestCase):
+    def setUp(self):
+        database.Base.metadata.drop_all(bind=database.engine)
+        database.init_db()
+        for t in TITLES:
+            database.add_book(t, "Author")
+        database.set_setting("voting_open", "1")
+        from fastapi.testclient import TestClient
+        import main
+        self.client = TestClient(main.app)
+
+    def _post(self, scores, name="Ann"):
+        return self.client.post("/vote/submit", json={"display_name": name, "scores": scores})
+
+    def test_full_ballot_is_saved(self):
+        r = self._post({t: 1 for t in TITLES})
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(database.get_vote_results()["books"][0]["total"], 1)
+        r2 = self._post({t: 2 for t in TITLES}, name="ann")
+        self.assertTrue(r2.json()["updated"], "same person, scores replaced")
+
+    def test_missing_book_is_refused(self):
+        r = self._post({t: 1 for t in TITLES[:4]})
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("Epsilon", r.json()["detail"])
+
+    def test_out_of_range_is_refused(self):
+        bad = {t: 1 for t in TITLES}
+        bad["Alpha"] = 5
+        self.assertEqual(self._post(bad).status_code, 400)
+
+    def test_unknown_title_is_refused(self):
+        extra = {t: 1 for t in TITLES}
+        extra["Zeta"] = 1
+        self.assertEqual(self._post(extra).status_code, 400)
+
+    def test_old_ranked_page_is_told_to_reload(self):
+        r = self.client.post("/vote/submit", json={"display_name": "Ann", "rank1": "Alpha", "rank2": "Beta", "rank3": "Gamma", "rank4": "Delta"})
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("reload", r.json()["detail"])
+
+    def test_closed_voting_is_refused(self):
+        database.set_setting("voting_open", "0")
+        self.assertEqual(self._post({t: 1 for t in TITLES}).status_code, 403)
+
+    def test_art_route_serves_only_its_files(self):
+        self.assertEqual(self.client.get("/vote/art/club-oval.jpg").status_code, 200)
+        self.assertEqual(self.client.get("/vote/art/flowers.png").headers["content-type"], "image/png")
+        for name in ("main.py", "..%2Fmain.py", "book_club.db", "CLAUDE.md"):
+            self.assertEqual(self.client.get("/vote/art/" + name).status_code, 404, name)
+
+    def test_page_uses_scores_not_ranks(self):
+        page = self.client.get("/vote").text
+        self.assertIn("Review scores", page)
+        self.assertIn("/vote/art/club-oval.jpg", page)
+        self.assertNotIn("Rank this book", page)
+
+
+if __name__ == "__main__":
+    unittest.main()

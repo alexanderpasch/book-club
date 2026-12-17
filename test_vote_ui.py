@@ -1,0 +1,103 @@
+"""Rendered-page check of the vote page, in Chromium at phone and desktop width.
+
+Run with:  python3 -m unittest test_vote_ui -v
+Skipped where Node or Playwright is not installed. Starts the app on a free
+port against a throwaway database with the five December 2026 books.
+"""
+
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCRIPT = os.path.join(HERE, "ui", "vote_page.js")
+
+BOOKS = [
+    ("The Wilderness Warrior: Theodore Roosevelt and the Crusade for America", "Douglas Brinkley", 960),
+    ("Regeneration", "Pat Barker", 247),
+    ("James", "Percival Everett", 258),
+    ("Land is a Big Deal: Why rent is too high, wages too low, and what we can do about it (2022)", "Lars Doucet", 306),
+    ("Headshot", "Rita Bullwinkel", 224),
+]
+
+
+def _playwright_ok() -> bool:
+    if not shutil.which("node"):
+        return False
+    r = subprocess.run(["node", "-e", "require('playwright')"], capture_output=True)
+    return r.returncode == 0
+
+
+@unittest.skipUnless(_playwright_ok(), "Node and Playwright are needed for the rendered-page check")
+class VotePageInBrowserTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp()
+        env = dict(os.environ, BOOK_CLUB_DB_PATH=os.path.join(cls.tmp, "ui.db"))
+        env.pop("DATABASE_URL", None)
+        seed = (
+            "import database, json\n"
+            "database.init_db()\n"
+            "for t,a,p in json.loads(%r):\n"
+            "    database.add_book(t, a, pages=p, description='About ' + t, details={'cover_url': '/vote/art/tailpiece.jpg'})\n"
+            "database.set_setting('voting_open', '1')\n"
+        ) % json.dumps(BOOKS)
+        subprocess.run([sys.executable, "-c", seed], cwd=HERE, env=env, check=True, capture_output=True)
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            cls.port = s.getsockname()[1]
+        cls.server = subprocess.Popen(
+            [sys.executable, "-m", "uvicorn", "main:app", "--port", str(cls.port)],
+            cwd=HERE, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        for _ in range(100):
+            try:
+                urllib.request.urlopen(f"http://127.0.0.1:{cls.port}/health", timeout=1)
+                break
+            except Exception:
+                time.sleep(0.1)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.terminate()
+        cls.server.wait(timeout=10)
+
+    def test_page_at_phone_and_desktop_width(self):
+        out = subprocess.run(
+            ["node", SCRIPT, f"http://127.0.0.1:{self.port}/vote", os.environ.get("VOTE_UI_SHOTS", "")],
+            capture_output=True, text=True, timeout=120,
+        )
+        self.assertEqual(out.returncode, 0, out.stderr)
+        report = json.loads(out.stdout.strip().splitlines()[-1])
+        for width, r in report.items():
+            with self.subTest(width=width):
+                self.assertEqual(r["errors"], [], "no script errors")
+                self.assertEqual(r["books"], 5)
+                self.assertEqual(r["clipped"], [], "every title and author fits on its spine")
+                self.assertEqual(r["clippedAfterScoring"], [], "still fits with a score label beside it")
+                self.assertEqual(r["clippedAllScored"], [], "still fits with every book scored")
+                self.assertLessEqual(r["scrollWidth"], r["viewport"], "no sideways scroll")
+                self.assertEqual(r["labelsBefore"], 0, "no score shows before you vote")
+                self.assertTrue(r["sheetOpen"], "tapping a book opens it")
+                self.assertEqual(r["labelsAfter"], ["+2"], "the scored book shows its score")
+                self.assertTrue(r["labelInsideBook"], "the score label sits on its book")
+                self.assertGreaterEqual(r["labelFontPx"], 18, "the score is easy to read")
+                self.assertEqual(r["count"], "1 of 5 scored")
+                self.assertEqual(r["reviewButton"], "Review scores")
+                self.assertEqual(r["reviewRows"], 5)
+                self.assertIn("Score every book first", r["earlyError"])
+                self.assertTrue(r["sent"], r.get("sendText"))
+                self.assertEqual(r["resultsLabel"], ["Leading", "Second"], "results show the leaders while votes come in")
+                self.assertTrue(r["resultsPoints"][0].endswith("points so far"))
+                self.assertGreater(r["thickest"], r["thinnest"] * 2, "longer books look thicker")
+
+
+if __name__ == "__main__":
+    unittest.main()

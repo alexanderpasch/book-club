@@ -2,7 +2,7 @@
 
 > ATX Book Club
 
-Standalone voting site for an in-person book club. Ranked-choice ballots + a waiting-room carousel of user-submitted cards. The book list lives in the database and is managed in the UI: anyone can suggest books, an admin approves them onto the ballot, and closing a round archives the full vote to a History tab.
+Standalone voting site for an in-person book club. Score voting (each book gets -2 to +3; highest total wins, ties go to fewer -2s, then more +3s) + a waiting-room carousel of user-submitted cards. The book list lives in the database and is managed in the UI: anyone can suggest books, an admin approves them onto the ballot, and closing a round archives the full vote to a History tab.
 
 ## How a round works
 

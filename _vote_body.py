@@ -1,14 +1,14 @@
 # Auto-extracted from Life's backend/main.py (book-vote body).
 _BOOK_VOTE_BODY = """
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Kalam:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Kalam:wght@400&family=Jost:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='85'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='85'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
-<header class="vote-mast">
-  <div class="vm-top">
-    <div class="vm-eyebrow"><span class="vm-rule"></span>ATX Book Club<span class="vm-rule"></span></div>
-    <h1 class="vm-title">Vote for our next read</h1>
-    <p class="vm-sub">Rank your top four books. A veto is optional.</p>
-  </div>
+<header class="tc">
+  <div class="tc-flowers"></div>
+  <img class="tc-oval" src="/vote/art/club-oval.jpg" width="860" height="441" alt="An engraving of a book club in session">
+  <div class="tc-caps">ATX Book Club</div>
+  <h1 class="tc-title">Vote for our next read</h1>
+  <div class="tc-flowers"></div>
 <div class="tabs">
   <button class="tab-btn active" data-tab="vote">Vote</button>
   <button class="tab-btn" id="suggestTabBtn" data-tab="suggest">Suggest</button>
@@ -29,9 +29,19 @@ _BOOK_VOTE_BODY = """
     --accent: #7c3a2e !important;
     --accent-soft: rgba(124, 58, 46, 0.08) !important;
     --border: rgba(139, 100, 60, 0.15) !important;
+    --acc: #6e1f19;
   }
+  :root {
+  /* wood grain, horizontal (shelves, mouldings) and vertical (back panels, stiles) */
+  --gh:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='240'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0028 0.16' numOctaves='4' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .035 0 0 0 0 .015 2.4 0 0 0 -1.05'/%3E%3C/filter%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.07' numOctaves='3' seed='12'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .42 0 0 0 0 .26 2 0 0 0 -1.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23b)' opacity='.55'/%3E%3C/svg%3E");
+  --gv:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='900'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.16 0.0028' numOctaves='4' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .035 0 0 0 0 .015 2.4 0 0 0 -1.05'/%3E%3C/filter%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.07 0.004' numOctaves='3' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .42 0 0 0 0 .26 2 0 0 0 -1.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23b)' opacity='.5'/%3E%3C/svg%3E");
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --mottle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.045' numOctaves='4' seed='21'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+  --paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 -.9 .32'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  --brass:linear-gradient(90deg,#3b2c14,#7d6235 18%,#b8995c 38%,#e0c992 48%,#a2854d 62%,#6e5528 84%,#3f2f15);
+}
   body {
-    background: linear-gradient(180deg, #ede4d4 0%, #f5efe6 40%, #faf7f2 100%) !important;
+    background: #f1eadb var(--paper) !important;
     color: var(--text) !important;
   }
   .card {
@@ -41,41 +51,24 @@ _BOOK_VOTE_BODY = """
   }
   .shell { max-width: 920px; }
 
-  /* ── Masthead: compact, walnut like the ballot below it ── */
-  .card { overflow: hidden !important; padding: 0 !important; }
-  .vote-mast {
-    position: relative; text-align: center; color: #f1e6cf;
-    background-color: #1b110b;
-    background-image: radial-gradient(90% 120% at 50% 0%, rgba(176,110,52,.30) 0%, transparent 65%),
-                      repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 2px, transparent 2px 9px);
-    border-bottom: 1px solid rgba(226,194,127,.35);
-  }
-  .vote-mast::before {
-    content: ""; position: absolute; left: 14px; right: 14px; top: 10px; height: 5px;
-    border-top: 1px solid rgba(226,194,127,.55); border-bottom: 1px solid rgba(226,194,127,.25);
-  }
-  .vm-top { padding: 26px 20px 12px; }
-  .vm-eyebrow {
-    display: flex; align-items: center; justify-content: center; gap: 12px;
-    font-family: 'EB Garamond', Georgia, serif; font-size: 12px; letter-spacing: .28em; text-transform: uppercase;
-    color: #d9b878;
-  }
-  .vm-rule { display: block; width: 28px; height: 1px; background: linear-gradient(90deg, transparent, #d9b878); }
-  .vm-rule:last-child { background: linear-gradient(90deg, #d9b878, transparent); }
-  .vote-mast h1.vm-title {
-    margin: 6px 0 0; color: #f3dca6 !important;
-    background: linear-gradient(180deg, #efdcae 25%, #cfb27a 85%); -webkit-background-clip: text; background-clip: text;
-    -webkit-text-fill-color: transparent; text-shadow: none; font-family: 'IM Fell English', 'Cormorant Garamond', Georgia, serif;
-    font-weight: 400; font-size: clamp(1.75rem, 5.2vw, 2.4rem); line-height: 1.1; letter-spacing: .005em;
-  }
-  .vm-sub { margin: 0; font-family: 'EB Garamond', Georgia, serif; font-size: 16px; color: #cdbb98; }
-  .vote-mast .tabs { justify-content: center; border-bottom: 0; padding: 4px 8px 0; }
-  .vote-mast .tab-btn { color: #bfa983; font-family: 'EB Garamond', Georgia, serif; font-size: 16px; letter-spacing: .02em; font-weight: 500; padding: 10px 16px 11px; }
-  .vote-mast .tab-btn:hover { color: #f3dca6; }
-  .vote-mast .tab-btn.active { color: #f3dca6; border-bottom-color: #e2c27f; }
-  .vote-mast .tabs > :first-child { margin-left: auto; }
-  .vote-mast .tabs > :last-child { margin-right: auto; }
-  .vote-mast .tab-admin-btn { margin-left: 0; }
+  /* ── Trade-card masthead: engraved oval, printer's flowers, plain tabs ── */
+  .card { overflow: hidden !important; padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+  /* The engravings multiply onto the paper. The page background sits on the root, outside any blend
+     group, so the header and shelf carry their own paper for the ink to blend with. */
+  .tc, .sh-wrap { background: #f1eadb var(--paper); isolation: isolate; }
+  .tc { position: relative; text-align: center; padding: 14px 18px 0; color: #221a14; }
+  .tc-flowers { height: 20px; background: url(/vote/art/flowers.png) center/auto 100%; background-repeat: space no-repeat; mix-blend-mode: multiply; }
+  .tc-oval { display: block; width: 100%; max-width: 680px; height: auto; margin: 8px auto 0; mix-blend-mode: multiply; }
+  .tc-caps { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0 0;
+    font: 600 15px 'Cormorant Garamond', Georgia, serif; letter-spacing: .32em; text-transform: uppercase; color: var(--acc); }
+  .tc-caps::before, .tc-caps::after { content: ""; width: 34px; height: 5px; border-top: 1px solid currentColor; border-bottom: 1px solid currentColor; opacity: .7; }
+  .tc h1.tc-title { margin: 4px 0 6px; font: 600 30px/1.05 'Cormorant Garamond', Georgia, serif; color: #1f1712; -webkit-text-fill-color: currentColor; background: none; }
+  .tc .tabs { justify-content: center; gap: 0; border: 0; margin: 6px 0 0; flex-wrap: nowrap; }
+  .tc .tab-btn { flex: none; margin: 0 !important; color: #6f604f; background: none; border: 0; font: 400 14px 'Jost', sans-serif; letter-spacing: .04em; padding: 10px 9px 8px; }
+  @media (max-width: 380px) { .tc .tab-btn { font-size: 13px; padding: 10px 6px 8px; } }
+  .tc .tab-btn.active { color: #221a14; font-weight: 500; box-shadow: inset 0 -1px 0 #221a14; background: none; }
+  .tc .tabs > .tab-btn::after { display: none; }
+
   /* Content area below hero gets its own padding */
   .vote-content-area { padding: 0 20px 32px; }
   @media (min-width: 601px) {
@@ -682,237 +675,143 @@ _BOOK_VOTE_BODY = """
   .chip.open { color: #3f7a4b; background: rgba(63,122,75,.10); border: 1px solid rgba(63,122,75,.28); }
   .chip.closed { color: #b23a34; background: rgba(178,58,52,.09); border: 1px solid rgba(178,58,52,.28); }
 
-  /* ── The bookshop (Vote tab) ─────────────────────────────
-     Walnut case for the books, cream paper for a book's pages and the ballot.
-     Cloth colours per book come from CLOTH in the script. */
-  .bs-shop {
-    --walnut: #1b110b; --walnut-2: #2a1a10; --brass: #e2c27f; --brass-2: #f3dca6;
-    --brass-line: rgba(226,194,127,.45); --paper: #f6eedd; --paper-ink: #2b211a;
-    --paper-muted: #6b5440; --paper-line: #d8c7a6; --green: #2f4a3a; --oxblood: #7a2418;
-    position: relative; margin: 0 -28px 0; color: #f1e6cf;
-    font-family: 'EB Garamond', 'Libre Baskerville', Georgia, serif;
-    background-color: var(--walnut);
-    background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 2px, transparent 2px 9px),
-                      radial-gradient(120% 60% at 50% 0%, #3a2416 0%, var(--walnut) 70%);
-    border-radius: 0 0 14px 14px; overflow: hidden;
-  }
-  .bs-shop button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .bs-shop button:focus-visible, .bs-shop input:focus-visible, .bs-shop select:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
-  .bs-screen { display: none; padding: 28px 20px 26px; }
-  .bs-screen.on { display: block; }
-  .bs-fell { font-family: 'IM Fell English', 'Cormorant Garamond', Georgia, serif; }
-  .bs-h2 { font-family: 'IM Fell English', Georgia, serif; font-weight: 400; font-size: 34px; line-height: 1.05; color: var(--brass-2); margin: 0; }
-  .bs-sub { font-size: 17px; line-height: 1.45; color: #cdbb98; margin: 6px 0 0; }
-  .bs-btn {
-    min-height: 48px; padding: 0 22px; border-radius: 24px; font-size: 17px;
-    border: 1px solid var(--brass-line); background: transparent; color: var(--brass-2);
-  }
-  .bs-btn:hover { background: rgba(226,194,127,.10); }
-  .bs-btn.solid { background: var(--brass); border-color: var(--brass); color: #24150c; font-weight: 600; }
-  .bs-btn.solid:hover { background: var(--brass-2); }
-  .bs-btn[disabled] { opacity: .45; cursor: default; }
+  /* ── Vote tab: books flat, spines out, in their real cover colours ── */
+  .sh-wrap { max-width: 640px; margin: 0 auto; padding: 4px 0 8px; }
+  .sh-note { margin: 6px 0 0; text-align: center; font: italic 400 15px 'EB Garamond', Georgia, serif; color: #6f604f; }
+  .sh-ledge { position: relative; margin: 20px 34px 0 40px; }
+  .sh-stack { position: relative; display: flex; flex-direction: column; }
+  .sh-bk { position: relative; display: flex; align-items: center; gap: 10px; width: auto; min-height: var(--h); margin: 0; padding: 5px 14px 5px 16px;
+    border: 0; text-align: left; cursor: pointer; font: inherit; color: var(--ink); background-color: var(--c); border-radius: 2px 1px 1px 2px;
+    box-shadow: 0 1px 0 rgba(0,0,0,.35), 0 3px 5px -2px rgba(0,0,0,.45); -webkit-tap-highlight-color: transparent; transition: transform .15s; }
+  .sh-bk + .sh-bk { margin-top: 1px; }
+  .sh-bk::before { content: ""; position: absolute; inset: 0; background: var(--noise); mix-blend-mode: overlay; opacity: .22; pointer-events: none; }
+  .sh-bk::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.04) 26%, transparent 55%, rgba(0,0,0,.16)),
+                linear-gradient(90deg, rgba(255,255,255,.18), transparent 3px, transparent calc(100% - 4px), rgba(0,0,0,.25)); }
+  .sh-bk:active { transform: translateX(3px); }
+  .sh-bk:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  .sh-tx { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; }
+  .sh-t { min-width: 0; max-width: 100%; color: var(--ink); line-height: 1.04; overflow-wrap: normal; }
+  .sh-a { color: var(--ink2, var(--ink)); white-space: nowrap; }
+  .sp-serif .sh-t { font: 500 16px 'Libre Baskerville', Georgia, serif; letter-spacing: .06em; text-transform: uppercase; }
+  .sp-serif .sh-a { font: 400 10.5px 'Libre Baskerville', Georgia, serif; letter-spacing: .14em; text-transform: uppercase; }
+  .sp-spaced .sh-t { font: 600 18px 'Jost', sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+  .sp-spaced .sh-a { font: 500 10.5px 'Jost', sans-serif; letter-spacing: .24em; text-transform: uppercase; }
+  .sp-condensed .sh-t { font: 600 27px 'Oswald', sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+  .sp-condensed .sh-a { font: 500 12px 'Oswald', sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+  .sp-bold .sh-t { font: 700 20px 'Jost', sans-serif; letter-spacing: .02em; text-transform: uppercase; }
+  .sp-bold .sh-a { font: 700 11px 'Jost', sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+  /* Your score: a leather label stamped in gold, only once you have scored the book */
+  .sh-score { position: relative; z-index: 2; flex: none; display: flex; align-items: center; justify-content: center; min-width: 46px; height: 32px; padding: 0 6px;
+    background: #17130f; border-radius: 2px; font: 700 20px 'EB Garamond', Georgia, serif; font-variant-numeric: lining-nums;
+    box-shadow: inset 0 0 0 1px #d9b96a, inset 0 0 0 3px #17130f, inset 0 0 0 4px rgba(217,185,106,.5), 0 1px 2px rgba(0,0,0,.6); }
+  .sh-score span { background: linear-gradient(180deg, #fff0c2, #e4c274 50%, #b88d3e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sh-bookend { position: absolute; bottom: 0; width: 10px; height: 88px; z-index: 3; pointer-events: none; }
+  .sh-bookend.r { right: -18px; } .sh-bookend.l { left: -18px; }
+  .sh-bookend i { position: absolute; left: 0; right: 0; top: 9px; bottom: 0; background: linear-gradient(90deg, #4a3818 0, #c9ad72 1px, #a98b52 2px, #9a7d47 55%, #7c6334 85%, #3e2f15); }
+  .sh-bookend.r i { box-shadow: -5px 2px 7px rgba(0,0,0,.45); } .sh-bookend.l i { box-shadow: 5px 2px 7px rgba(0,0,0,.45); }
+  .sh-bookend i::after { content: ""; position: absolute; inset: 0; background: var(--mottle); mix-blend-mode: multiply; opacity: .4; }
+  .sh-bookend b { position: absolute; top: 0; left: -1px; right: -1px; height: 10px; clip-path: polygon(0 100%, 0 45%, 30% 0, 70% 0, 100% 45%, 100% 100%); background: linear-gradient(180deg, #ead7a6, #b39558 50%, #7d6334); }
+  .sh-bookend u { position: absolute; bottom: 0; height: 3px; background: linear-gradient(180deg, #cdb27a, #6e5730); }
+  .sh-bookend.r u { left: -26px; right: -3px; } .sh-bookend.l u { left: -3px; right: -26px; }
+  .sh-board { position: relative; height: 22px; margin: 0 -24px; background: #5a3822 var(--gh); border-radius: 1px; box-shadow: 0 10px 14px -6px rgba(60,32,12,.45), 0 2px 2px rgba(40,20,8,.35); }
+  .sh-board::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, rgba(214,182,116,.5), rgba(236,206,140,.9) 50%, rgba(214,182,116,.5)); }
+  .sh-board::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(255,225,180,.15), transparent 40%, rgba(0,0,0,.3)); }
+  .sh-board .bead { position: absolute; left: 0; right: 0; top: 4px; height: 3px; background: radial-gradient(circle 1.3px, rgba(255,225,180,.35) 70%, rgba(0,0,0,.4) 100%) 0 0/5px 3px repeat-x; }
+  .sh-board .egg { position: absolute; left: 0; right: 0; bottom: 3px; height: 9px; opacity: .9;
+    background: radial-gradient(ellipse 4px 3.6px at 50% 50%, rgba(255,220,170,.28) 55%, rgba(0,0,0,.55) 62%, transparent 75%) 0 0/12px 9px repeat-x,
+                linear-gradient(90deg, transparent 5.5px, rgba(0,0,0,.5) 5.5px 6.5px, transparent 6.5px) 6px 0/12px 9px repeat-x; }
+  .sh-foot { margin: 22px 16px 0; text-align: center; }
+  .sh-count { font: 400 13px 'Jost', sans-serif; color: #6f604f; letter-spacing: .04em; }
+  .sh-go { display: block; width: 100%; max-width: 420px; margin: 8px auto 0; padding: 14px; border: 0; border-radius: 0; background: var(--acc); color: #f4eee2;
+    font: 500 12.5px 'Jost', sans-serif; letter-spacing: .24em; text-transform: uppercase; cursor: pointer; }
+  .sh-go[disabled] { opacity: .45; cursor: default; }
+  .sh-link { display: inline-block; margin-top: 12px; padding: 6px 4px; border: 0; background: none; color: var(--acc); cursor: pointer;
+    font: 500 12px 'Jost', sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+  .sh-tail { display: block; width: 74%; max-width: 520px; margin: 26px auto 0; mix-blend-mode: multiply;
+    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%); }
+  .sh-credit { margin: 14px 20px 6px; text-align: center; font: italic 400 11.5px 'EB Garamond', Georgia, serif; color: #7b6c58; }
 
-  /* Bookcase: plain walnut with real grain, soft light, one brass plate.
-     Books lie flat so titles read across, and they are the main thing. */
-  .bs-case {
-    --grain-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.9' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.05  0 0 0 0 0.02  0 0 0 0.85 0'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23n)'/%3E%3C/svg%3E");
-    --grain-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9 0.004' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.05  0 0 0 0 0.02  0 0 0 0.85 0'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23n)'/%3E%3C/svg%3E");
-    --cloth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.35 0'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23n)'/%3E%3C/svg%3E");
-    margin: 20px -6px 0; position: relative; border-radius: 4px;
-    box-shadow: 0 26px 40px -14px rgba(0,0,0,.75);
+  /* Sheets: one book, the comparison, and your scores before they go */
+  .sh-veil { position: fixed; inset: 0; z-index: 40; background: rgba(30,20,12,.45); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .sh-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-height: 90vh; overflow: auto; -webkit-overflow-scrolling: touch;
+    background: #f4eee2; border-top: 3px double #b9a27a; padding: 16px 20px 24px; color: #221a14;
+    transform: translateY(105%); visibility: hidden; transition: transform .25s ease, visibility .25s; box-shadow: 0 -10px 30px rgba(40,25,10,.3); }
+  body.sh-open .sh-veil { opacity: 1; pointer-events: auto; }
+  .sh-sheet.on { transform: none; visibility: visible; }
+  body.sh-open { overflow: hidden; }
+  .sh-grab { width: 40px; height: 4px; border-radius: 2px; background: #cdbf9f; margin: -4px auto 12px; }
+  .sh-x { position: absolute; top: 8px; right: 10px; width: 40px; height: 40px; border: 0; background: none; font: 400 26px/1 'EB Garamond', serif; color: #6f604f; cursor: pointer; }
+  .sh-top { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: start; }
+  .sh-cover { width: 96px; min-height: 140px; background: var(--c, #6e1f19); box-shadow: 0 2px 6px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .sh-cover img { display: block; width: 100%; height: auto; }
+  .sh-h3 { margin: 0; padding-right: 30px; font: 600 25px/1.05 'Cormorant Garamond', Georgia, serif; }
+  .sh-sub { font: italic 400 15px/1.3 'EB Garamond', Georgia, serif; color: #5f5244; margin-top: 3px; }
+  .sh-facts { font: 400 12.5px 'Jost', sans-serif; letter-spacing: .04em; color: #6f604f; margin-top: 8px; line-height: 1.5; }
+  .sh-len { height: 3px; background: #e2d7c0; margin-top: 6px; max-width: 160px; } .sh-len i { display: block; height: 100%; background: var(--acc); }
+  .sh-p { font: 400 16px/1.45 'EB Garamond', Georgia, serif; color: #33281f; margin: 14px 0 0; }
+  .sh-k { margin: 18px 0 6px; font: 500 11.5px 'Jost', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--acc); }
+  .sh-q { margin: 0 0 12px; } .sh-q blockquote { margin: 0; font: italic 400 16px/1.4 'EB Garamond', Georgia, serif; }
+  .sh-q.para blockquote { font-style: normal; }
+  .sh-q figcaption { font: 400 12.5px 'Jost', sans-serif; color: #6f604f; margin-top: 3px; } .sh-q figcaption a { color: inherit; }
+  .sh-q.against blockquote { color: #5a1d17; }
+  .sh-none { font: italic 400 15px 'EB Garamond', Georgia, serif; color: #7b6c58; }
+  .sh-ifs { font: 400 15.5px/1.45 'EB Garamond', Georgia, serif; } .sh-ifs b { font-weight: 600; }
+  .sh-sc { margin-top: 18px; padding-top: 12px; border-top: 1px solid #d8ccb4; }
+  .sh-val { display: block; text-align: center; height: 36px; font: 600 32px/36px 'Cormorant Garamond', Georgia, serif; color: var(--acc); }
+  .sh-sc input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 34px; margin: 0; background: transparent; }
+  .sh-sc input[type=range]::-webkit-slider-runnable-track { height: 1px; background: var(--acc); }
+  .sh-sc input[type=range]::-moz-range-track { height: 1px; background: var(--acc); }
+  .sh-sc input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -11.5px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 3px #f4eee2, 0 0 0 4px var(--acc); }
+  .sh-sc input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 3px #f4eee2, 0 0 0 4px var(--acc); }
+  .sh-sc.unset input[type=range]::-webkit-slider-thumb { background: #f4eee2; }
+  .sh-sc.unset input[type=range]::-moz-range-thumb { background: #f4eee2; }
+  .sh-ticks { display: flex; justify-content: space-between; font: 400 12px 'Jost', sans-serif; color: #8b7c68; font-variant-numeric: tabular-nums; }
+  .sh-ticks span { width: 24px; text-align: center; }
+  .sh-ends { display: flex; justify-content: space-between; font: italic 400 13.5px 'EB Garamond', Georgia, serif; color: #6f604f; margin-top: 2px; }
+  .sh-sheet .sh-go { max-width: none; margin-top: 16px; }
+  .sh-nav { display: flex; justify-content: space-between; margin-top: 10px; }
+  .sh-nav button { border: 0; background: none; padding: 8px 2px; color: #6f604f; font: 400 13px 'Jost', sans-serif; letter-spacing: .04em; cursor: pointer; }
+  .sh-rows { margin-top: 6px; }
+  .sh-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 0; border: 0; border-top: 1px solid #d8ccb4; background: none; text-align: left; cursor: pointer; color: inherit; }
+  .sh-row .tt { flex: 1; min-width: 0; font: 500 17px/1.2 'EB Garamond', Georgia, serif; }
+  .sh-row .sh-score { min-width: 44px; height: 30px; font-size: 18px; }
+  .sh-row .todo { font: italic 400 14px 'EB Garamond', serif; color: #a0402f; }
+  .sh-name { display: block; margin-top: 16px; font: 400 13px 'Jost', sans-serif; color: #6f604f; letter-spacing: .04em; }
+  .sh-name input { display: block; width: 100%; margin-top: 6px; min-height: 46px; padding: 0 2px; border: 0; border-bottom: 1px solid #7a5a3a; border-radius: 0; background: transparent;
+    font: 400 22px 'Cormorant Garamond', Georgia, serif; color: #221a14; outline: none; }
+  .sh-err { margin-top: 10px; font: 400 14px 'EB Garamond', serif; color: #a0402f; min-height: 0; }
+  .sh-ok { margin-top: 10px; font: 400 15px 'EB Garamond', serif; color: #3f5a32; }
+  .sh-pick2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 6px; }
+  .sh-pick2 select { min-height: 44px; width: 100%; border: 1px solid #cdbf9f; border-radius: 0; background: #f8f3e8; color: #221a14; font: 500 15px 'EB Garamond', serif; padding: 0 6px; }
+  .sh-cmp { width: 100%; border-collapse: collapse; table-layout: fixed; font: 400 15px/1.35 'EB Garamond', Georgia, serif; }
+  .sh-cmp th { text-align: left; font: 600 19px/1.1 'Cormorant Garamond', serif; padding: 8px 6px 8px 0; vertical-align: bottom; }
+  .sh-cmp td { padding: 8px 6px 8px 0; border-top: 1px solid #d8ccb4; vertical-align: top; }
+  .sh-cmp tr.k td { padding: 12px 0 0; border-top: 0; font: 500 11px 'Jost', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); }
+  .sh-cmp tr.k + tr td { border-top: 0; }
+  .sh-cmp .src { display: block; font: 400 12px 'Jost', sans-serif; color: #6f604f; margin-top: 2px; }
+  @media (min-width: 900px) {
+    .sh-ledge { margin: 26px 40px 0 46px; }
+    .sp-condensed .sh-t { font-size: 30px; }
+    .sh-sheet { left: 50%; right: auto; bottom: auto; top: 50%; width: 560px; max-height: 86vh; border: 3px double #b9a27a;
+      transform: translate(-50%, -46%); opacity: 0; transition: opacity .2s, transform .2s, visibility .2s; }
+    .sh-sheet.on { transform: translate(-50%, -50%); opacity: 1; }
+    .sh-grab { display: none; }
   }
-  .bs-cornice {
-    position: relative; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 4px 4px 0 0;
-    background: var(--grain-h), linear-gradient(180deg, #6a4527 0, #7a5230 14%, #573720 34%, #45291a 52%, #3a2214 78%, #2b180d 100%);
-    box-shadow: inset 0 1px 0 rgba(255,220,170,.16), 0 4px 7px rgba(0,0,0,.5);
-  }
-  .bs-plate {
-    position: relative; padding: 3px 16px; border-radius: 2px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
-    color: #2b1d10; text-shadow: 0 1px 0 rgba(255,240,200,.3);
-    background: linear-gradient(180deg, #bfa26b, #9a7d47 55%, #ad915c);
-    box-shadow: inset 0 1px 0 rgba(255,245,210,.35), inset 0 -1px 0 rgba(0,0,0,.25), 0 1px 2px rgba(0,0,0,.55);
-  }
-  .bs-plate::before, .bs-plate::after {
-    content: ""; position: absolute; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #d8c08a, #6f5a32);
-  }
-  .bs-plate::before { left: 5px; } .bs-plate::after { right: 5px; }
-  .bs-case-body {
-    position: relative; padding: 22px 22px 0;
-    background:
-      linear-gradient(180deg, rgba(0,0,0,.6), transparent 18%),
-      radial-gradient(110% 60% at 50% 30%, rgba(255,196,130,.09), transparent 70%),
-      var(--grain-v),
-      linear-gradient(90deg, #160c06, #22140b 50%, #160c06);
-  }
-  .bs-case-body::before, .bs-case-body::after {
-    content: ""; position: absolute; top: 0; bottom: 0; width: 12px;
-    background: var(--grain-v), linear-gradient(90deg, #3a2214, #5c3a22 45%, #4a2d19 70%, #2b180d);
-  }
-  .bs-case-body::before { left: 0; box-shadow: 3px 0 6px rgba(0,0,0,.5); }
-  .bs-case-body::after { right: 0; box-shadow: -3px 0 6px rgba(0,0,0,.5); }
-  .bs-base {
-    height: 22px; border-radius: 0 0 4px 4px;
-    background: var(--grain-h), linear-gradient(180deg, #5c3a22 0, #4a2d19 30%, #2b180d 100%);
-    box-shadow: inset 0 1px 0 rgba(255,220,170,.12);
-  }
-  .bs-shelves { margin: 0; display: flex; flex-direction: column; gap: 34px; }
-  .bs-shelf-row { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 22px; padding: 0 0 14px; }
-  .bs-shelf-row::before {
-    content: ""; position: absolute; left: -10px; right: -10px; bottom: 0; height: 14px;
-    background: var(--grain-h), linear-gradient(180deg, #7a5230 0, #5c3a22 3px, #4a2d19 9px, #2b180d 14px);
-    box-shadow: 0 7px 9px -3px rgba(0,0,0,.65);
-  }
-  .bs-stack { position: relative; flex: 1 1 0; max-width: 480px; display: flex; flex-direction: column; align-items: center; }
-  .bs-spine {
-    position: relative; border: 0; border-radius: 4px 3px 3px 4px; padding: 0 14px 0 12px;
-    display: flex; flex-direction: row; align-items: center; gap: 10px; text-align: left;
-    background-image:
-      var(--cloth),
-      linear-gradient(180deg, rgba(255,255,255,.08) 0, rgba(255,255,255,.20) 16%, rgba(255,255,255,.04) 42%, rgba(0,0,0,.10) 72%, rgba(0,0,0,.38) 100%),
-      linear-gradient(90deg, rgba(0,0,0,.32), transparent 3%, transparent 97%, rgba(0,0,0,.32));
-    box-shadow: 0 1px 0 rgba(0,0,0,.55), 0 4px 5px -2px rgba(0,0,0,.5);
-    transition: transform .25s ease;
-  }
-  .bs-spine:hover, .bs-spine:focus-visible { transform: translateX(10px); }
-  .bs-spine .band { align-self: stretch; margin: 9px 0; width: 4px; flex-shrink: 0; border-left: 1px solid rgba(201,173,116,.55); border-right: 1px solid rgba(201,173,116,.55); }
-  .bs-spine .t {
-    flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center;
-    font-family: 'IM Fell English', Georgia, serif; font-size: 19px; line-height: 1.12;
-    white-space: nowrap; overflow: hidden; padding: 0 4px; text-shadow: 0 1px 0 rgba(0,0,0,.28);
-  }
-  .bs-spine .a { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; opacity: .85; white-space: nowrap; flex-shrink: 0; overflow: hidden; max-width: 34%; }
-  .bs-tag {
-    position: absolute; left: -11px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 50%;
-    color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center;
-    border: 1.5px solid rgba(201,173,116,.85); box-shadow: 0 2px 4px rgba(0,0,0,.6); z-index: 2;
-  }
-  .bs-floor-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  @media (prefers-reduced-motion: reduce) { .sh-sheet, .sh-veil, .sh-bk { transition: none !important; } }
 
-  /* Tray of bookmarks, kept at the bottom of the screen while browsing */
-  .bs-tray {
-    position: sticky; bottom: 0; z-index: 5; margin: 26px -20px -26px; padding: 12px 16px 16px;
-    background: #f3ecdc; border-top: 1px solid #c9b98f; box-shadow: 0 -10px 24px rgba(0,0,0,.25); color: var(--paper-ink);
-  }
-  .bs-slots { display: flex; gap: 6px; }
-  .bs-slot {
-    flex: 1; min-width: 0; height: 44px; border-radius: 4px; border: 1px dashed #a99470; color: #6b5a40;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; line-height: 1.1;
-    text-align: center; padding: 0 3px; overflow: hidden;
-  }
-  .bs-slot b { font-size: 13px; }
-  .bs-slot span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .bs-slot.filled { border-style: solid; color: #fff; }
-  .bs-tray .bs-btn { width: 100%; margin-top: 10px; border: 0; background: var(--green); color: #f3ecdc; font-weight: 600; }
-
-  /* Book view */
-  .bs-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .bs-bar .bs-btn { min-height: 44px; padding: 0 14px; font-size: 16px; }
-  .bs-nav { display: flex; align-items: center; gap: 6px; color: #cdbb98; font-size: 15px; }
-  .bs-round { width: 44px; height: 44px; border-radius: 22px; border: 1px solid var(--brass-line); background: transparent; color: var(--brass-2); font-size: 20px; line-height: 1; }
-  .bs-stage { max-width: 520px; margin: 16px auto 0; }
-  .bs-leaf {
-    position: relative; min-height: 470px; border-radius: 3px 8px 8px 3px; background: var(--paper); color: var(--paper-ink);
-    box-shadow: -6px 0 0 #dcccae, -9px 2px 0 #c9b58f, 0 24px 40px rgba(0,0,0,.55);
-    transform-origin: left center; display: flex; flex-direction: column; overflow: hidden; touch-action: pan-y;
-  }
-  .bs-leaf.fwd { animation: bsFwd .5s cubic-bezier(.2,.7,.2,1); }
-  .bs-leaf.back { animation: bsBack .5s cubic-bezier(.2,.7,.2,1); }
-  .bs-page { flex: 1; padding: 28px 24px 26px; display: flex; flex-direction: column; gap: 14px; }
-  .bs-kicker { font-family: 'IM Fell English', Georgia, serif; font-style: italic; font-size: 16px; color: #7a5a3a; }
-  .bs-page h3 { margin: 0; font-family: 'IM Fell English', Georgia, serif; font-weight: 400; font-size: 29px; line-height: 1.1; }
-  .bs-page p { margin: 0; font-size: 19px; line-height: 1.5; }
-  .bs-cover {
-    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
-    padding: 30px 24px; text-align: center; box-shadow: inset 14px 0 18px -10px rgba(0,0,0,.45);
-    background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px);
-  }
-  .bs-cover .rule { width: 120px; height: 5px; border-top: 1px solid currentColor; border-bottom: 1px solid currentColor; opacity: .7; }
-  .bs-cover .ct { font-family: 'IM Fell English', Georgia, serif; font-size: 36px; line-height: 1.05; }
-  .bs-cover .cs { font-size: 16px; font-style: italic; opacity: .9; }
-  .bs-cover .ca { font-style: italic; font-size: 19px; }
-  .bs-cover .ck { font-size: 15px; opacity: .85; }
-  .bs-cover img { max-width: 72%; max-height: 300px; border-radius: 2px 4px 4px 2px; box-shadow: 0 14px 28px rgba(0,0,0,.45); display: none; }
-  .bs-cover.has-img img { display: block; }
-  .bs-cover.has-img .rule, .bs-cover.has-img .ct, .bs-cover.has-img .cs { display: none; }
-  .bs-facts { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; border-top: 1px solid var(--paper-line); padding-top: 14px; }
-  .bs-facts .n { font-family: 'IM Fell English', Georgia, serif; font-size: 25px; line-height: 1.1; }
-  .bs-facts .l { font-size: 14px; color: var(--paper-muted); }
-  .bs-length { display: flex; flex-direction: column; gap: 6px; }
-  .bs-length .l { font-size: 14px; color: var(--paper-muted); }
-  .bs-length .track { height: 10px; background: #e6dcc6; border-radius: 5px; overflow: hidden; }
-  .bs-length .fill { height: 10px; background: var(--green); border-radius: 5px; }
-  .bs-more { font-size: 16px; color: var(--green); }
-  .bs-tally { display: flex; gap: 6px; font-size: 14px; }
-  .bs-tally span { padding: 3px 9px; border-radius: 3px; }
-  .bs-tally .f { background: #dbe7d8; color: var(--green); }
-  .bs-tally .x { background: #f2d9d3; color: var(--oxblood); }
-  .bs-notice { margin: 0; display: flex; flex-direction: column; gap: 4px; }
-  .bs-notice blockquote { margin: 0; font-style: italic; font-size: 18px; line-height: 1.42; }
-  .bs-notice.against blockquote { color: #6d2216; }
-  .bs-notice.para blockquote { font-style: normal; }
-  .bs-notice figcaption { font-size: 14px; color: var(--paper-muted); }
-  .bs-notice figcaption a { color: inherit; }
-  .bs-divider { height: 1px; background: var(--paper-line); }
-  .bs-empty { font-size: 17px; font-style: italic; color: var(--paper-muted); }
-  .bs-hand { font-family: 'Kalam', 'Comic Sans MS', cursive; color: #2a3a8a; }
-  .bs-note-by { font-size: 13px; color: var(--paper-muted); }
-  .bs-ifs { display: flex; flex-direction: column; gap: 8px; font-size: 18px; line-height: 1.4; }
-  .bs-ifs b.y { color: var(--green); }
-  .bs-ifs b.n { color: var(--oxblood); }
-  .bs-dots { display: flex; justify-content: center; gap: 8px; margin: 14px 0 0; }
-  .bs-dots span { width: 8px; height: 8px; border-radius: 4px; background: rgba(226,194,127,.3); }
-  .bs-dots span.on { background: var(--brass); }
-  .bs-turns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-  .bs-marks { margin-top: 16px; padding: 12px 14px 14px; border-radius: 8px; background: #f3ecdc; color: var(--paper-ink); }
-  .bs-marks .lbl { font-size: 15px; margin-bottom: 8px; color: #3b3022; }
-  .bs-marks .row { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 8px; }
-  .bs-rib { min-height: 50px; border-radius: 6px; border: 1px solid; background: #fffdf6; font-size: 15px; font-weight: 600; }
-
-  /* Compare */
-  .bs-paper { background: var(--paper); color: var(--paper-ink); border-radius: 4px; padding: 18px 16px; box-shadow: 0 20px 40px rgba(0,0,0,.5); }
-  .bs-pick2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 18px 0 14px; }
-  .bs-pick2 select {
-    min-height: 46px; width: 100%; border-radius: 6px; border: 1px solid var(--brass-line); background: var(--walnut-2);
-    color: var(--brass-2); font-family: inherit; font-size: 16px; padding: 0 8px;
-  }
-  .bs-cmp { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 16px; line-height: 1.35; }
-  .bs-cmp th { text-align: left; font-family: 'IM Fell English', Georgia, serif; font-weight: 400; font-size: 20px; padding: 0 6px 10px; vertical-align: bottom; }
-  .bs-cmp td { padding: 9px 6px; border-top: 1px solid var(--paper-line); vertical-align: top; }
-  .bs-cmp td.k { grid-column: 1 / -1; }
-  .bs-cmp tr.k td { padding: 12px 6px 2px; border-top: 0; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--paper-muted); }
-  .bs-cmp tr.k + tr td { border-top: 0; }
-  .bs-cmp em { font-style: italic; }
-  .bs-cmp .src { display: block; font-size: 13px; color: var(--paper-muted); margin-top: 3px; }
-
-  /* Counter */
-  .bs-slip { margin-top: 18px; transform: rotate(-.5deg); display: flex; flex-direction: column; gap: 10px; }
-  .bs-slip h3 { margin: 0; text-align: center; font-family: 'IM Fell English', Georgia, serif; font-weight: 400; font-size: 25px; }
-  .bs-slip .how { margin: 0; text-align: center; font-size: 15px; line-height: 1.45; color: var(--paper-muted); }
-  .bs-line { display: flex; align-items: center; gap: 8px; border-top: 1px dashed #c3ad88; padding-top: 10px; }
-  .bs-line .rib { width: 24px; height: 38px; flex-shrink: 0; color: #fff; font-size: 12px; font-weight: 700; display: flex; justify-content: center; padding-top: 6px; box-sizing: border-box; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
-  .bs-line .tt { flex: 1; min-width: 0; font-size: 18px; line-height: 1.25; }
-  .bs-line .tt.none { font-style: italic; color: var(--paper-muted); font-size: 16px; }
-  .bs-line button { width: 42px; height: 42px; border-radius: 21px; border: 1px solid #c3ad88; background: transparent; color: var(--paper-ink); font-size: 17px; flex-shrink: 0; }
-  .bs-sign-name { display: flex; flex-direction: column; gap: 6px; font-size: 15px; color: var(--paper-muted); border-top: 1px solid #c3ad88; padding-top: 12px; margin-top: 4px; }
-  .bs-sign-name input {
-    min-height: 48px; border: 0; border-bottom: 1px solid #7a5a3a; background: transparent; border-radius: 0;
-    font-family: 'IM Fell English', Georgia, serif; font-size: 23px; color: var(--paper-ink); padding: 0 4px; outline: none;
-  }
-  .bs-cast { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
-  .bs-cast .vote-toast { margin-top: 0; }
-  .bs-cast .name-error { color: #f0b6aa; }
-
-  @keyframes bsGlow { from { opacity: .6; } to { opacity: 1; } }
-  @keyframes bsFwd { from { transform: perspective(1400px) rotateY(-80deg); opacity: .35; } to { transform: none; opacity: 1; } }
-  @keyframes bsBack { from { transform: perspective(1400px) rotateY(80deg); opacity: .35; } to { transform: none; opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { .bs-shop * { animation: none !important; transition: none !important; } }
-  @media (max-width: 600px) {
-    .bs-shop { margin-left: -20px; margin-right: -20px; }
-    .bs-screen { padding-left: 16px; padding-right: 16px; }
-    .bs-tray { margin-left: -16px; margin-right: -16px; }
-    .bs-h2 { font-size: 30px; }
-  }
+  /* Score results */
+  .sc-table { width: 100%; border-collapse: collapse; margin-top: 6px; font: 400 15px 'EB Garamond', Georgia, serif; }
+  .sc-table th { text-align: left; font: 500 11px 'Jost', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #6f604f; padding: 6px 4px; }
+  .sc-table td { padding: 9px 4px; border-top: 1px solid #d8ccb4; vertical-align: middle; }
+  .sc-table .n { width: 26px; font-style: italic; color: var(--acc); }
+  .sc-table .tot { width: 48px; text-align: right; font: 600 18px 'Cormorant Garamond', serif; }
+  .sc-table tr.win td { font-weight: 600; }
+  .sc-spread { display: grid; grid-template-columns: repeat(6, minmax(22px, 1fr)); gap: 2px; margin-top: 5px; max-width: 260px; }
+  .sc-spread span { text-align: center; font: 400 11px/18px 'Jost', sans-serif; color: #221a14; background: #ece4d2; }
+  .sc-spread span.z { color: #b3a68f; }
+  .sc-spread span b { display: block; font: 400 9.5px/12px 'Jost', sans-serif; color: #6f604f; background: #f4eee2; }
+  .sc-why { margin: 8px 0 0; font: italic 400 15px 'EB Garamond', serif; color: #5f5244; }
 
   .bf-section-title { margin: 14px 0 2px; font-family: 'Libre Baskerville', Georgia, serif; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
   .bf-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -937,82 +836,36 @@ _BOOK_VOTE_BODY = """
     <p>The admin has closed voting for now. Check the Results tab to see how it turned out.</p>
   </div>
 
-  <div class="bs-shop" id="bsShop" style="display:none">
-    <!-- All books -->
-    <section class="bs-screen" id="bsFloor" aria-label="All books">
-      <h2 class="bs-h2">The books</h2>
-      <p class="bs-sub">Tap a book for its details and reviews. Thicker books are longer reads.</p>
-      <div class="bs-case">
-        <div class="bs-cornice"><span class="bs-plate" id="bsCount"></span></div>
-        <div class="bs-case-body"><div class="bs-shelves" id="bsShelves"></div></div>
-        <div class="bs-base" aria-hidden="true"></div>
-      </div>
-      <div class="bs-floor-actions">
-        <button class="bs-btn" id="bsCompareBtn">Compare two books</button>
-      </div>
-      <div class="bs-tray">
-        <div class="bs-slots" id="bsSlots"></div>
-        <button class="bs-btn" id="bsToCounter">Review and submit</button>
-      </div>
-    </section>
-
-    <!-- One book -->
-    <section class="bs-screen" id="bsBook" aria-label="Book">
-      <div class="bs-bar">
-        <button class="bs-btn" id="bsBackToShelf">All books</button>
-        <div class="bs-nav">
-          <button class="bs-round" id="bsPrevBook" aria-label="Previous book">&lsaquo;</button>
-          <span id="bsBookPos"></span>
-          <button class="bs-round" id="bsNextBook" aria-label="Next book">&rsaquo;</button>
-        </div>
-      </div>
-      <div class="bs-stage">
-        <div class="bs-leaf" id="bsLeaf" aria-live="polite"></div>
-        <div class="bs-dots" id="bsDots"></div>
-        <div class="bs-turns">
-          <button class="bs-btn" id="bsTurnBack">Previous page</button>
-          <button class="bs-btn" id="bsTurnNext">Next page</button>
-        </div>
-        <div class="bs-marks">
-          <div class="lbl" id="bsMarksLabel">Rank this book</div>
-          <div class="row" id="bsMarks"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Two books side by side -->
-    <section class="bs-screen" id="bsCompare" aria-label="Compare two books">
-      <div class="bs-bar">
-        <h2 class="bs-h2">Compare</h2>
-        <button class="bs-btn" id="bsCompareBack">All books</button>
-      </div>
-      <div class="bs-pick2">
-        <select id="bsCmpA" aria-label="First book"></select>
-        <select id="bsCmpB" aria-label="Second book"></select>
-      </div>
-      <div class="bs-paper"><table class="bs-cmp" id="bsCmpTable"></table></div>
-    </section>
-
-    <!-- Your ballot -->
-    <section class="bs-screen" id="bsCounter" aria-label="Your ballot">
-      <div class="bs-bar">
-        <h2 class="bs-h2">Your ballot</h2>
-        <button class="bs-btn" id="bsCounterBack">All books</button>
-      </div>
-      <div class="bs-paper bs-slip">
-        <h3>Order of preference</h3>
-        <p class="how">Your 1st choice counts most. If it&rsquo;s knocked out, your vote moves to your 2nd, and so on. A veto works against one book.</p>
-        <div id="bsSlipLines"></div>
-        <label class="bs-sign-name">Your name
-          <input type="text" id="displayName" placeholder="Your name" autocomplete="name">
-        </label>
-      </div>
-      <div class="bs-cast">
-        <button class="bs-btn solid" id="submitBtn">Submit vote</button>
-        <div class="name-error" id="nameError"></div>
-        <div class="vote-toast" id="toast"></div>
-      </div>
-    </section>
+  <div class="sh-wrap" id="bsShop" style="display:none">
+    <div class="sh-note">Tap a book to read about it and score it.</div>
+    <div class="sh-ledge">
+      <div class="sh-stack" id="shStack"></div>
+      <div class="sh-board"><span class="bead"></span><span class="egg"></span></div>
+    </div>
+    <div class="sh-foot">
+      <div class="sh-count" id="shCount"></div>
+      <button class="sh-go" id="shReview">Review scores</button>
+      <button class="sh-link" id="shCompareBtn">Compare two books</button>
+    </div>
+    <img class="sh-tail" src="/vote/art/tailpiece.jpg" width="560" height="141" alt="" loading="lazy">
+    <div class="sh-credit">Engravings: The Met, public domain. Club scene drawn for us.</div>
+  </div>
+  <div class="sh-veil" id="shVeil"></div>
+  <div class="sh-sheet" id="shBook" role="dialog" aria-modal="true" aria-label="Book" tabindex="-1"></div>
+  <div class="sh-sheet" id="shCompare" role="dialog" aria-modal="true" aria-label="Compare two books" tabindex="-1">
+    <button class="sh-x" data-close="1" aria-label="Close">&times;</button><div class="sh-grab"></div>
+    <h3 class="sh-h3">Compare two books</h3>
+    <div class="sh-pick2"><select id="bsCmpA" aria-label="First book"></select><select id="bsCmpB" aria-label="Second book"></select></div>
+    <table class="sh-cmp" id="bsCmpTable"></table>
+  </div>
+  <div class="sh-sheet" id="shReviewSheet" role="dialog" aria-modal="true" aria-label="Your scores" tabindex="-1">
+    <button class="sh-x" data-close="1" aria-label="Close">&times;</button><div class="sh-grab"></div>
+    <h3 class="sh-h3">Your scores</h3>
+    <div class="sh-rows" id="shRows"></div>
+    <label class="sh-name">Your name<input type="text" id="displayName" autocomplete="name"></label>
+    <button class="sh-go" id="submitBtn">Submit scores</button>
+    <div class="sh-err" id="nameError"></div>
+    <div class="sh-ok" id="toast"></div>
   </div>
 </div>
 
@@ -1121,6 +974,7 @@ _BOOK_VOTE_BODY = """
           <input id="bfKind" placeholder="Kind (Novel, Memoir...)">
         </div>
         <input id="bfCover" placeholder="Cover image link (optional; found automatically)">
+        <input id="bfSpine" placeholder="Spine look from the cover: background, title, author colours, type (#2f3a2e #c98d4b #e8dcc0 serif)">
         <label class="bf-label" for="bfPraise">Critics for &mdash; one per line: quote | critic, publication | link</label>
         <textarea id="bfPraise" class="bf-lines" placeholder="Hugely ambitious, unmistakably brilliant. | Janet Maslin, The New York Times | https://..."></textarea>
         <label class="bf-label" for="bfCrit">Critics against &mdash; same format. Start a line with ~ for a summary instead of a quote.</label>
@@ -1154,7 +1008,7 @@ _BOOK_VOTE_BODY = """
     <div class="admin-section">
       <h3 class="admin-h3">Votes cast</h3>
       <table class="ballot-table" id="adminBallotTable" style="display:none">
-        <thead><tr><th>Voter</th><th>1st</th><th>2nd</th><th>3rd</th><th>4th</th><th>Veto</th><th></th></tr></thead>
+        <thead><tr><th>Voter</th><th>Ballot</th><th></th></tr></thead>
         <tbody id="adminBallotBody"></tbody>
       </table>
       <div class="results-empty" id="adminBallotEmpty" style="display:none">No votes yet.</div>
@@ -1183,7 +1037,7 @@ _BOOK_VOTE_BODY = """
 (function(){
   // Books come from the DB (see /vote/books); admins manage them in the Admin tab.
   var BOOKS = [];
-  var MIN_BOOKS = 5;  // 4 ranks + a veto need at least this many candidates
+  var MIN_BOOKS = 5;  // voting opens once the ballot has five books
 
   // Muted vintage-cloth spine colors, assigned by book id so a title keeps its
   // color across reloads and the per-visitor shuffle. {spine, badge bg, badge fg}
@@ -1247,17 +1101,10 @@ _BOOK_VOTE_BODY = """
         [BOOKS[i], BOOKS[j]] = [BOOKS[j], BOOKS[i]];
       }
     } catch(e) { BOOKS = []; }
-    // Indexes shift on reload, so any in-progress selections reset with them
-    state.ranks = [null, null, null, null];
-    state.veto = null;
     render();
     if (adminUnlocked) renderAdminBooks();
   }
 
-  const NUM_RANKS = 4;
-  const state = { ranks: [null, null, null, null], veto: null, hasSubmitted: false };
-  const suffixes = ["st","nd","rd","th"];
-  function suf(n) { return n + suffixes[Math.min(n-1,3)]; }
 
   // --- Tabs ---
   document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -1274,24 +1121,38 @@ _BOOK_VOTE_BODY = """
   });
 
   // --- Vote tab ---
-  // Screens: floor (all books) -> book / compare / counter (your ballot).
-  // state.ranks and state.veto hold indexes into BOOKS, as before.
-  var RIB = ["#8a2a1c", "#b5651d", "#2f5d8a", "#5b4a8a"];   // 1st..4th bookmark ribbons
-  var VETO_COLOR = "#3b3022";
-  // Book-cloth colours for spines and drawn covers, assigned by book id.
+  // Score voting: tap a book, read about it, give it a whole score from -2 to +3.
+  // A book shows your score (a gilt leather label) only once you have scored it.
+  // Scores stay in this browser until you send them.
+  var SCORE_MIN = -2, SCORE_MAX = 3;
+  // Fallback cloth for a book whose real-cover spine colours are not set.
   var CLOTH = [
     { bg: "#2f4a3a", ink: "#e9dfc4" }, { bg: "#6e1f22", ink: "#f1e2c8" },
     { bg: "#1f3550", ink: "#e6e0cf" }, { bg: "#b07f33", ink: "#2a1c0f" },
     { bg: "#4a2f4f", ink: "#efe3d0" }, { bg: "#2f5f5a", ink: "#eee4cf" },
     { bg: "#5b3a24", ink: "#f0e2c6" }, { bg: "#7a6a2c", ink: "#1f1a0c" },
   ];
-  var bs = { screen: "floor", book: 0, page: 0 };
+  var SPINE_TYPES = { serif: 1, spaced: 1, condensed: 1, bold: 1 };
+  var OFFSETS = [[0,6],[5,0],[2,10],[9,2],[3,5],[6,1],[1,8],[7,3]];
+  var scores = {};
+  try { scores = JSON.parse(localStorage.getItem("bc_scores") || "{}") || {}; } catch(e) { scores = {}; }
+  function saveLocal() { try { localStorage.setItem("bc_scores", JSON.stringify(scores)); } catch(e) {} }
+  var cur = { book: 0, fromReview: false };
 
   function clothFor(book) {
     var id = (book && typeof book.id === "number") ? book.id : 0;
     return CLOTH[((id % CLOTH.length) + CLOTH.length) % CLOTH.length];
   }
+  function spineOf(b) {
+    var s = b.spine || {};
+    if (s.bg && s.ink) return { bg: s.bg, ink: s.ink, ink2: s.ink2 || s.ink, type: SPINE_TYPES[s.type] ? s.type : "serif" };
+    var c = clothFor(b);
+    return { bg: c.bg, ink: c.ink, ink2: c.ink, type: "serif" };
+  }
   function getName() { return document.getElementById("displayName").value.trim(); }
+  function fmt(n) { return n > 0 ? "+" + n : String(n); }
+  function hasScore(b) { return Object.prototype.hasOwnProperty.call(scores, b.title); }
+  function scoredCount() { return BOOKS.filter(hasScore).length; }
 
   // "Hot Seat — Hot City: The Austin Mayor's Story (2026)" -> main, sub, year
   function splitTitle(raw) {
@@ -1326,288 +1187,139 @@ _BOOK_VOTE_BODY = """
     return m;
   }
 
-  function showScreen(name, push) {
-    bs.screen = name;
-    ["floor", "book", "compare", "counter"].forEach(function(s) {
-      var el = document.getElementById("bs" + s.charAt(0).toUpperCase() + s.slice(1));
-      if (s === "floor") el = document.getElementById("bsFloor");
-      el.classList.toggle("on", s === name);
-    });
-    if (push && window.history && history.pushState) {
-      try { history.pushState({ bs: name, book: bs.book }, ""); } catch(e) {}
-    }
-    var shop = document.getElementById("bsShop");
-    var top = shop.getBoundingClientRect().top;
-    if (top < 0) window.scrollBy(0, top);
-    drawScreen();
-  }
-  window.addEventListener("popstate", function(e) {
-    if (document.getElementById("bsShop").style.display === "none") return;
-    var st = e.state || {};
-    if (st.bs === "book" && typeof st.book === "number" && BOOKS[st.book]) { bs.book = st.book; bs.page = 0; }
-    showScreen(st.bs || "floor", false);
-  });
-
-  function drawScreen() {
-    if (bs.screen === "floor") drawFloor();
-    else if (bs.screen === "book") drawBook(null);
-    else if (bs.screen === "compare") drawCompare();
-    else if (bs.screen === "counter") drawCounter();
-  }
-
-  // Shelf
-  function spineSize(b) {
-    var p = b.pages || 300;
-    return { w: Math.max(40, Math.min(66, Math.round(26 + p / 16))), h: Math.max(250, Math.min(320, Math.round(214 + p / 6))) };
-  }
-  function markFor(i) {
-    var r = state.ranks.indexOf(i);
-    if (r !== -1) return { text: String(r + 1), color: RIB[r] };
-    if (state.veto === i) return { text: "X", color: VETO_COLOR };
-    return null;
-  }
-  function drawFloor() {
-    var box = document.getElementById("bsShelves");
-    document.getElementById("bsCount").textContent = BOOKS.length + (BOOKS.length === 1 ? " book" : " books") + " on the ballot";
-    var perRow = box.clientWidth >= 560 ? 2 : 1;
-    var nStacks = Math.max(1, Math.ceil(BOOKS.length / 5));
-    if (nStacks % perRow) nStacks += perRow - (nStacks % perRow);
-    nStacks = Math.min(nStacks, BOOKS.length || 1);
-    var stacks = [];
-    for (var k = 0; k < nStacks; k++) stacks.push([]);
-    BOOKS.forEach(function(b, i) { stacks[Math.floor(i * nStacks / BOOKS.length)].push(i); });
-    var rows = [];
-    for (var r = 0; r < stacks.length; r += perRow) rows.push(stacks.slice(r, r + perRow));
-    box.innerHTML = rows.map(function(row) {
-      return '<div class="bs-shelf-row">' + row.map(function(stack) {
-        return '<div class="bs-stack">' + stack.map(function(i, j) {
-          var b = BOOKS[i], c = clothFor(b), inf = info(b), mk = markFor(i);
-          var surname = (b.author || "").split(" ").filter(Boolean).pop() || "";
-          var p = b.pages || 300;
-          var h = Math.max(54, Math.min(80, Math.round(38 + p / 16)));
-          var seed = 0; for (var q = 0; q < inf.main.length; q++) seed = (seed * 31 + inf.main.charCodeAt(q)) % 997;
-          var w = 92 + (seed % 9);
-          var shift = (j % 2 ? 1 : -1) * (seed % 5);
-          var label = inf.main + " by " + (b.author || "") + (b.pages ? ", " + b.pages + " pages" : "")
-            + (mk ? (mk.text === "X" ? ", vetoed" : ", your choice number " + mk.text) : "");
-          return '<button class="bs-spine" data-book="' + i + '" aria-label="' + _escHtml(label) + '"'
-            + ' style="width:' + w + '%;height:' + h + 'px;margin-left:' + shift + 'px;background-color:' + c.bg + ';color:' + c.ink + '">'
-            + (mk ? '<span class="bs-tag" style="background:' + mk.color + '">' + mk.text + '</span>' : '')
-            + '<span class="band"></span><span class="t"><span class="tt">' + _escHtml(inf.main) + '</span></span>'
-            + '<span class="a">' + _escHtml(surname) + '</span><span class="band"></span></button>';
-        }).join("") + '</div>';
-      }).join("") + '</div>';
+  // Shelf. A book's thickness follows its length.
+  function bookHeight(b) { var p = b.pages || 300; return Math.max(44, Math.min(120, Math.round(24 + p * 0.09))); }
+  function scoreLabel(v) { return '<span class="sh-score" aria-hidden="true"><span>' + fmt(v) + '</span></span>'; }
+  function drawShelf() {
+    var html = BOOKS.map(function(b, i) {
+      var sp = spineOf(b), inf = info(b), o = OFFSETS[i % OFFSETS.length], has = hasScore(b);
+      var label = inf.main + " by " + (b.author || "") + (b.pages ? ", " + b.pages + " pages" : "")
+        + (has ? ", your score " + fmt(scores[b.title]) : ", not scored yet");
+      return '<button class="sh-bk sp-' + sp.type + '" data-book="' + i + '" aria-label="' + _escHtml(label) + '"'
+        + ' style="--h:' + bookHeight(b) + 'px;margin-left:' + o[0] + 'px;margin-right:' + o[1] + 'px;--c:' + sp.bg + ';--ink:' + sp.ink + ';--ink2:' + sp.ink2 + '">'
+        + '<span class="sh-tx"><span class="sh-t">' + _escHtml(inf.main) + '</span><span class="sh-a">' + _escHtml(b.author || "") + '</span></span>'
+        + (has ? scoreLabel(scores[b.title]) : '') + '</button>';
     }).join("");
+    html += '<span class="sh-bookend r"><u></u><i></i><b></b></span><span class="sh-bookend l"><u></u><i></i><b></b></span>';
+    document.getElementById("shStack").innerHTML = html;
     fitSpines();
-    drawSlots();
-    document.getElementById("bsCompareBtn").style.display = BOOKS.length >= 2 ? "" : "none";
+    var n = scoredCount();
+    document.getElementById("shCount").textContent = n + " of " + BOOKS.length + " scored";
+    document.getElementById("shReview").disabled = n === 0;
+    document.getElementById("shCompareBtn").style.display = BOOKS.length >= 2 ? "" : "none";
   }
-  // Make every spine's title and author fit: shrink the type, then wrap
-  // the title onto more lines, so nothing is cut off.
-  function _over(el) { return el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1; }
-  function _fit(el, max, min, wrap) {
-    if (!el.clientHeight) return;
-    el.style.whiteSpace = "nowrap"; el.style.textOverflow = "clip";
-    var fs = max; el.style.fontSize = fs + "px";
-    while (_over(el) && fs > min) { fs -= 0.5; el.style.fontSize = fs + "px"; }
-    if (_over(el) && wrap) {
-      el.style.whiteSpace = "normal"; fs = max; el.style.fontSize = fs + "px";
-      while (_over(el) && fs > min - 2) { fs -= 0.5; el.style.fontSize = fs + "px"; }
-    }
-    if (_over(el)) el.style.textOverflow = "ellipsis";
-  }
+  // Titles wrap between words; a word too long for its spine gets smaller type,
+  // never a break in the middle and never cut off.
   function fitSpines() {
-    document.querySelectorAll("#bsShelves .bs-spine").forEach(function(sp) {
-      var a = sp.querySelector(".a"), t = sp.querySelector(".t");
-      if (a) _fit(a, 12, 9, false);
-      if (t) _fit(t, 19, 14, true);
+    document.querySelectorAll("#shStack .sh-t, #shStack .sh-a").forEach(function(t) {
+      t.style.fontSize = "";
+      var fs = parseFloat(getComputedStyle(t).fontSize), min = t.classList.contains("sh-a") ? 8 : 11;
+      while (t.scrollWidth > t.clientWidth + 1 && fs > min) { fs -= 1; t.style.fontSize = fs + "px"; }
     });
   }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { if (bs.screen === "floor") fitSpines(); });
-
-  function drawSlots() {
-    var html = "";
-    for (var r = 0; r < NUM_RANKS; r++) {
-      var bi = state.ranks[r];
-      var t = bi !== null ? info(BOOKS[bi]).main : "empty";
-      html += '<div class="bs-slot' + (bi !== null ? ' filled' : '') + '"'
-        + (bi !== null ? ' style="background:' + RIB[r] + ';border-color:' + RIB[r] + '"' : '')
-        + '><b>' + suf(r + 1) + '</b><span>' + _escHtml(t) + '</span></div>';
-    }
-    var v = state.veto;
-    html += '<div class="bs-slot' + (v !== null ? ' filled' : '') + '"'
-      + (v !== null ? ' style="background:' + VETO_COLOR + ';border-color:' + VETO_COLOR + '"' : '')
-      + '><b>Veto</b><span>' + _escHtml(v !== null ? info(BOOKS[v]).main : "none") + '</span></div>';
-    document.getElementById("bsSlots").innerHTML = html;
-  }
-  document.getElementById("bsShelves").addEventListener("click", function(e) {
-    var btn = e.target.closest(".bs-spine");
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { if (BOOKS.length) fitSpines(); });
+  window.addEventListener("resize", function() { if (BOOKS.length) fitSpines(); });
+  document.getElementById("shStack").addEventListener("click", function(e) {
+    var btn = e.target.closest(".sh-bk");
     if (!btn) return;
+    cur.fromReview = false;
     openBook(parseInt(btn.dataset.book, 10));
   });
-  window.addEventListener("resize", function() { if (bs.screen === "floor") drawFloor(); });
 
-  // Book view
+  // Sheets
+  var openSheetEl = null, lastFocus = null;
+  function openSheet(id) {
+    var el = document.getElementById(id);
+    if (openSheetEl && openSheetEl !== el) openSheetEl.classList.remove("on");
+    else lastFocus = document.activeElement;
+    el.classList.add("on");
+    document.body.classList.add("sh-open");
+    openSheetEl = el;
+    el.scrollTop = 0;
+    try { el.focus({ preventScroll: true }); } catch(e) {}
+  }
+  function closeSheet() {
+    if (!openSheetEl) return;
+    openSheetEl.classList.remove("on");
+    document.body.classList.remove("sh-open");
+    openSheetEl = null;
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch(e) {} }
+  }
+  document.getElementById("shVeil").addEventListener("click", closeSheet);
+  document.addEventListener("keydown", function(e) { if (e.key === "Escape") closeSheet(); });
+  document.addEventListener("click", function(e) { if (e.target.closest("[data-close]")) closeSheet(); });
+
+  // One book
   function openBook(i) {
     if (!BOOKS[i]) return;
-    bs.book = i; bs.page = 0;
-    showScreen("book", true);
+    cur.book = i;
+    drawBookSheet();
+    openSheet("shBook");
   }
-  function bookPages(b) {
-    var inf = info(b), c = clothFor(b), pages = [];
-    var meta = [inf.kind, inf.year].filter(Boolean).join(" · ");
-    pages.push('<div class="bs-cover" id="bsCover" style="background-color:' + c.bg + ';color:' + c.ink + '">'
-      + '<img alt="Cover of ' + _escHtml(inf.main) + '" src="' + _escHtml(coverSrc(b)) + '">'
-      + '<div class="rule"></div><div class="ct">' + _escHtml(inf.main) + '</div>'
-      + (inf.sub ? '<div class="cs">' + _escHtml(inf.sub) + '</div>' : '')
-      + '<div class="ca">' + _escHtml(b.author || "") + '</div>'
-      + '<div class="rule"></div>'
-      + (meta ? '<div class="ck">' + _escHtml(meta) + '</div>' : '')
-      + '</div>');
-
-    var max = maxPages();
-    var facts = '<div class="bs-facts">'
-      + '<div><div class="n">' + (inf.pages || "?") + '</div><div class="l">pages</div></div>'
-      + '<div><div class="n">' + (inf.hours ? "~" + inf.hours + " hrs" : "?") + '</div><div class="l">to read, roughly</div></div>'
-      + '<div><div class="n">' + (inf.year || "?") + '</div><div class="l">published</div></div></div>';
-    var length = (inf.pages && max)
-      ? '<div class="bs-length"><div class="l">Length compared with the others</div>'
-        + '<div class="track"><div class="fill" style="width:' + Math.round(100 * inf.pages / max) + '%"></div></div></div>'
-      : '';
-    pages.push('<div class="bs-page"><div class="bs-kicker">About the book</div>'
-      + '<p>' + _escHtml(b.desc || "No description yet.") + '</p>'
-      + facts + length
-      + (b.url ? '<a class="bs-more" href="' + _escHtml(b.url) + '" target="_blank" rel="noreferrer">More about it &#8594;</a>' : '')
-      + '</div>');
-
-    function notice(n) {
-      var q = n.para ? _escHtml(n.q) : "“" + _escHtml(n.q) + "”";
-      var who = _escHtml(n.who) + (n.url ? ' · <a href="' + _escHtml(n.url) + '" target="_blank" rel="noreferrer">read it</a>' : '');
-      return '<figure class="bs-notice ' + (n.side === "against" ? "against" : "for") + (n.para ? " para" : "") + '">'
-        + '<blockquote>' + q + '</blockquote><figcaption>' + who + '</figcaption></figure>';
-    }
-    var crit = '<div class="bs-page"><h3>Reviews</h3>';
-    if (!inf.praise.length && !inf.crit.length) {
-      crit += '<div class="bs-empty">No reviews gathered for this one yet.</div>';
-    } else {
-      crit += '<div class="bs-tally"><span class="f">' + inf.praise.length + ' for</span><span class="x">' + inf.crit.length + ' against</span></div>'
-        + inf.praise.map(notice).join("")
-        + (inf.praise.length && inf.crit.length ? '<div class="bs-divider"></div>' : '')
-        + inf.crit.map(notice).join("");
-    }
-    pages.push(crit + '</div>');
-
-    if (inf.note || inf.goodIf || inf.skipIf) {
-      pages.push('<div class="bs-page"><h3 class="bs-hand">Our take</h3>'
-        + '<div class="bs-note-by">' + "The club's own take, not a critic's" + '</div>'
-        + (inf.note ? '<p class="bs-hand">' + _escHtml(inf.note) + '</p>' : '')
-        + '<div class="bs-ifs">'
-        + (inf.goodIf ? '<div><b class="y">Pick it if </b>' + _escHtml(inf.goodIf) + '.</div>' : '')
-        + (inf.skipIf ? '<div><b class="n">Pass if </b>' + _escHtml(inf.skipIf) + '.</div>' : '')
-        + '</div></div>');
-    }
-    return pages;
+  function noticeHtml(n) {
+    var q = n.para ? _escHtml(n.q) : "“" + _escHtml(n.q) + "”";
+    var who = _escHtml(n.who) + (n.url ? ' · <a href="' + _escHtml(n.url) + '" target="_blank" rel="noreferrer">read it</a>' : '');
+    return '<figure class="sh-q ' + (n.side === "against" ? "against" : "for") + (n.para ? " para" : "") + '">'
+      + '<blockquote>' + q + '</blockquote><figcaption>' + who + '</figcaption></figure>';
   }
-  function drawBook(dir) {
-    var b = BOOKS[bs.book];
-    if (!b) { showScreen("floor", false); return; }
-    var pages = bookPages(b);
-    if (bs.page >= pages.length) bs.page = pages.length - 1;
-    var leaf = document.getElementById("bsLeaf");
-    leaf.innerHTML = pages[bs.page];
-    leaf.classList.remove("fwd", "back");
-    if (dir) { void leaf.offsetWidth; leaf.classList.add(dir); }
-    var img = leaf.querySelector("#bsCover img");
-    if (img) {
-      img.addEventListener("load", function() {
-        // Open Library answers a tiny placeholder for some books; ignore those.
-        if (img.naturalWidth > 20) document.getElementById("bsCover").classList.add("has-img");
-      });
-      img.addEventListener("error", function() { img.remove(); });
-    }
-    document.getElementById("bsBookPos").textContent = "Book " + (bs.book + 1) + " of " + BOOKS.length;
-    document.getElementById("bsDots").innerHTML = pages.map(function(_, i) {
-      return '<span class="' + (i === bs.page ? "on" : "") + '"></span>';
-    }).join("");
-    document.getElementById("bsTurnBack").disabled = bs.page === 0;
-    document.getElementById("bsTurnNext").textContent = bs.page === pages.length - 1 ? "Next book" : "Turn the page";
-    drawMarks();
-  }
-  function drawMarks() {
-    var i = bs.book, html = "";
-    for (var r = 0; r < NUM_RANKS; r++) {
-      var on = state.ranks[r] === i;
-      html += '<button class="bs-rib" data-rank="' + (r + 1) + '" aria-pressed="' + on + '"'
-        + ' aria-label="Make this my ' + suf(r + 1) + ' choice"'
-        + ' style="border-color:' + RIB[r] + ';background:' + (on ? RIB[r] : "#fffdf6") + ';color:' + (on ? "#fff" : RIB[r]) + '">'
-        + suf(r + 1) + '</button>';
-    }
-    var von = state.veto === i;
-    html += '<button class="bs-rib" data-action="veto" aria-pressed="' + von + '" aria-label="Veto this book"'
-      + ' style="border-color:' + VETO_COLOR + ';background:' + (von ? VETO_COLOR : "#fffdf6") + ';color:' + (von ? "#fff" : VETO_COLOR) + '">Veto</button>';
-    document.getElementById("bsMarks").innerHTML = html;
-    var r0 = state.ranks.indexOf(i);
-    document.getElementById("bsMarksLabel").textContent = r0 !== -1
-      ? "Your " + suf(r0 + 1) + " choice. Tap again to remove it."
-      : (von ? "Vetoed. Tap Veto again to undo." : "Rank this book");
-  }
-  function turn(step) {
-    var n = bookPages(BOOKS[bs.book]).length;
-    if (step > 0 && bs.page === n - 1) { // last page: on to the next book
-      if (BOOKS.length > 1) { bs.book = (bs.book + 1) % BOOKS.length; bs.page = 0; drawBook("fwd"); }
-      return;
-    }
-    var p = bs.page + step;
-    if (p < 0 || p >= n) return;
-    bs.page = p;
-    drawBook(step > 0 ? "fwd" : "back");
-  }
-  document.getElementById("bsTurnNext").addEventListener("click", function() { turn(1); });
-  document.getElementById("bsTurnBack").addEventListener("click", function() { turn(-1); });
-  document.getElementById("bsPrevBook").addEventListener("click", function() {
-    bs.book = (bs.book - 1 + BOOKS.length) % BOOKS.length; bs.page = 0; drawBook("back");
-  });
-  document.getElementById("bsNextBook").addEventListener("click", function() {
-    bs.book = (bs.book + 1) % BOOKS.length; bs.page = 0; drawBook("fwd");
-  });
-  document.getElementById("bsBackToShelf").addEventListener("click", function() { showScreen("floor", true); });
-  (function() {
-    var leaf = document.getElementById("bsLeaf"), x0 = null, y0 = null;
-    leaf.addEventListener("touchstart", function(e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-    leaf.addEventListener("touchend", function(e) {
-      if (x0 === null) return;
-      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
-      x0 = null;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) turn(dx < 0 ? 1 : -1);
+  function drawBookSheet() {
+    var b = BOOKS[cur.book], inf = info(b), sp = spineOf(b), max = maxPages();
+    var has = hasScore(b), v = has ? scores[b.title] : 0;
+    var facts = [inf.kind, inf.year, inf.pages ? inf.pages + " pages, about " + inf.hours + " hours" : ""].filter(Boolean).join(" · ");
+    var ticks = [];
+    for (var t = SCORE_MIN; t <= SCORE_MAX; t++) ticks.push('<span>' + fmt(t) + '</span>');
+    var html = '<button class="sh-x" data-close="1" aria-label="Close">&times;</button><div class="sh-grab"></div>'
+      + '<div class="sh-top"><div class="sh-cover" style="--c:' + sp.bg + '"><img alt="Cover of ' + _escHtml(inf.main) + '" src="' + _escHtml(coverSrc(b)) + '"></div>'
+      + '<div><h3 class="sh-h3">' + _escHtml(inf.main) + '</h3>'
+      + (inf.sub ? '<div class="sh-sub">' + _escHtml(inf.sub) + '</div>' : '')
+      + '<div class="sh-sub">' + _escHtml(b.author || "") + '</div>'
+      + (facts ? '<div class="sh-facts">' + _escHtml(facts) + '</div>' : '')
+      + (inf.pages && max ? '<div class="sh-len" title="Length next to the longest book on the ballot"><i style="width:' + Math.round(100 * inf.pages / max) + '%"></i></div>' : '')
+      + '</div></div>'
+      + '<p class="sh-p">' + _escHtml(b.desc || "No description yet.") + '</p>'
+      + '<div class="sh-sc' + (has ? '' : ' unset') + '" id="shSc">'
+      + '<span class="sh-val" id="shVal">' + (has ? fmt(v) : '') + '</span>'
+      + '<input type="range" id="shRange" min="' + SCORE_MIN + '" max="' + SCORE_MAX + '" step="1" value="' + v + '" aria-label="Your score for ' + _escHtml(inf.main) + '">'
+      + '<div class="sh-ticks">' + ticks.join("") + '</div>'
+      + '<div class="sh-ends"><span>not for me</span><span>very keen</span></div>'
+      + '<button class="sh-go" id="shSave">' + (has ? "Update score" : "Save score") + '</button></div>'
+      + '<div class="sh-k">Critics for</div>'
+      + (inf.praise.length ? inf.praise.map(noticeHtml).join("") : '<div class="sh-none">None gathered yet.</div>')
+      + '<div class="sh-k">Critics against</div>'
+      + (inf.crit.length ? inf.crit.map(noticeHtml).join("") : '<div class="sh-none">None gathered yet.</div>')
+      + ((inf.note || inf.goodIf || inf.skipIf)
+        ? '<div class="sh-k">Our note</div>'
+          + (inf.note ? '<p class="sh-p" style="margin-top:0">' + _escHtml(inf.note) + '</p>' : '')
+          + '<div class="sh-ifs">'
+          + (inf.goodIf ? '<div><b>Pick it if </b>' + _escHtml(inf.goodIf) + '.</div>' : '')
+          + (inf.skipIf ? '<div><b>Pass if </b>' + _escHtml(inf.skipIf) + '.</div>' : '')
+          + '</div>'
+        : '')
+      + (b.url ? '<a class="sh-link" href="' + _escHtml(b.url) + '" target="_blank" rel="noreferrer">More about it &rsaquo;</a>' : '')
+      + (BOOKS.length > 1 ? '<div class="sh-nav"><button id="shPrev">&lsaquo; Previous book</button><button id="shNext">Next book &rsaquo;</button></div>' : '');
+    var sheet = document.getElementById("shBook");
+    sheet.innerHTML = html;
+    var img = sheet.querySelector(".sh-cover img");
+    img.addEventListener("load", function() { if (img.naturalWidth <= 20) img.remove(); });
+    img.addEventListener("error", function() { img.remove(); });
+    var range = document.getElementById("shRange");
+    range.addEventListener("input", function() {
+      document.getElementById("shVal").textContent = fmt(parseInt(range.value, 10));
+      document.getElementById("shSc").classList.remove("unset");
     });
-  })();
-
-  function setRank(bookIdx, rank) {
-    if (state.veto === bookIdx) state.veto = null;
-    if (state.ranks[rank] === bookIdx) { state.ranks[rank] = null; }
-    else {
-      var prev = state.ranks.indexOf(bookIdx);
-      if (prev !== -1) state.ranks[prev] = null;
-      state.ranks[rank] = bookIdx;
-    }
+    document.getElementById("shSave").addEventListener("click", function() {
+      scores[b.title] = parseInt(range.value, 10);
+      saveLocal();
+      drawShelf();
+      if (cur.fromReview) { drawReview(); openSheet("shReviewSheet"); }
+      else closeSheet();
+    });
+    var prev = document.getElementById("shPrev"), next = document.getElementById("shNext");
+    if (prev) prev.addEventListener("click", function() { cur.book = (cur.book - 1 + BOOKS.length) % BOOKS.length; drawBookSheet(); sheet.scrollTop = 0; });
+    if (next) next.addEventListener("click", function() { cur.book = (cur.book + 1) % BOOKS.length; drawBookSheet(); sheet.scrollTop = 0; });
   }
-  function toggleVeto(bookIdx) {
-    state.veto = (state.veto === bookIdx) ? null : bookIdx;
-    if (state.veto !== null) {
-      var ri = state.ranks.indexOf(bookIdx);
-      if (ri !== -1) state.ranks[ri] = null;
-    }
-  }
-  document.getElementById("bsMarks").addEventListener("click", function(e) {
-    var btn = e.target.closest("button");
-    if (!btn) return;
-    if (btn.dataset.action === "veto") toggleVeto(bs.book);
-    else setRank(bs.book, parseInt(btn.dataset.rank, 10) - 1);
-    drawMarks();
-    checkSubmit();
-  });
 
-  // Compare
+  // Compare two books
   var cmp = { a: 0, b: 1 };
   function drawCompare() {
     var opts = BOOKS.map(function(b, i) { return '<option value="' + i + '">' + _escHtml(info(b).main) + '</option>'; }).join("");
@@ -1618,18 +1330,21 @@ _BOOK_VOTE_BODY = """
     sa.value = String(cmp.a); sb.value = String(cmp.b);
     var A = BOOKS[cmp.a], B = BOOKS[cmp.b], ia = info(A), ib = info(B);
     function q(n) {
-      if (!n) return '<span class="src">None gathered</span>';
+      if (!n) return '<span class="src">None gathered yet</span>';
       return (n.para ? _escHtml(n.q) : '<em>“' + _escHtml(n.q) + '”</em>') + '<span class="src">' + _escHtml(n.who) + '</span>';
     }
-    function len(x) { return x.pages ? x.pages + " pages, about " + x.hours + " hrs" : "Not listed"; }
+    function len(x) { return x.pages ? x.pages + " pages, about " + x.hours + " hours" : "Not listed"; }
+    function mine(b) { return hasScore(b) ? fmt(scores[b.title]) : "Not scored yet"; }
     var rows = [
-      ["Kind", _escHtml(ia.kind || "Not listed"), _escHtml(ib.kind || "Not listed")],
       ["Length", len(ia), len(ib)],
+      ["Kind", _escHtml(ia.kind || "Not listed"), _escHtml(ib.kind || "Not listed")],
       ["Published", ia.year || "Not listed", ib.year || "Not listed"],
+      ["Critics for and against", ia.praise.length + " for, " + ia.crit.length + " against", ib.praise.length + " for, " + ib.crit.length + " against"],
       ["Best notice", q(ia.praise[0]), q(ib.praise[0])],
       ["Sharpest knock", q(ia.crit[0]), q(ib.crit[0])],
       ["Pick it if", _escHtml(ia.goodIf || "No note yet"), _escHtml(ib.goodIf || "No note yet")],
       ["Pass if", _escHtml(ia.skipIf || "No note yet"), _escHtml(ib.skipIf || "No note yet")],
+      ["Your score", mine(A), mine(B)],
     ];
     document.getElementById("bsCmpTable").innerHTML =
       '<thead><tr><th>' + _escHtml(ia.main) + '</th><th>' + _escHtml(ib.main) + '</th></tr></thead><tbody>'
@@ -1643,150 +1358,165 @@ _BOOK_VOTE_BODY = """
   document.getElementById("bsCmpB").addEventListener("change", function() {
     cmp.b = parseInt(this.value, 10); if (cmp.a === cmp.b) cmp.a = (cmp.b + 1) % BOOKS.length; drawCompare();
   });
-  document.getElementById("bsCompareBtn").addEventListener("click", function() { showScreen("compare", true); });
-  document.getElementById("bsCompareBack").addEventListener("click", function() { showScreen("floor", true); });
+  document.getElementById("shCompareBtn").addEventListener("click", function() { drawCompare(); openSheet("shCompare"); });
 
-  // Counter
-  function drawCounter() {
-    var html = "";
-    for (var r = 0; r < NUM_RANKS; r++) {
-      var bi = state.ranks[r];
-      html += '<div class="bs-line"><span class="rib" style="background:' + RIB[r] + '">' + (r + 1) + '</span>'
-        + (bi !== null
-          ? '<span class="tt">' + _escHtml(info(BOOKS[bi]).main) + '</span>'
-            + (r > 0 ? '<button data-up="' + r + '" aria-label="Move up">&uarr;</button>' : '')
-            + '<button data-remove="' + r + '" aria-label="Remove">&times;</button>'
-          : '<span class="tt none">Empty. Pick a ' + suf(r + 1) + ' choice from the books.</span>')
-        + '</div>';
-    }
-    var v = state.veto;
-    html += '<div class="bs-line"><span class="rib" style="background:' + VETO_COLOR + '">X</span>'
-      + (v !== null
-        ? '<span class="tt">Veto: ' + _escHtml(info(BOOKS[v]).main) + '</span><button data-unveto="1" aria-label="Remove the veto">&times;</button>'
-        : '<span class="tt none">No veto. That&rsquo;s optional.</span>')
-      + '</div>';
-    document.getElementById("bsSlipLines").innerHTML = html;
-    var btn = document.getElementById("submitBtn");
-    checkSubmit();
+  // Review your scores, then send them
+  function drawReview() {
+    document.getElementById("shRows").innerHTML = BOOKS.map(function(b, i) {
+      return '<button class="sh-row" data-book="' + i + '"><span class="tt">' + _escHtml(info(b).main) + '</span>'
+        + (hasScore(b) ? scoreLabel(scores[b.title]) : '<span class="todo">Not scored yet</span>') + '</button>';
+    }).join("");
+    var nameEl = document.getElementById("displayName");
+    if (!nameEl.value) { try { nameEl.value = localStorage.getItem("bc_name") || ""; } catch(e) {} }
+    document.getElementById("nameError").textContent = "";
   }
-  document.getElementById("bsSlipLines").addEventListener("click", function(e) {
-    var btn = e.target.closest("button");
-    if (!btn) return;
-    if (btn.dataset.up) {
-      var r = parseInt(btn.dataset.up, 10), t = state.ranks[r - 1];
-      state.ranks[r - 1] = state.ranks[r]; state.ranks[r] = t;
-    } else if (btn.dataset.remove) {
-      state.ranks[parseInt(btn.dataset.remove, 10)] = null;
-    } else if (btn.dataset.unveto) {
-      state.veto = null;
-    }
-    drawCounter();
+  document.getElementById("shRows").addEventListener("click", function(e) {
+    var row = e.target.closest(".sh-row");
+    if (!row) return;
+    cur.fromReview = true;
+    cur.book = parseInt(row.dataset.book, 10);
+    drawBookSheet();
+    openSheet("shBook");
   });
-  document.getElementById("bsToCounter").addEventListener("click", function() { showScreen("counter", true); });
-  document.getElementById("bsCounterBack").addEventListener("click", function() { showScreen("floor", true); });
+  document.getElementById("shReview").addEventListener("click", function() { drawReview(); openSheet("shReviewSheet"); });
 
-  const ORDINALS = ["1st","2nd","3rd","4th"];
   function getMissingMessage() {
-    const missingName = !getName();
-    const missingRanks = [];
-    for (let r = 0; r < NUM_RANKS; r++) {
-      if (state.ranks[r] === null) missingRanks.push(ORDINALS[r]);
-    }
-    if (!missingName && !missingRanks.length) return "";
-    const parts = [];
-    if (missingName) parts.push("your name");
-    if (missingRanks.length) {
-      let rankStr;
-      if (missingRanks.length === 1) rankStr = missingRanks[0];
-      else if (missingRanks.length === 2) rankStr = missingRanks[0] + " and " + missingRanks[1];
-      else rankStr = missingRanks.slice(0, -1).join(", ") + ", and " + missingRanks[missingRanks.length - 1];
-      parts.push("your " + rankStr + " choice");
-    }
-    let joined;
-    if (parts.length === 1) joined = parts[0].charAt(0).toUpperCase() + parts[0].slice(1);
-    else joined = parts[0].charAt(0).toUpperCase() + parts[0].slice(1) + " and " + parts[1];
-    return "Add " + joined + " before you cast your vote.";
-  }
-
-  function checkSubmit() {
-    const filled = state.ranks.filter(v => v !== null).length;
-    const btn = document.getElementById("submitBtn");
-    const ready = filled === NUM_RANKS && getName();
-    btn.classList.toggle("not-ready", !ready);
-    btn.style.opacity = ready ? "" : ".55";
-    if (ready && btn.textContent === "Vote submitted") btn.textContent = "Submit again";
-    if (ready) document.getElementById("nameError").style.display = "none";
+    var missing = BOOKS.filter(function(b) { return !hasScore(b); }).map(function(b) { return info(b).main; });
+    if (missing.length) return "Score every book first. Still to score: " + missing.join(", ") + ".";
+    if (!getName()) return "Add your name before you send your scores.";
+    return "";
   }
 
   function render() {
     const tooFew = BOOKS.length < MIN_BOOKS;
     const closed = !votingOpen();
-    const canVote = !tooFew && !closed;
-    const shop = canVote;
-
-    // Vote tab: the shop, or why it is shut (closed by the admin > too few books).
+    const shop = !tooFew && !closed;
     document.getElementById("votingClosedNotice").style.display = closed ? "" : "none";
     document.getElementById("curationNotice").style.display = (tooFew && !closed) ? "" : "none";
     document.getElementById("bsShop").style.display = shop ? "" : "none";
-    if (!shop) return;
-    if (!document.querySelector("#bsShop .bs-screen.on")) showScreen(bs.screen, false);
-    else drawScreen();
+    if (!shop) { closeSheet(); return; }
+    drawShelf();
   }
-
-  document.getElementById("displayName").addEventListener("input", checkSubmit);
 
   document.getElementById("submitBtn").addEventListener("click", async function() {
     const name = getName();
     const errEl = document.getElementById("nameError");
-    const msg = getMissingMessage();
-    if (msg) {
-      errEl.textContent = msg;
-      errEl.style.display = "block";
-      return;
-    }
-    errEl.style.display = "none";
     const toast = document.getElementById("toast");
-    toast.style.display = "none";
-    this.classList.add("not-ready");
-    this.textContent = "Casting...";
+    const msg = getMissingMessage();
+    toast.textContent = "";
+    if (msg) { errEl.textContent = msg; return; }
+    errEl.textContent = "";
+    const btn = this;
+    btn.disabled = true;
+    btn.textContent = "Sending...";
+    const payload = {};
+    BOOKS.forEach(function(b) { payload[b.title] = scores[b.title]; });
     try {
       const resp = await fetch("/vote/submit", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({
-          display_name: name,
-          rank1: BOOKS[state.ranks[0]].title,
-          rank2: BOOKS[state.ranks[1]].title,
-          rank3: BOOKS[state.ranks[2]].title,
-          rank4: BOOKS[state.ranks[3]].title,
-          veto:  state.veto !== null ? BOOKS[state.veto].title : null,
-        }),
+        body: JSON.stringify({ display_name: name, scores: payload }),
       });
       const data = await resp.json();
-      toast.style.display = "block";
-      if (data.success) {
-        state.hasSubmitted = true;
-        toast.style.background = "rgba(226,194,127,.14)";
-        toast.style.color = "#f3dca6";
+      if (resp.ok && data.success) {
+        try { localStorage.setItem("bc_name", name); } catch(e) {}
         toast.textContent = data.updated
-          ? "Your vote is updated, " + name + "."
-          : "Vote submitted. Thanks, " + name + ". The Results tab shows how it's going.";
-        this.textContent = "Vote submitted";
+          ? "Your scores are updated, " + name + "."
+          : "Scores sent. Thanks, " + name + ". The Results tab shows how it is going.";
+        btn.textContent = "Send again";
       } else {
-        toast.style.background = "rgba(192,57,43,.15)";
-        toast.style.color = "#f0b6aa";
-        toast.textContent = data.detail || "Something went wrong. Please try again.";
-        this.classList.remove("not-ready");
-        this.textContent = "Submit vote";
+        errEl.textContent = data.detail || "Something went wrong. Please try again.";
+        btn.textContent = "Submit scores";
       }
     } catch(e) {
-      toast.style.display = "block";
-      toast.style.color = "#f0b6aa";
-      toast.textContent = "Network error. Please try again.";
-      this.classList.remove("not-ready");
-      this.textContent = "Submit vote";
+      errEl.textContent = "No connection. Please try again.";
+      btn.textContent = "Submit scores";
     }
+    btn.disabled = false;
   });
+
+  // --- Score results (score voting, from December 2026) ---
+  function scoreTableHtml(books, showSpread) {
+    var keys = ["-2", "-1", "0", "1", "2", "3"];
+    return '<table class="sc-table"><thead><tr><th></th><th>Book</th><th style="text-align:right">Total</th></tr></thead><tbody>'
+      + books.map(function(r, i) {
+        var spread = showSpread
+          ? '<div class="sc-spread" aria-label="How many people gave each score">' + keys.map(function(k) {
+              var n = (r.spread && r.spread[k]) || 0;
+              return '<span class="' + (n ? '' : 'z') + '"><b>' + fmt(parseInt(k, 10)) + '</b>' + n + '</span>';
+            }).join("") + '</div>'
+          : '';
+        return '<tr class="' + (i === 0 ? 'win' : '') + '"><td class="n">' + (i + 1) + '</td><td>' + _escHtml(r.title) + spread
+          + '</td><td class="tot">' + fmt(r.total) + '</td></tr>';
+      }).join("") + '</tbody></table>';
+  }
+  function tiebreakNote(res) {
+    var books = res.books || [];
+    if (res.tied_winners && res.tied_winners.length) {
+      return res.tied_winners.map(_escHtml).join(" and ") + " are level on total, on -2s and on +3s. The club decides between them.";
+    }
+    if (!books.length) return "";
+    if (res.tiebreak === "fewest_minus2") return "Tied on total. " + _escHtml(books[0].title) + " goes first with fewer -2s.";
+    if (res.tiebreak === "most_plus3") return "Tied on total and on -2s. " + _escHtml(books[0].title) + " goes first with more +3s.";
+    return "";
+  }
+  async function renderScoreResults(data) {
+    const list = document.getElementById("resultsList");
+    const subtitle = document.getElementById("resultsSubtitle");
+    const topTwo = document.getElementById("topTwo");
+    const books = data.books || [];
+    if (!data.total_ballots) {
+      list.innerHTML = '<li class="results-empty">No votes yet.</li>';
+      subtitle.textContent = "0 votes cast";
+      return;
+    }
+    subtitle.textContent = "";
+    const expectedVoters = data.expected_voters || [];
+    const awaiting = data.awaiting || [];
+    const allIn = awaiting.length === 0;
+    const closed = !votingOpen();
+    const reveal = allIn || closed;
+    let top = "";
+    if (!reveal) {
+      const voted = expectedVoters.length - awaiting.length;
+      top += '<div class="voting-progress-banner"><div class="voting-progress-dot"></div>'
+        + '<div class="voting-progress-text">Voting in progress &mdash; ' + voted + ' of ' + expectedVoters.length
+        + ' votes cast. Results may change.</div></div>';
+    }
+    if (books.length >= 2) {
+      const tied = (data.tied_winners || []).length > 0;
+      const card = function(cls, label, r) {
+        return '<div class="top-card ' + cls + '"><div class="top-label">' + label + '</div>'
+          + '<div class="top-book">' + _escHtml(r.title) + '</div>'
+          + '<div class="top-votes">' + fmt(r.total) + ' points' + (reveal ? '' : ' so far') + '</div></div>';
+      };
+      const l1 = tied ? "Tied" : (reveal ? "Winner" : "Leading");
+      const l2 = tied ? "Tied" : (reveal ? "Runner-up" : "Second");
+      top += '<div class="top-two">' + card("gold", l1, books[0]) + card("silver", l2, books[1]) + '</div>';
+    }
+    if (awaiting.length && !closed) {
+      top += '<div class="awaiting-block"><div class="awaiting-label">Awaiting votes from</div>'
+        + '<div class="awaiting-names">' + awaiting.map(_escHtml).join(", ") + '</div></div>';
+    }
+    topTwo.innerHTML = top;
+    let html = "";
+    if (reveal) {
+      const why = tiebreakNote(data);
+      html += '<div class="results-section-title">Scores</div><li style="list-style:none">'
+        + scoreTableHtml(books, true)
+        + (why ? '<p class="sc-why">' + why + '</p>' : '')
+        + '<p class="sc-why">Highest total wins. A tie goes to fewer -2s, then more +3s.</p></li>';
+    }
+    list.innerHTML = html;
+    await initCarousel(!allIn && !closed);
+  }
+  function ballotText(b) {
+    if (b.scores) {
+      return Object.keys(b.scores).map(function(t) { return _escHtml(t) + " " + fmt(b.scores[t]); }).join(" &middot; ");
+    }
+    return [b.rank1, b.rank2, b.rank3, b.rank4].map(function(t, i) { return t ? (i + 1) + ". " + _escHtml(t) : ""; })
+      .filter(Boolean).join(" &middot; ") + (b.veto ? " &middot; veto: " + _escHtml(b.veto) : "");
+  }
 
   // --- Results tab ---
   function voteLabel(n) { return n + " vote" + (n === 1 ? "" : "s"); }
@@ -1881,6 +1611,7 @@ _BOOK_VOTE_BODY = """
     try {
       const resp = await fetch("/vote/results/data");
       const data = await resp.json();
+      if (data.method === "score") { await renderScoreResults(data); return; }
       const ranking = data.ranking || [];
       const rounds = data.rounds || [];
       const vetoed = data.vetoed || [];
@@ -2149,11 +1880,7 @@ _BOOK_VOTE_BODY = """
         const safeVoter = _escHtml(b.voter);
         return "<tr>"
           + "<td>" + _escHtml(b.voter) + "</td>"
-          + "<td>" + _escHtml(b.rank1||"") + "</td>"
-          + "<td>" + _escHtml(b.rank2||"") + "</td>"
-          + "<td>" + _escHtml(b.rank3||"") + "</td>"
-          + "<td>" + _escHtml(b.rank4||"") + "</td>"
-          + "<td class=\\"veto-cell\\">" + _escHtml(b.veto||"\\u2014") + "</td>"
+          + "<td>" + ballotText(b) + "</td>"
           + "<td><button class=\\"ballot-delete-btn\\" data-voter=\\"" + safeVoter + "\\" title=\\"Delete vote\\">\\u2715</button></td>"
           + "</tr>";
       }).join("");
@@ -2283,6 +2010,23 @@ _BOOK_VOTE_BODY = """
   function buildHistoryDetail(snap) {
     const res = snap.results || {};
     let html = "";
+    if (res.method === "score") {
+      const why = tiebreakNote(res);
+      html += '<div class="results-section-title">Scores</div><ul class="results-list"><li style="list-style:none">'
+        + scoreTableHtml(res.books || [], true) + (why ? '<p class="sc-why">' + why + '</p>' : '') + '</li></ul>';
+      const sb = snap.ballots || [];
+      if (sb.length) {
+        html += '<div class="results-section-title">Ballots</div><table class="ballot-table" style="display:table">'
+          + '<thead><tr><th>Voter</th><th>Scores</th></tr></thead><tbody>'
+          + sb.map(function(b) { return '<tr><td>' + _escHtml(b.voter) + '</td><td>' + ballotText(b) + '</td></tr>'; }).join("")
+          + '</tbody></table>';
+      }
+      (snap.cards || []).forEach(function(c) {
+        html += '<div class="carousel-card" style="margin-bottom:10px"><div class="card-text">“' + _escHtml(c.text) + '”</div>'
+          + '<div class="card-author">— ' + _escHtml(c.author) + '</div></div>';
+      });
+      return html;
+    }
     const vetoed = res.vetoed || [];
     if (vetoed.length) {
       html += '<div class="results-section-title">Vetoed (removed before counting)</div><ul class="results-list">';
@@ -2599,6 +2343,8 @@ _BOOK_VOTE_BODY = """
     document.getElementById("bfNote").value = d.note || "";
     document.getElementById("bfGood").value = d.good_if || "";
     document.getElementById("bfSkip").value = d.skip_if || "";
+    var sp = d.spine || {};
+    document.getElementById("bfSpine").value = sp.bg ? [sp.bg, sp.ink, sp.ink2, sp.type].filter(Boolean).join(" ") : "";
     document.getElementById("bfReviewStatus").textContent = "";
     document.getElementById("bfChecks").style.display = "none";
   }
@@ -2614,7 +2360,19 @@ _BOOK_VOTE_BODY = """
       note: document.getElementById("bfNote").value.trim(),
       good_if: document.getElementById("bfGood").value.trim().replace(/[.]$/, ""),
       skip_if: document.getElementById("bfSkip").value.trim().replace(/[.]$/, ""),
+      spine: spineFromText(document.getElementById("bfSpine").value),
     };
+  }
+  // "#2f3a2e #c98d4b #e8dcc0 serif" -> {bg, ink, ink2, type}. Types: serif, spaced, condensed, bold.
+  function spineFromText(text) {
+    var out = {}, hexes = [];
+    (text || "").split(/[ ,]+/).forEach(function(w) {
+      if (/^#[0-9a-fA-F]{6}$/.test(w)) hexes.push(w.toLowerCase());
+      else if (SPINE_TYPES[w.toLowerCase()]) out.type = w.toLowerCase();
+    });
+    if (hexes.length < 2) return {};
+    out.bg = hexes[0]; out.ink = hexes[1]; if (hexes[2]) out.ink2 = hexes[2];
+    return out;
   }
 
   document.getElementById("bfFindReviews").addEventListener("click", async function() {
