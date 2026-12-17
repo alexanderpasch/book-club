@@ -98,6 +98,14 @@ class SpineTest(unittest.TestCase):
         self.assertIsNone(database.known_spine_for("Jameson Raid"))
         self.assertIsNone(database.known_spine_for("Regenerations"))
 
+    def test_short_spine_title_reaches_an_already_seeded_book(self):
+        b = database.add_book("The Wilderness Warrior Theodore Roosevelt and the Crusade for America (2009)", "Douglas Brinkley",
+                              details={"spine": {"bg": "#2f3a2e", "ink": "#c98d4b", "ink2": "#e8dcc0", "type": "serif"}})["book"]
+        database.seed_known_spines()
+        got = [x for x in database.get_books() if x["id"] == b["id"]][0]["spine"]
+        self.assertEqual(got["short"], "The Wilderness Warrior")
+        self.assertEqual(database.seed_known_spines(), 0, "runs once")
+
     def test_known_spines_fill_only_unset(self):
         a = database.add_book("Headshot", "Rita Bullwinkel")["book"]
         b = database.add_book("James", "Percival Everett", details={"spine": {"bg": "#111111", "ink": "#eeeeee"}})["book"]
@@ -108,6 +116,9 @@ class SpineTest(unittest.TestCase):
         self.assertEqual(books["James"]["spine"]["bg"], "#111111", "a spine set by hand is kept")
         self.assertEqual(books["Something Else"]["spine"], {})
         self.assertEqual(database.seed_known_spines(), 0)
+        hand = database.add_book("Regeneration (1991)", "Pat Barker", details={"spine": {"bg": "#000000", "ink": "#ffffff"}})["book"]
+        database.seed_known_spines()
+        self.assertEqual([x for x in database.get_books() if x["id"] == hand["id"]][0]["spine"]["bg"], "#000000")
 
 
 class SubmitRouteTest(unittest.TestCase):

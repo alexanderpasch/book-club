@@ -774,13 +774,17 @@ def clean_spine(raw) -> Dict:
             out[k] = v.strip().lower()
     if raw.get("type") in SPINE_TYPES:
         out["type"] = raw["type"]
+    short = raw.get("short")
+    if isinstance(short, str) and short.strip():
+        out["short"] = " ".join(short.split())[:60]   # the title as printed on the spine
     return out if "bg" in out and "ink" in out else {}
 
 
 # Spines for the December 2026 ballot, matched to each real cover. Applied at
 # startup only to a book of that title whose spine is still unset.
 KNOWN_SPINES = {
-    "the wilderness warrior": {"bg": "#2f3a2e", "ink": "#c98d4b", "ink2": "#e8dcc0", "type": "serif"},
+    "the wilderness warrior": {"bg": "#2f3a2e", "ink": "#c98d4b", "ink2": "#e8dcc0", "type": "serif",
+                               "short": "The Wilderness Warrior"},
     "regeneration": {"bg": "#6b7a3a", "ink": "#f2ead3", "type": "spaced"},
     "james": {"bg": "#141c24", "ink": "#f2a81d", "ink2": "#f4f1ea", "type": "condensed"},
     "land is a big deal": {"bg": "#1d4382", "ink": "#ffffff", "ink2": "#d7e36a", "type": "bold"},
@@ -804,9 +808,13 @@ def seed_known_spines() -> int:
     db = SessionLocal()
     try:
         n = 0
-        for b in db.query(Book).filter(Book.spine.is_(None)).all():
+        for b in db.query(Book).all():
             spine = known_spine_for(b.title)
-            if spine:
+            if not spine:
+                continue
+            stored = clean_spine(b.spine)
+            # Unset, or set by this seed before it knew the short title.
+            if not stored or ({k: v for k, v in spine.items() if k != "short"} == stored and "short" in spine):
                 b.spine = _json.dumps(spine)
                 n += 1
         db.commit()

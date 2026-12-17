@@ -1147,7 +1147,7 @@ _BOOK_VOTE_BODY = """
   }
   function spineOf(b) {
     var s = b.spine || {};
-    if (s.bg && s.ink) return { bg: s.bg, ink: s.ink, ink2: s.ink2 || s.ink, type: SPINE_TYPES[s.type] ? s.type : "serif" };
+    if (s.bg && s.ink) return { bg: s.bg, ink: s.ink, ink2: s.ink2 || s.ink, type: SPINE_TYPES[s.type] ? s.type : "serif", short: s.short || "" };
     var c = clothFor(b);
     return { bg: c.bg, ink: c.ink, ink2: c.ink, type: "serif" };
   }
@@ -1199,7 +1199,7 @@ _BOOK_VOTE_BODY = """
         + (has ? ", your score " + fmt(scores[b.title]) : ", not scored yet");
       return '<button class="sh-bk sp-' + sp.type + '" data-book="' + i + '" aria-label="' + _escHtml(label) + '"'
         + ' style="--h:' + bookHeight(b) + 'px;margin-left:' + o[0] + 'px;margin-right:' + o[1] + 'px;--c:' + sp.bg + ';--ink:' + sp.ink + ';--ink2:' + sp.ink2 + '">'
-        + '<span class="sh-tx"><span class="sh-t">' + _escHtml(inf.main) + '</span><span class="sh-a">' + _escHtml(b.author || "") + '</span></span>'
+        + '<span class="sh-tx"><span class="sh-t">' + _escHtml(sp.short || inf.main) + '</span><span class="sh-a">' + _escHtml(b.author || "") + '</span></span>'
         + (has ? scoreLabel(scores[b.title]) : '') + '</button>';
     }).join("");
     html += '<span class="sh-bookend r"><u></u><i></i><b></b></span><span class="sh-bookend l"><u></u><i></i><b></b></span>';
