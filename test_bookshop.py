@@ -35,16 +35,34 @@ LIVE_TITLES = [
 
 
 class ShopCssTest(unittest.TestCase):
+    def _css(self):
+        from _vote_body import _BOOK_VOTE_BODY as body
+        return body, body.split("<style>", 1)[1].split("</style>", 1)[0]
+
     def test_only_the_current_screen_shows(self):
         """A screen's own rule must not set display, or it beats .bs-screen's
-        display:none and stays on the page (the door did, on Dec 17)."""
-        from _vote_body import _BOOK_VOTE_BODY as body
-        css = body.split("<style>", 1)[1].split("</style>", 1)[0]
-        for sel in ("bs-door",):
-            plain = re.search(r"\.%s\s*\{([^}]*)\}" % sel, css)
-            self.assertIsNotNone(plain)
-            self.assertNotIn("display", plain.group(1), sel)
-        self.assertIn(".bs-door.on { display: flex; }", css)
+        display:none and stays on the page (the old door did, on Dec 17)."""
+        body, css = self._css()
+        for sid in re.findall(r'<section class="bs-screen" id="(\w+)"', body):
+            rule = re.search(r"#%s\s*\{([^}]*)\}" % sid, css)
+            if rule:
+                self.assertNotIn("display", rule.group(1), sid)
+        self.assertNotIn("bsDoor", body)
+
+    def test_header_is_compact_and_holds_the_tabs(self):
+        body, css = self._css()
+        self.assertNotIn("vote-hero", body)
+        mast = body.split('<header class="vote-mast">', 1)[1].split("</header>", 1)[0]
+        self.assertIn("Vote for our next read", mast)
+        self.assertIn('data-tab="vote"', mast)
+        self.assertNotRegex(css, r"(^|\n)\s*h1\s*\{")
+
+    def test_plain_voting_words(self):
+        body, _ = self._css()
+        for kitsch in ("Look around the shop", "The shelf", "Bookseller", "Ring up", "the till", "Vote cast"):
+            self.assertNotIn(kitsch, body)
+        for plain in ("Rank this book", "Compare two books", "Submit vote"):
+            self.assertIn(plain, body)
 
 
 class CleanNoticesTest(unittest.TestCase):

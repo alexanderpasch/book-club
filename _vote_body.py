@@ -3,23 +3,20 @@ _BOOK_VOTE_BODY = """
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Kalam:wght@400&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='85'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='85'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
-<div class="vote-hero">
-  <div class="vote-hero-bg"></div>
-  <div class="vote-hero-content">
-    <div class="vote-eyebrow">
-      <span class="vote-eyebrow-rule"></span>
-      <span class="vote-eyebrow-text">Book Club</span>
-      <span class="vote-eyebrow-rule"></span>
-    </div>
-    <h1>Vote for Our<br><em>Next Read</em></h1>
-    <div class="vote-ornament">
-      <span class="vo-line"></span>
-      <span class="vo-glyph">&#10022;</span>
-      <span class="vo-line"></span>
-    </div>
-    <p class="vote-subtitle">Pick your <strong>top 4 choices</strong> &mdash; you can also <strong>optionally</strong> veto one book you&rsquo;d rather skip.</p>
+<header class="vote-mast">
+  <div class="vm-top">
+    <div class="vm-eyebrow"><span class="vm-rule"></span>ATX Book Club<span class="vm-rule"></span></div>
+    <h1 class="vm-title">Vote for our next read</h1>
+    <p class="vm-sub">Rank your top four books. A veto is optional.</p>
   </div>
+<div class="tabs">
+  <button class="tab-btn active" data-tab="vote">Vote</button>
+  <button class="tab-btn" id="suggestTabBtn" data-tab="suggest">Suggest</button>
+  <button class="tab-btn" data-tab="results">Results</button>
+  <button class="tab-btn" data-tab="history">History</button>
+  <button class="tab-btn tab-admin-btn" data-tab="admin">Admin</button>
 </div>
+</header>
 
 <style>
   /* Book club warm theme — override dark template vars */
@@ -44,85 +41,44 @@ _BOOK_VOTE_BODY = """
   }
   .shell { max-width: 920px; }
 
-  /* ── Hero Header ─────────────────────────────── */
+  /* ── Masthead: compact, walnut like the ballot below it ── */
   .card { overflow: hidden !important; padding: 0 !important; }
-
-  .vote-hero {
-    position: relative;
-    background: #2a1208;
-    padding: 52px 32px 48px;
-    text-align: center;
-    overflow: hidden;
+  .vote-mast {
+    position: relative; text-align: center; color: #f1e6cf;
+    background-color: #1b110b;
+    background-image: radial-gradient(90% 120% at 50% 0%, rgba(176,110,52,.30) 0%, transparent 65%),
+                      repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 2px, transparent 2px 9px);
+    border-bottom: 1px solid rgba(226,194,127,.35);
   }
-  /* Subtle radial glow in centre */
-  .vote-hero-bg {
-    position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(ellipse 70% 80% at 50% 0%, rgba(180,90,40,0.28) 0%, transparent 70%),
-                radial-gradient(ellipse 50% 50% at 80% 100%, rgba(120,50,20,0.18) 0%, transparent 60%);
+  .vote-mast::before {
+    content: ""; position: absolute; left: 14px; right: 14px; top: 10px; height: 5px;
+    border-top: 1px solid rgba(226,194,127,.55); border-bottom: 1px solid rgba(226,194,127,.25);
   }
-  .vote-hero-content { position: relative; z-index: 1; }
-
-  .vote-eyebrow {
-    display: flex; align-items: center; justify-content: center; gap: 14px;
-    margin-bottom: 22px;
+  .vm-top { padding: 26px 20px 12px; }
+  .vm-eyebrow {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    font-family: 'EB Garamond', Georgia, serif; font-size: 12px; letter-spacing: .28em; text-transform: uppercase;
+    color: #d9b878;
   }
-  .vote-eyebrow-text {
-    font-family: 'Libre Baskerville', Georgia, serif;
-    font-size: 0.68rem; letter-spacing: 0.3em; text-transform: uppercase;
-    color: #c9956a;
+  .vm-rule { display: block; width: 28px; height: 1px; background: linear-gradient(90deg, transparent, #d9b878); }
+  .vm-rule:last-child { background: linear-gradient(90deg, #d9b878, transparent); }
+  .vote-mast h1.vm-title {
+    margin: 6px 0 2px; color: #f3dca6 !important; font-family: 'IM Fell English', 'Cormorant Garamond', Georgia, serif;
+    font-weight: 400; font-size: clamp(1.75rem, 5.2vw, 2.4rem); line-height: 1.1; letter-spacing: .005em;
   }
-  .vote-eyebrow-rule {
-    display: block; width: 36px; height: 1px;
-    background: linear-gradient(90deg, transparent, #c9956a);
-  }
-  .vote-eyebrow-rule:last-child {
-    background: linear-gradient(90deg, #c9956a, transparent);
-  }
-
-  h1 {
-    color: #f5ede0 !important;
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    font-size: clamp(2.8rem, 6.5vw, 4.6rem);
-    font-weight: 300;
-    letter-spacing: 0.01em;
-    line-height: 1.1;
-    margin: 0 auto 20px;
-  }
-  h1 em {
-    font-style: italic;
-    font-weight: 300;
-    color: #d4956a;
-  }
-
-  .vote-ornament {
-    display: flex; align-items: center; justify-content: center; gap: 14px;
-    margin: 0 auto 24px;
-  }
-  .vo-line {
-    display: block; width: 48px; height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(201,149,106,0.5));
-  }
-  .vo-line:last-child {
-    background: linear-gradient(90deg, rgba(201,149,106,0.5), transparent);
-  }
-  .vo-glyph {
-    color: #c9956a; font-size: 10px; opacity: 0.7;
-  }
-
-  .vote-subtitle {
-    font-family: 'Libre Baskerville', Georgia, serif;
-    font-size: 0.88rem; line-height: 1.8; color: rgba(245,237,224,0.65);
-    margin: 0 auto; max-width: 520px; text-align: center;
-  }
-  .vote-subtitle strong { color: rgba(245,237,224,0.9); font-weight: 700; }
-
+  .vm-sub { margin: 0; font-family: 'EB Garamond', Georgia, serif; font-size: 16px; color: #cdbb98; }
+  .vote-mast .tabs { justify-content: center; border-bottom: 0; padding: 0 8px; }
+  .vote-mast .tab-btn { color: #bfa983; font-family: 'EB Garamond', Georgia, serif; font-size: 16px; letter-spacing: .02em; font-weight: 500; padding: 10px 16px 11px; }
+  .vote-mast .tab-btn:hover { color: #f3dca6; }
+  .vote-mast .tab-btn.active { color: #f3dca6; border-bottom-color: #e2c27f; }
+  .vote-mast .tabs > :first-child { margin-left: auto; }
+  .vote-mast .tabs > :last-child { margin-right: auto; }
+  .vote-mast .tab-admin-btn { margin-left: 0; }
   /* Content area below hero gets its own padding */
   .vote-content-area { padding: 0 20px 32px; }
   @media (min-width: 601px) {
     .vote-content-area { padding: 0 28px 40px; }
-    .vote-hero { padding: 60px 48px 56px; }
-    h1 { font-size: clamp(3.2rem, 5.5vw, 5rem); }
-    .vote-subtitle { font-size: 0.95rem; }
+    .vm-top { padding: 30px 28px 14px; }
   }
 
   .chip { background: rgba(139, 100, 60, 0.08) !important; color: var(--muted) !important; border-color: var(--border) !important; }
@@ -262,7 +218,8 @@ _BOOK_VOTE_BODY = """
 
   /* Mobile layout */
   @media (max-width: 600px) {
-    .vote-subtitle { font-size: 0.95rem; }
+    .vm-top { padding: 24px 16px 10px; }
+    .vote-mast .tab-btn { padding: 10px 12px 11px; font-size: 15px; }
     /* Let the tab row scroll horizontally so Admin stays reachable */
     .tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
     .tabs::-webkit-scrollbar { display: none; }
@@ -724,13 +681,13 @@ _BOOK_VOTE_BODY = """
   .chip.closed { color: #b23a34; background: rgba(178,58,52,.09); border: 1px solid rgba(178,58,52,.28); }
 
   /* ── The bookshop (Vote tab) ─────────────────────────────
-     Night shop for the door and the shelf, cream paper for the book itself.
+     Walnut case for the books, cream paper for a book's pages and the ballot.
      Cloth colours per book come from CLOTH in the script. */
   .bs-shop {
     --walnut: #1b110b; --walnut-2: #2a1a10; --brass: #e2c27f; --brass-2: #f3dca6;
     --brass-line: rgba(226,194,127,.45); --paper: #f6eedd; --paper-ink: #2b211a;
     --paper-muted: #6b5440; --paper-line: #d8c7a6; --green: #2f4a3a; --oxblood: #7a2418;
-    position: relative; margin: 22px -20px 0; color: #f1e6cf;
+    position: relative; margin: 0 -28px 0; color: #f1e6cf;
     font-family: 'EB Garamond', 'Libre Baskerville', Georgia, serif;
     background-color: var(--walnut);
     background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 2px, transparent 2px 9px),
@@ -757,42 +714,75 @@ _BOOK_VOTE_BODY = """
     background: rgba(226,194,127,.10); border: 1px dashed var(--brass-line); color: #e8dbc0;
   }
 
-  /* Door */
-  .bs-door { text-align: center; flex-direction: column; align-items: center; gap: 22px; padding-top: 34px; padding-bottom: 34px; }
-  .bs-door.on { display: flex; }
-  .bs-sign-town { font-family: 'IM Fell English', Georgia, serif; font-style: italic; font-size: 17px; color: #d9bd84; }
-  .bs-sign { font-family: 'IM Fell English', Georgia, serif; font-size: 46px; line-height: 1; color: var(--brass-2); animation: bsGlow 2.6s ease-in-out infinite alternate; }
-  .bs-sign-rule { width: 160px; height: 1px; background: #a8854a; margin: 10px auto 0; }
-  .bs-window {
-    width: 250px; height: 330px; border-radius: 125px 125px 6px 6px; border: 10px solid #4b2e1c;
-    box-shadow: inset 0 0 0 2px #a8854a, 0 30px 60px rgba(0,0,0,.6);
-    background: radial-gradient(80% 60% at 50% 30%, #f6c978 0%, #b8742f 45%, #3a2010 100%);
-    display: flex; flex-direction: column; justify-content: flex-end; padding: 10px; box-sizing: border-box; overflow: hidden;
+  /* Shelf: a carved case with cornice, fluted pilasters, brass rails and bookends */
+  .bs-case { margin: 24px 0 0; position: relative; filter: drop-shadow(0 18px 22px rgba(0,0,0,.55)); }
+  .bs-cornice {
+    position: relative; height: 54px; margin: 0 -8px; border-radius: 3px 3px 0 0;
+    background:
+      linear-gradient(180deg, #7a4f2c 0 3px, #4a2d18 3px 7px, #8a5a33 7px 9px, #3a2313 9px 12px, transparent 12px),
+      repeating-linear-gradient(90deg, #6b4426 0 9px, #2a180c 9px 14px) 0 34px / 100% 9px no-repeat,
+      linear-gradient(180deg, #3a2313 0 34px, #6b4426 34px 43px, #8a5a33 43px 45px, #2c1a0d 45px 50px, #a8834a 50px 51px, #2c1a0d 51px);
+    display: flex; justify-content: center; align-items: flex-start;
   }
-  .bs-window-row { display: flex; align-items: flex-end; justify-content: center; gap: 3px; border-bottom: 6px solid #4b2e1c; padding: 0 6px; }
-  .bs-window-row span { display: block; width: 11px; border-radius: 2px 2px 0 0; box-shadow: inset -2px 0 0 rgba(0,0,0,.25); }
-  .bs-door p { margin: 0; font-size: 19px; line-height: 1.45; color: #e8dbc0; max-width: 360px; }
-
-  /* Shelf */
-  .bs-shelves { margin: 26px 0 0; display: flex; flex-direction: column; gap: 30px; }
+  .bs-plate {
+    margin-top: 13px; padding: 2px 14px; border-radius: 2px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+    color: #2a180c; background: linear-gradient(180deg, #f3dca6, #c89c55 55%, #e2c27f);
+    box-shadow: 0 1px 0 rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.25); white-space: nowrap;
+  }
+  .bs-plate b { font-weight: 700; }
+  .bs-case-body {
+    position: relative; padding: 22px 22px 0;
+    background: radial-gradient(80% 50% at 50% 0%, rgba(240,190,110,.16), transparent 70%), linear-gradient(180deg, #120a05, #1e120a);
+    box-shadow: inset 0 10px 18px rgba(0,0,0,.7);
+  }
+  .bs-case-body::before, .bs-case-body::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 15px;
+    background:
+      linear-gradient(180deg, #8a5a33 0 3px, transparent 3px calc(100% - 3px), #8a5a33 calc(100% - 3px)),
+      repeating-linear-gradient(90deg, #5a3820 0 2px, #2c1a0d 2px 3px, #7a4f2c 3px 5px);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.4);
+  }
+  .bs-case-body::before { left: 0; }
+  .bs-case-body::after { right: 0; }
+  .bs-plinth {
+    height: 22px; margin: 0 -8px; border-radius: 0 0 3px 3px;
+    background: linear-gradient(180deg, #a8834a 0 1px, #6b4426 1px 4px, #3a2313 4px 6px, #5a3820 6px 15px, #2c1a0d 15px);
+  }
+  .bs-shelves { margin: 0; display: flex; flex-direction: column; gap: 26px; }
   .bs-shelf-row {
-    display: flex; align-items: flex-end; justify-content: center; gap: 7px; padding: 0 8px;
-    border-bottom: 16px solid #5a3820; box-shadow: 0 18px 22px -8px rgba(0,0,0,.7);
+    position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding: 0 4px 16px;
+    background: linear-gradient(180deg, #a8834a 0 1px, #8a5a33 1px 3px, #5a3820 3px 12px, #2c1a0d 12px 16px) bottom / 100% 16px no-repeat;
   }
+  .bs-shelf-row::before, .bs-shelf-row::after {
+    content: ""; flex: 0 0 13px; height: 72px; align-self: flex-end;
+    background: linear-gradient(90deg, #8a6a32, #f3dca6 40%, #b88d47 70%, #6d5124);
+    clip-path: polygon(0 100%, 0 22%, 22% 6%, 50% 0, 78% 6%, 100% 22%, 100% 100%);
+  }
+  .bs-shelves .bs-shelf-row:last-child { margin-bottom: 0; }
   .bs-spine {
-    position: relative; border: 0; padding: 12px 0 10px; border-radius: 3px 3px 1px 1px;
-    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-    background-image: linear-gradient(90deg, rgba(0,0,0,.35), rgba(255,255,255,.08) 30%, rgba(0,0,0,0) 60%, rgba(0,0,0,.3));
-    box-shadow: inset 0 2px 0 rgba(255,255,255,.06);
+    position: relative; border: 0; padding: 10px 0 9px; border-radius: 3px 3px 1px 1px;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px;
+    background-image: linear-gradient(90deg, rgba(0,0,0,.38), rgba(255,255,255,.10) 28%, rgba(0,0,0,0) 58%, rgba(0,0,0,.34));
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.07), 1px 0 0 rgba(0,0,0,.5);
     transition: transform .25s ease;
   }
   .bs-spine:hover, .bs-spine:focus-visible { transform: translateY(-12px); }
-  .bs-spine .band { width: 70%; height: 6px; border-top: 1px solid #d6b36d; border-bottom: 1px solid #d6b36d; flex-shrink: 0; }
+  .bs-spine .band {
+    width: 80%; height: 9px; flex-shrink: 0; border-radius: 2px;
+    border-top: 1px solid #d6b36d; border-bottom: 1px solid #d6b36d;
+    background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(0,0,0,.28));
+    box-shadow: 0 2px 0 -1px rgba(214,179,109,.55), 0 -2px 0 -1px rgba(214,179,109,.55);
+  }
   .bs-spine .t {
     writing-mode: vertical-rl; transform: rotate(180deg); font-family: 'IM Fell English', Georgia, serif;
-    font-size: 15px; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; margin: 8px 0;
+    font-size: 15px; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-height: 0;
+    width: 74%; padding: 7px 0; box-sizing: border-box; text-align: center;
+    background: rgba(0,0,0,.20); border-left: 1px solid rgba(214,179,109,.6); border-right: 1px solid rgba(214,179,109,.6);
   }
-  .bs-spine .a { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; opacity: .85; flex-shrink: 0; max-width: 92%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .bs-spine .a {
+    writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase;
+    opacity: .9; flex-shrink: 0; max-height: 78px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
   .bs-tag {
     position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 22px; height: 40px;
     color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: flex-end; justify-content: center;
@@ -935,14 +925,6 @@ _BOOK_VOTE_BODY = """
 </style>
 
 <div class="vote-content-area">
-<!-- Tabs -->
-<div class="tabs">
-  <button class="tab-btn active" data-tab="vote">Vote</button>
-  <button class="tab-btn" id="suggestTabBtn" data-tab="suggest">Suggest</button>
-  <button class="tab-btn" data-tab="results">Results</button>
-  <button class="tab-btn" data-tab="history">History</button>
-  <button class="tab-btn tab-admin-btn" data-tab="admin">Admin</button>
-</div>
 
 <!-- Vote tab -->
 <div class="tab-panel active" id="tab-vote">
@@ -950,46 +932,38 @@ _BOOK_VOTE_BODY = """
     <div class="curation-title">The next round is being curated</div>
     <p>Not enough books on the ballot yet &mdash; voting opens once there are at least five.</p>
     <button class="results-refresh" id="curationSuggestBtn">Suggest a book &#8594;</button>
-    <button class="results-refresh bs-preview-link" data-preview="1">Look around the shop &#8594;</button>
+    <button class="results-refresh bs-preview-link" data-preview="1">Preview the ballot &#8594;</button>
   </div>
   <div class="curation-notice" id="votingClosedNotice" style="display:none">
     <div class="curation-title">Voting is closed</div>
     <p>The admin has closed voting for now. Check the Results tab to see how it turned out.</p>
-    <button class="results-refresh bs-preview-link" data-preview="1">Look around the shop &#8594;</button>
+    <button class="results-refresh bs-preview-link" data-preview="1">Preview the ballot &#8594;</button>
   </div>
 
   <div class="bs-shop" id="bsShop" style="display:none">
-    <!-- The door -->
-    <section class="bs-screen bs-door" id="bsDoor" aria-label="The shop door">
-      <div>
-        <div class="bs-sign-town">Austin</div>
-        <div class="bs-sign">The Book Club</div>
-        <div class="bs-sign-rule"></div>
-      </div>
-      <div class="bs-window" aria-hidden="true"><div class="bs-window-row" id="bsWindowRow"></div></div>
-      <p id="bsDoorText"></p>
-      <button class="bs-btn solid" id="bsEnter">Step inside</button>
-    </section>
-
-    <!-- The shelf -->
-    <section class="bs-screen" id="bsFloor" aria-label="The shelf">
+    <!-- All books -->
+    <section class="bs-screen" id="bsFloor" aria-label="All books">
       <div class="bs-preview" id="bsPreviewNote" style="display:none"></div>
-      <h2 class="bs-h2">The shelf</h2>
-      <p class="bs-sub">Tap a spine to take the book down. Thicker spines are longer books.</p>
-      <div class="bs-shelves" id="bsShelves"></div>
+      <h2 class="bs-h2">The books</h2>
+      <p class="bs-sub">Tap a book for its details and reviews. Wider spines are longer books.</p>
+      <div class="bs-case">
+        <div class="bs-cornice" aria-hidden="true"><span class="bs-plate"><b id="bsCount"></b> books on the ballot</span></div>
+        <div class="bs-case-body"><div class="bs-shelves" id="bsShelves"></div></div>
+        <div class="bs-plinth" aria-hidden="true"></div>
+      </div>
       <div class="bs-floor-actions">
-        <button class="bs-btn" id="bsCompareBtn">Compare two side by side</button>
+        <button class="bs-btn" id="bsCompareBtn">Compare two books</button>
       </div>
       <div class="bs-tray">
         <div class="bs-slots" id="bsSlots"></div>
-        <button class="bs-btn" id="bsToCounter">Bring my bookmarks to the counter</button>
+        <button class="bs-btn" id="bsToCounter">Review and submit</button>
       </div>
     </section>
 
-    <!-- A book, taken down from the shelf -->
+    <!-- One book -->
     <section class="bs-screen" id="bsBook" aria-label="Book">
       <div class="bs-bar">
-        <button class="bs-btn" id="bsBackToShelf">Back to the shelf</button>
+        <button class="bs-btn" id="bsBackToShelf">All books</button>
         <div class="bs-nav">
           <button class="bs-round" id="bsPrevBook" aria-label="Previous book">&lsaquo;</button>
           <span id="bsBookPos"></span>
@@ -1000,11 +974,11 @@ _BOOK_VOTE_BODY = """
         <div class="bs-leaf" id="bsLeaf" aria-live="polite"></div>
         <div class="bs-dots" id="bsDots"></div>
         <div class="bs-turns">
-          <button class="bs-btn" id="bsTurnBack">Turn back</button>
-          <button class="bs-btn" id="bsTurnNext">Turn the page</button>
+          <button class="bs-btn" id="bsTurnBack">Previous page</button>
+          <button class="bs-btn" id="bsTurnNext">Next page</button>
         </div>
         <div class="bs-marks">
-          <div class="lbl" id="bsMarksLabel">Tuck in a bookmark</div>
+          <div class="lbl" id="bsMarksLabel">Rank this book</div>
           <div class="row" id="bsMarks"></div>
         </div>
       </div>
@@ -1013,8 +987,8 @@ _BOOK_VOTE_BODY = """
     <!-- Two books side by side -->
     <section class="bs-screen" id="bsCompare" aria-label="Compare two books">
       <div class="bs-bar">
-        <h2 class="bs-h2">Side by side</h2>
-        <button class="bs-btn" id="bsCompareBack">Shelf</button>
+        <h2 class="bs-h2">Compare</h2>
+        <button class="bs-btn" id="bsCompareBack">All books</button>
       </div>
       <div class="bs-pick2">
         <select id="bsCmpA" aria-label="First book"></select>
@@ -1023,22 +997,22 @@ _BOOK_VOTE_BODY = """
       <div class="bs-paper"><table class="bs-cmp" id="bsCmpTable"></table></div>
     </section>
 
-    <!-- The counter: your ballot -->
+    <!-- Your ballot -->
     <section class="bs-screen" id="bsCounter" aria-label="Your ballot">
       <div class="bs-bar">
-        <h2 class="bs-h2">The counter</h2>
-        <button class="bs-btn" id="bsCounterBack">Shelf</button>
+        <h2 class="bs-h2">Your ballot</h2>
+        <button class="bs-btn" id="bsCounterBack">All books</button>
       </div>
       <div class="bs-paper bs-slip">
         <h3>Order of preference</h3>
         <p class="how">Your 1st choice counts most. If it&rsquo;s knocked out, your vote moves to your 2nd, and so on. A veto works against one book.</p>
         <div id="bsSlipLines"></div>
         <label class="bs-sign-name">Your name
-          <input type="text" id="displayName" placeholder="Sign the slip" autocomplete="name">
+          <input type="text" id="displayName" placeholder="Your name" autocomplete="name">
         </label>
       </div>
       <div class="bs-cast">
-        <button class="bs-btn solid" id="submitBtn">Cast my vote</button>
+        <button class="bs-btn solid" id="submitBtn">Submit vote</button>
         <div class="name-error" id="nameError"></div>
         <div class="vote-toast" id="toast"></div>
       </div>
@@ -1145,7 +1119,7 @@ _BOOK_VOTE_BODY = """
           <span class="bf-gen-status" id="bfGenStatus"></span>
         </div>
         <p class="bf-gen-hint">Fills the description from the title and author, in the same style as the books already on the ballot. Read it before saving &mdash; it can get a detail wrong.</p>
-        <div class="bf-section-title">In the bookshop</div>
+        <div class="bf-section-title">Book details for voters</div>
         <div class="bf-pair">
           <input id="bfYear" type="number" placeholder="Year published">
           <input id="bfKind" placeholder="Kind (Novel, Memoir...)">
@@ -1155,7 +1129,7 @@ _BOOK_VOTE_BODY = """
         <textarea id="bfPraise" class="bf-lines" placeholder="Hugely ambitious, unmistakably brilliant. | Janet Maslin, The New York Times | https://..."></textarea>
         <label class="bf-label" for="bfCrit">Critics against &mdash; same format. Start a line with ~ for a summary instead of a quote.</label>
         <textarea id="bfCrit" class="bf-lines" placeholder="The book suffers from hyperactive narrative. | Phyllis Rose, The Chronicle of Higher Education"></textarea>
-        <label class="bf-label" for="bfNote">A note from the till (the club&rsquo;s own take)</label>
+        <label class="bf-label" for="bfNote">Our take (the club&rsquo;s own note)</label>
         <textarea id="bfNote" placeholder="What reading it is like, and who will enjoy it."></textarea>
         <div class="bf-pair">
           <input id="bfGood" placeholder="Pick it if... (you like big ideas)">
@@ -1165,7 +1139,7 @@ _BOOK_VOTE_BODY = """
           <button class="bf-gen-btn" id="bfFindReviews">Find reviews for me</button>
           <span class="bf-gen-status" id="bfReviewStatus"></span>
         </div>
-        <p class="bf-gen-hint">Searches the web for reviews and fills the empty bookshop fields. Each quote is then looked for on its own page, and any that were not found are listed here. Check those before saving.</p>
+        <p class="bf-gen-hint">Searches the web for reviews and fills the empty book detail fields. Each quote is then looked for on its own page, and any that were not found are listed here. Check those before saving.</p>
         <ul class="bf-checks" id="bfChecks" style="display:none"></ul>
         <div class="add-card-actions">
           <button class="add-card-cancel" id="bfCancel">Cancel</button>
@@ -1304,9 +1278,8 @@ _BOOK_VOTE_BODY = """
     });
   });
 
-  // --- Vote tab: the bookshop ---
-  // --- Vote tab: the bookshop ---
-  // Screens: door -> floor (the shelf) -> book / compare / counter.
+  // --- Vote tab ---
+  // Screens: floor (all books) -> book / compare / counter (your ballot).
   // state.ranks and state.veto hold indexes into BOOKS, as before.
   var PREVIEW = /[?&]preview=1/.test(window.location.search);
   var PREVIEW_LABEL = "";
@@ -1319,8 +1292,7 @@ _BOOK_VOTE_BODY = """
     { bg: "#4a2f4f", ink: "#efe3d0" }, { bg: "#2f5f5a", ink: "#eee4cf" },
     { bg: "#5b3a24", ink: "#f0e2c6" }, { bg: "#7a6a2c", ink: "#1f1a0c" },
   ];
-  var bs = { screen: "door", book: 0, page: 0, entered: false };
-  try { bs.entered = sessionStorage.getItem("bc_shop_entered") === "1"; } catch(e) {}
+  var bs = { screen: "floor", book: 0, page: 0 };
 
   function clothFor(book) {
     var id = (book && typeof book.id === "number") ? book.id : 0;
@@ -1363,7 +1335,7 @@ _BOOK_VOTE_BODY = """
 
   function showScreen(name, push) {
     bs.screen = name;
-    ["door", "floor", "book", "compare", "counter"].forEach(function(s) {
+    ["floor", "book", "compare", "counter"].forEach(function(s) {
       var el = document.getElementById("bs" + s.charAt(0).toUpperCase() + s.slice(1));
       if (s === "floor") el = document.getElementById("bsFloor");
       el.classList.toggle("on", s === name);
@@ -1380,33 +1352,20 @@ _BOOK_VOTE_BODY = """
     if (document.getElementById("bsShop").style.display === "none") return;
     var st = e.state || {};
     if (st.bs === "book" && typeof st.book === "number" && BOOKS[st.book]) { bs.book = st.book; bs.page = 0; }
-    showScreen(st.bs || (bs.entered ? "floor" : "door"), false);
+    showScreen(st.bs || "floor", false);
   });
 
   function drawScreen() {
-    if (bs.screen === "door") drawDoor();
-    else if (bs.screen === "floor") drawFloor();
+    if (bs.screen === "floor") drawFloor();
     else if (bs.screen === "book") drawBook(null);
     else if (bs.screen === "compare") drawCompare();
     else if (bs.screen === "counter") drawCounter();
   }
 
-  // Door
-  function drawDoor() {
-    var n = BOOKS.length;
-    document.getElementById("bsWindowRow").innerHTML = BOOKS.slice(0, 12).map(function(b) {
-      var h = 46 + Math.min(40, Math.round((b.pages || 250) / 18));
-      return '<span style="height:' + h + 'px;background:' + clothFor(b).bg + '"></span>';
-    }).join("");
-    document.getElementById("bsDoorText").textContent = PREVIEW
-      ? "A look around the shop with last round's " + n + " books. Nothing you pick here is counted."
-      : n + " books are on the shelf for our next read. Take each one down, leaf through it, then tuck a bookmark into your four favorites.";
-  }
-
   // Shelf
   function spineSize(b) {
     var p = b.pages || 300;
-    return { w: Math.max(36, Math.min(66, Math.round(26 + p / 16))), h: Math.max(200, Math.min(290, Math.round(186 + p / 8))) };
+    return { w: Math.max(40, Math.min(66, Math.round(26 + p / 16))), h: Math.max(200, Math.min(290, Math.round(186 + p / 8))) };
   }
   function markFor(i) {
     var r = state.ranks.indexOf(i);
@@ -1418,12 +1377,13 @@ _BOOK_VOTE_BODY = """
     var note = document.getElementById("bsPreviewNote");
     note.style.display = PREVIEW ? "" : "none";
     if (PREVIEW) note.textContent = "Preview: last round's books" + (PREVIEW_LABEL ? " (" + PREVIEW_LABEL + ")" : "")
-      + ". The bookseller's notes are Claude's own read. Nothing you pick here is counted.";
+      + ". The “Our take” notes are Claude's own read. Nothing you pick here is counted.";
     var box = document.getElementById("bsShelves");
-    var avail = Math.max(240, box.clientWidth - 16);
+    var avail = Math.max(200, box.clientWidth - 46);
+    document.getElementById("bsCount").textContent = BOOKS.length;
     var rows = [[]], used = 0;
     BOOKS.forEach(function(b, i) {
-      var w = spineSize(b).w + 7;
+      var w = spineSize(b).w + 6;
       if (used + w > avail && rows[rows.length - 1].length) { rows.push([]); used = 0; }
       rows[rows.length - 1].push(i); used += w;
     });
@@ -1437,7 +1397,7 @@ _BOOK_VOTE_BODY = """
           + ' style="width:' + sz.w + 'px;height:' + sz.h + 'px;background-color:' + c.bg + ';color:' + c.ink + '">'
           + (mk ? '<span class="bs-tag" style="background:' + mk.color + '">' + mk.text + '</span>' : '')
           + '<span class="band"></span><span class="t">' + _escHtml(inf.main) + '</span>'
-          + '<span class="a">' + _escHtml(surname) + '</span></button>';
+          + '<span class="a">' + _escHtml(surname) + '</span><span class="band"></span></button>';
       }).join("") + '</div>';
     }).join("");
     drawSlots();
@@ -1489,10 +1449,10 @@ _BOOK_VOTE_BODY = """
       + '<div><div class="n">' + (inf.hours ? "~" + inf.hours + " hrs" : "?") + '</div><div class="l">to read, roughly</div></div>'
       + '<div><div class="n">' + (inf.year || "?") + '</div><div class="l">published</div></div></div>';
     var length = (inf.pages && max)
-      ? '<div class="bs-length"><div class="l">Length next to the others on the shelf</div>'
+      ? '<div class="bs-length"><div class="l">Length compared with the others</div>'
         + '<div class="track"><div class="fill" style="width:' + Math.round(100 * inf.pages / max) + '%"></div></div></div>'
       : '';
-    pages.push('<div class="bs-page"><div class="bs-kicker">Inside the jacket</div>'
+    pages.push('<div class="bs-page"><div class="bs-kicker">About the book</div>'
       + '<p>' + _escHtml(b.desc || "No description yet.") + '</p>'
       + facts + length
       + (b.url ? '<a class="bs-more" href="' + _escHtml(b.url) + '" target="_blank" rel="noreferrer">More about it &#8594;</a>' : '')
@@ -1504,7 +1464,7 @@ _BOOK_VOTE_BODY = """
       return '<figure class="bs-notice ' + (n.side === "against" ? "against" : "for") + (n.para ? " para" : "") + '">'
         + '<blockquote>' + q + '</blockquote><figcaption>' + who + '</figcaption></figure>';
     }
-    var crit = '<div class="bs-page"><h3>What critics said</h3>';
+    var crit = '<div class="bs-page"><h3>Reviews</h3>';
     if (!inf.praise.length && !inf.crit.length) {
       crit += '<div class="bs-empty">No reviews gathered for this one yet.</div>';
     } else {
@@ -1516,7 +1476,7 @@ _BOOK_VOTE_BODY = """
     pages.push(crit + '</div>');
 
     if (inf.note || inf.goodIf || inf.skipIf) {
-      pages.push('<div class="bs-page"><h3 class="bs-hand">A note from the till</h3>'
+      pages.push('<div class="bs-page"><h3 class="bs-hand">Our take</h3>'
         + '<div class="bs-note-by">' + (PREVIEW ? "Claude's own read, not a critic's" : "The club's own take, not a critic's") + '</div>'
         + (inf.note ? '<p class="bs-hand">' + _escHtml(inf.note) + '</p>' : '')
         + '<div class="bs-ifs">'
@@ -1566,8 +1526,8 @@ _BOOK_VOTE_BODY = """
     document.getElementById("bsMarks").innerHTML = html;
     var r0 = state.ranks.indexOf(i);
     document.getElementById("bsMarksLabel").textContent = r0 !== -1
-      ? "Your " + suf(r0 + 1) + " choice. Tap again to take the bookmark out."
-      : (von ? "Vetoed. Tap Veto again to undo." : "Tuck in a bookmark");
+      ? "Your " + suf(r0 + 1) + " choice. Tap again to remove it."
+      : (von ? "Vetoed. Tap Veto again to undo." : "Rank this book");
   }
   function turn(step) {
     var n = bookPages(BOOKS[bs.book]).length;
@@ -1673,8 +1633,8 @@ _BOOK_VOTE_BODY = """
         + (bi !== null
           ? '<span class="tt">' + _escHtml(info(BOOKS[bi]).main) + '</span>'
             + (r > 0 ? '<button data-up="' + r + '" aria-label="Move up">&uarr;</button>' : '')
-            + '<button data-remove="' + r + '" aria-label="Take the bookmark out">&times;</button>'
-          : '<span class="tt none">Empty. Pick a ' + suf(r + 1) + ' choice from the shelf.</span>')
+            + '<button data-remove="' + r + '" aria-label="Remove">&times;</button>'
+          : '<span class="tt none">Empty. Pick a ' + suf(r + 1) + ' choice from the books.</span>')
         + '</div>';
     }
     var v = state.veto;
@@ -1703,11 +1663,6 @@ _BOOK_VOTE_BODY = """
   });
   document.getElementById("bsToCounter").addEventListener("click", function() { showScreen("counter", true); });
   document.getElementById("bsCounterBack").addEventListener("click", function() { showScreen("floor", true); });
-  document.getElementById("bsEnter").addEventListener("click", function() {
-    bs.entered = true;
-    try { sessionStorage.setItem("bc_shop_entered", "1"); } catch(e) {}
-    showScreen("floor", true);
-  });
   document.querySelectorAll(".bs-preview-link").forEach(function(b) {
     b.addEventListener("click", function() { window.location.href = "/vote?preview=1"; });
   });
@@ -1742,7 +1697,7 @@ _BOOK_VOTE_BODY = """
     const ready = filled === NUM_RANKS && getName();
     btn.classList.toggle("not-ready", !ready);
     btn.style.opacity = ready ? "" : ".55";
-    if (ready && btn.textContent === "Vote cast") btn.textContent = "Cast it again";
+    if (ready && btn.textContent === "Vote submitted") btn.textContent = "Submit again";
     if (ready) document.getElementById("nameError").style.display = "none";
   }
 
@@ -1759,12 +1714,11 @@ _BOOK_VOTE_BODY = """
     if (PREVIEW && !BOOKS.length) {
       const cn = document.getElementById("curationNotice");
       cn.style.display = "";
-      cn.querySelector(".curation-title").textContent = "Nothing on the shelf yet";
+      cn.querySelector(".curation-title").textContent = "No books to preview yet";
       cn.querySelector("p").textContent = "The preview shows the last closed round, and there isn't one yet.";
     }
     if (!shop) return;
-    if (!bs.entered && bs.screen === "door") showScreen("door", false);
-    else if (bs.screen === "door") showScreen("floor", false);
+    if (!document.querySelector("#bsShop .bs-screen.on")) showScreen(bs.screen, false);
     else drawScreen();
   }
 
@@ -1806,21 +1760,21 @@ _BOOK_VOTE_BODY = """
         toast.style.color = "#f3dca6";
         toast.textContent = data.updated
           ? "Your vote is updated, " + name + "."
-          : "Vote cast. Thanks, " + name + ". The Results tab shows how it's going.";
-        this.textContent = "Vote cast";
+          : "Vote submitted. Thanks, " + name + ". The Results tab shows how it's going.";
+        this.textContent = "Vote submitted";
       } else {
         toast.style.background = "rgba(192,57,43,.15)";
         toast.style.color = "#f0b6aa";
         toast.textContent = data.detail || "Something went wrong. Please try again.";
         this.classList.remove("not-ready");
-        this.textContent = "Cast my vote";
+        this.textContent = "Submit vote";
       }
     } catch(e) {
       toast.style.display = "block";
       toast.style.color = "#f0b6aa";
       toast.textContent = "Network error. Please try again.";
       this.classList.remove("not-ready");
-      this.textContent = "Cast my vote";
+      this.textContent = "Submit vote";
     }
   });
 
