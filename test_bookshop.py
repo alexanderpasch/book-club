@@ -34,6 +34,19 @@ LIVE_TITLES = [
 ]
 
 
+class ShopCssTest(unittest.TestCase):
+    def test_only_the_current_screen_shows(self):
+        """A screen's own rule must not set display, or it beats .bs-screen's
+        display:none and stays on the page (the door did, on Dec 17)."""
+        from _vote_body import _BOOK_VOTE_BODY as body
+        css = body.split("<style>", 1)[1].split("</style>", 1)[0]
+        for sel in ("bs-door",):
+            plain = re.search(r"\.%s\s*\{([^}]*)\}" % sel, css)
+            self.assertIsNotNone(plain)
+            self.assertNotIn("display", plain.group(1), sel)
+        self.assertIn(".bs-door.on { display: flex; }", css)
+
+
 class CleanNoticesTest(unittest.TestCase):
     def test_keeps_good_notices_and_drops_bad_ones(self):
         raw = [

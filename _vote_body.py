@@ -758,7 +758,8 @@ _BOOK_VOTE_BODY = """
   }
 
   /* Door */
-  .bs-door { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 22px; padding-top: 34px; padding-bottom: 34px; }
+  .bs-door { text-align: center; flex-direction: column; align-items: center; gap: 22px; padding-top: 34px; padding-bottom: 34px; }
+  .bs-door.on { display: flex; }
   .bs-sign-town { font-family: 'IM Fell English', Georgia, serif; font-style: italic; font-size: 17px; color: #d9bd84; }
   .bs-sign { font-family: 'IM Fell English', Georgia, serif; font-size: 46px; line-height: 1; color: var(--brass-2); animation: bsGlow 2.6s ease-in-out infinite alternate; }
   .bs-sign-rule { width: 160px; height: 1px; background: #a8854a; margin: 10px auto 0; }
