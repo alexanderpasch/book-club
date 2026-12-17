@@ -733,7 +733,13 @@ _BOOK_VOTE_BODY = """
   .sh-count { font: 400 13px 'Jost', sans-serif; color: #6f604f; letter-spacing: .04em; }
   .sh-go { display: block; width: 100%; max-width: 420px; margin: 8px auto 0; padding: 14px; border: 0; border-radius: 0; background: var(--acc); color: #f4eee2;
     font: 500 12.5px 'Jost', sans-serif; letter-spacing: .24em; text-transform: uppercase; cursor: pointer; }
-  .sh-go[disabled] { opacity: .45; cursor: default; }
+  .sh-go[disabled] { background: transparent; color: #8b7c68; box-shadow: inset 0 0 0 1px #cdbf9f; cursor: default; }
+  /* Results, history: the same quiet type as the shelf */
+  #tab-results, #tab-history { max-width: 760px; margin-left: auto; margin-right: auto; }
+  .results-header span { font: italic 400 16px 'EB Garamond', Georgia, serif; color: #6f604f; }
+  .results-refresh { border: 0 !important; border-radius: 0; background: none; padding: 8px 4px; color: var(--acc) !important;
+    font: 500 12px 'Jost', sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+  .results-empty { font: italic 400 17px 'EB Garamond', Georgia, serif; color: #7b6c58; }
   .sh-link { display: inline-block; margin-top: 12px; padding: 6px 4px; border: 0; background: none; color: var(--acc); cursor: pointer;
     font: 500 12px 'Jost', sans-serif; letter-spacing: .14em; text-transform: uppercase; }
   .sh-how { max-width: 420px; margin: 20px auto 0; padding: 14px 4px 0; border-top: 1px solid #d8ccb4; text-align: left; }
@@ -762,7 +768,7 @@ _BOOK_VOTE_BODY = """
   .sh-facts { font: 400 12.5px 'Jost', sans-serif; letter-spacing: .04em; color: #6f604f; margin-top: 8px; line-height: 1.5; }
   .sh-len { height: 3px; background: #e2d7c0; margin-top: 6px; max-width: 160px; } .sh-len i { display: block; height: 100%; background: var(--acc); }
   .sh-p { font: 400 16px/1.45 'EB Garamond', Georgia, serif; color: #33281f; margin: 14px 0 0; }
-  .sh-p.clamp { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+  .sh-p.clamp { display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
   .sh-more { margin: 4px 0 0; padding: 4px 0; border: 0; background: none; color: var(--acc); cursor: pointer; font: 500 12px 'Jost', sans-serif; letter-spacing: .12em; text-transform: uppercase; }
   .sh-k { margin: 18px 0 6px; font: 500 11.5px 'Jost', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--acc); }
   .sh-q { margin: 0 0 12px; } .sh-q blockquote { margin: 0; font: italic 400 16px/1.4 'EB Garamond', Georgia, serif; }
@@ -818,7 +824,6 @@ _BOOK_VOTE_BODY = """
     #shBook .sh-facts { font-size: 14px; }
     #shBook .sh-p { font-size: 19.5px; line-height: 1.5; }
     #shBook .sh-about { grid-column: 2; margin-top: -4px; }
-    #shBook .sh-p.clamp { -webkit-line-clamp: 7; }
   }
   /* A wide screen: the scene beside the title, the bookcase beside the controls */
   @media (min-width: 1000px) {
@@ -1225,7 +1230,7 @@ _BOOK_VOTE_BODY = """
   }
   function coverSrc(b) {
     if (b.cover_url) return b.cover_url;
-    return "/vote/cover/img?title=" + encodeURIComponent(b.title || "") + "&author=" + encodeURIComponent(b.author || "");
+    return "/vote/cover/img?title=" + encodeURIComponent(spineOf(b).short || b.title || "") + "&author=" + encodeURIComponent(b.author || "");
   }
   function maxPages() {
     var m = 0;
@@ -1397,9 +1402,9 @@ _BOOK_VOTE_BODY = """
       anyIf && ["Pick it if", _escHtml(ia.goodIf || "No note yet"), _escHtml(ib.goodIf || "No note yet")],
       anyIf && ["Pass if", _escHtml(ia.skipIf || "No note yet"), _escHtml(ib.skipIf || "No note yet")],
       ["Your score", mine(A), mine(B)],
-    ].filter(Boolean);
+    ].filter(function(r) { return r && !(r[1] === "Not listed" && r[2] === "Not listed"); });
     document.getElementById("bsCmpTable").innerHTML =
-      '<thead><tr><th>' + _escHtml(ia.main) + '</th><th>' + _escHtml(ib.main) + '</th></tr></thead><tbody>'
+      '<thead><tr><th>' + _escHtml(spineOf(A).short || ia.main) + '</th><th>' + _escHtml(spineOf(B).short || ib.main) + '</th></tr></thead><tbody>'
       + rows.map(function(r) {
         return '<tr class="k"><td colspan="2">' + r[0] + '</td></tr><tr><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>';
       }).join("") + '</tbody>';
