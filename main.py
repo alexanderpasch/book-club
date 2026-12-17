@@ -15,6 +15,9 @@ Routes:
   POST /vote/suggest          → suggest a book (public)
   POST /vote/books?password   → add a book directly (admin)
   POST /vote/books/describe?password → draft a description with an LLM (admin)
+  POST /vote/books/details?password  → draft critics' notices + details, quotes checked (admin)
+  GET  /vote/cover?title&author      → redirect to a cover image, or 404
+  GET  /vote/preview/books           → last round's books, for the bookstore preview
   PUT  /vote/books/{id}?password    → edit a book (admin)
   DELETE /vote/books/{id}?password  → remove a book/suggestion (admin)
   POST /vote/books/{id}/approve?password → suggestion → ballot (admin)
@@ -39,15 +42,16 @@ Routes:
 import json
 import logging
 import os
-from typing import Optional
+from typing import List, Optional
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from pydantic import BaseModel
 
 from database import (
     add_book,
     add_vote_card,
+    cover_cache_key,
     copy_round_books,
     delete_ballot_by_name,
     delete_book,
@@ -55,15 +59,18 @@ from database import (
     delete_vote_card,
     get_all_ballots,
     get_books,
+    get_cached_cover,
     get_round,
     get_rounds,
     get_settings,
     get_vote_cards,
     get_vote_results,
     init_db,
+    latest_round_books,
     reset_round,
     seed_books_if_empty,
     seed_if_empty,
+    set_cached_cover,
     set_setting,
     update_book,
     update_round_label,
@@ -71,6 +78,9 @@ from database import (
 )
 
 from describe import DescribeError, generate_description
+import covers
+import notices as notices_mod
+from sample_books import details_for as sample_details_for
 
 # Template and body lifted verbatim from Life's backend/main.py.
 from _digest_template import _DIGEST_TEMPLATE  # type: ignore
@@ -215,7 +225,32 @@ class SuggestRequest(BaseModel):
     suggested_by: Optional[str] = None
 
 
-class BookCreateRequest(BaseModel):
+class Notice(BaseModel):
+    side: str              # "for" or "against"
+    q: str                 # the quote, or a summary when para is true
+    who: str               # critic and publication
+    url: Optional[str] = None
+    para: bool = False
+
+
+class BookDetails(BaseModel):
+    """Bookstore details shown in the book view. All optional."""
+    year: Optional[int] = None
+    kind: Optional[str] = None
+    cover_url: Optional[str] = None
+    notices: Optional[List[Notice]] = None
+    note: Optional[str] = None
+    good_if: Optional[str] = None
+    skip_if: Optional[str] = None
+
+    def detail_fields(self) -> dict:
+        fields = self.model_dump(include={"year", "kind", "cover_url", "note", "good_if", "skip_if"})
+        if self.notices is not None:
+            fields["notices"] = [n.model_dump() for n in self.notices]
+        return fields
+
+
+class BookCreateRequest(BookDetails):
     title: str
     author: str
     pages: Optional[int] = None
@@ -223,12 +258,13 @@ class BookCreateRequest(BaseModel):
     url: Optional[str] = None
 
 
-class BookUpdateRequest(BaseModel):
+class BookUpdateRequest(BookDetails):
     title: Optional[str] = None
     author: Optional[str] = None
     pages: Optional[int] = None
     desc: Optional[str] = None
     url: Optional[str] = None
+    clear_year: bool = False  # the admin emptied the year box
 
 
 @app.get("/vote/books")
@@ -276,6 +312,7 @@ async def create_book(payload: BookCreateRequest, password: str = Query(...)):
     result = add_book(
         title=title, author=author, pages=payload.pages,
         description=payload.desc, url=payload.url, status="active",
+        details=payload.detail_fields(),
     )
     if not result["success"]:
         if result.get("reason") == "duplicate":
@@ -309,6 +346,63 @@ async def describe_book(payload: BookDescribeRequest, password: str = Query(...)
     return {"success": True, "description": description}
 
 
+class BookDetailsDraftRequest(BaseModel):
+    title: str
+    author: str
+
+
+@app.post("/vote/books/details")
+async def draft_book_details(payload: BookDetailsDraftRequest, password: str = Query(...)):
+    """Search the web for reviews and draft the bookstore details. Admin-only,
+    saves nothing, and reports which quotes were found on their pages."""
+    _require_password(password)
+    title = covers.search_title(payload.title.strip())
+    author = payload.author.strip()
+    if not title or not author:
+        raise HTTPException(status_code=400, detail="Title and author are required.")
+    try:
+        details = await notices_mod.draft_details(title, author)
+    except DescribeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+    checks = await notices_mod.check_quotes(details["notices"])
+    logger.info(f"Drafted bookstore details for {title!r}: {len(checks)} notices")
+    return {"success": True, "details": details, "checks": checks}
+
+
+@app.get("/vote/cover")
+async def book_cover(title: str = Query(..., max_length=300), author: str = Query("", max_length=200)):
+    """Send the browser to a cover image for this book, or 404 so the page
+    keeps its drawn jacket. Looked up once per book, then cached."""
+    title = title.strip()
+    if not title:
+        raise HTTPException(status_code=404, detail="No cover.")
+    key = cover_cache_key(covers.search_title(title), author)
+    cached = get_cached_cover(key)
+    url = cached["url"] if cached else ""
+    if not url and (cached is None or covers.miss_is_stale(cached["checked_at"])):
+        url = await covers.find_cover(title, author) or ""
+        set_cached_cover(key, url)
+    if not url:
+        return Response(status_code=404, headers={"Cache-Control": "public, max-age=3600"})
+    return RedirectResponse(url, status_code=302, headers={"Cache-Control": "public, max-age=86400"})
+
+
+@app.get("/vote/preview/books")
+async def preview_books():
+    """The last closed round's books with sample bookstore details, so the
+    shop can be seen while the next ballot is put together. Read only."""
+    latest = latest_round_books()
+    books = []
+    for i, b in enumerate(latest["books"]):
+        merged = dict(b)
+        merged.setdefault("id", 100000 + i)
+        for k, v in sample_details_for(b.get("title") or "").items():
+            if not merged.get(k):
+                merged[k] = v
+        books.append(merged)
+    return {"label": latest["label"], "books": books}
+
+
 @app.put("/vote/books/{book_id}")
 async def edit_book(book_id: int, payload: BookUpdateRequest, password: str = Query(...)):
     _require_password(password)
@@ -318,7 +412,10 @@ async def edit_book(book_id: int, payload: BookUpdateRequest, password: str = Qu
         "pages": payload.pages,
         "description": payload.desc,
         "url": payload.url,
+        **payload.detail_fields(),
     }
+    if payload.clear_year:
+        fields["year"] = ""
     book = update_book(book_id, fields)
     if book is None:
         raise HTTPException(status_code=404, detail="Book not found.")

@@ -13,7 +13,7 @@ import os
 from datetime import datetime
 from typing import Dict, List, Optional
 
-from sqlalchemy import Column, DateTime, Integer, String, Text, create_engine
+from sqlalchemy import Column, DateTime, Integer, String, Text, create_engine, inspect, text
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 from names import EXPECTED_VOTERS, awaiting_voters, name_key
@@ -72,6 +72,26 @@ class Book(Base):
     status = Column(String, nullable=False, default="active", index=True)
     suggested_by = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
+    # Bookstore details, all optional and edited by the admin. Added Dec 2026;
+    # init_db() adds the columns to an older database.
+    year = Column(Integer, nullable=True)        # first published
+    kind = Column(String, nullable=True)         # "Novel", "Intellectual history"...
+    cover_url = Column(String, nullable=True)    # admin override; else looked up
+    notices = Column(Text, nullable=True)        # JSON list, see clean_notices()
+    note = Column(Text, nullable=True)           # the bookseller's note (club's take)
+    good_if = Column(String, nullable=True)      # "Pick it if ..."
+    skip_if = Column(String, nullable=True)      # "Pass if ..."
+
+
+class CoverCache(Base):
+    """Cover image looked up for a title + author, so each book is looked up
+    once. url is empty when nothing was found (retried after a week)."""
+
+    __tablename__ = "cover_cache"
+
+    key = Column(String, primary_key=True)
+    url = Column(String, nullable=False, default="")
+    checked_at = Column(DateTime, default=datetime.utcnow)
 
 
 class VoteRound(Base):
@@ -104,9 +124,115 @@ class Setting(Base):
 _SETTING_DEFAULTS = {"voting_open": "1", "suggestions_open": "1"}
 
 
+# Columns added to `books` after the table first shipped. create_all() never
+# alters an existing table, so init_db() adds whichever ones are missing.
+_BOOK_EXTRA_COLUMNS = {
+    "year": "INTEGER",
+    "kind": "VARCHAR",
+    "cover_url": "VARCHAR",
+    "notices": "TEXT",
+    "note": "TEXT",
+    "good_if": "VARCHAR",
+    "skip_if": "VARCHAR",
+}
+
+
+def _add_missing_book_columns() -> List[str]:
+    existing = {c["name"] for c in inspect(engine).get_columns("books")}
+    added = []
+    with engine.begin() as conn:
+        for name, sql_type in _BOOK_EXTRA_COLUMNS.items():
+            if name not in existing:
+                conn.execute(text(f"ALTER TABLE books ADD COLUMN {name} {sql_type}"))
+                added.append(name)
+    if added:
+        logger.info(f"Added book columns: {', '.join(added)}")
+    return added
+
+
 def init_db() -> None:
-    """Create tables on startup. Idempotent."""
+    """Create tables on startup and add any new book columns. Idempotent."""
     Base.metadata.create_all(bind=engine)
+    _add_missing_book_columns()
+
+
+# ---------------------------------------------------------------------------
+# Notices: what critics said, for and against. Stored on Book.notices as JSON.
+
+MAX_NOTICES = 8
+_NOTICE_LIMITS = {"q": 600, "who": 200, "url": 500}
+
+
+def clean_notices(raw) -> List[Dict]:
+    """Normalize a list of notices into [{side, q, who, url, para}].
+
+    side is "for" or "against". q is the quote (or a summary when para is
+    true, shown without quote marks). who names the critic and publication.
+    url is optional and must be http(s). Anything malformed is dropped."""
+    if isinstance(raw, str):
+        try:
+            raw = _json.loads(raw)
+        except Exception:
+            return []
+    if not isinstance(raw, list):
+        return []
+    out: List[Dict] = []
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        side = str(item.get("side") or "").strip().lower()
+        if side not in ("for", "against"):
+            continue
+        q = " ".join(str(item.get("q") or "").split())[: _NOTICE_LIMITS["q"]]
+        who = " ".join(str(item.get("who") or "").split())[: _NOTICE_LIMITS["who"]]
+        if not q or not who:
+            continue
+        url = str(item.get("url") or "").strip()[: _NOTICE_LIMITS["url"]]
+        if url and not (url.startswith("https://") or url.startswith("http://")):
+            url = ""
+        out.append({"side": side, "q": q, "who": who, "url": url,
+                    "para": bool(item.get("para"))})
+        if len(out) >= MAX_NOTICES:
+            break
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Cover cache
+
+
+def cover_cache_key(title: str, author: str) -> str:
+    return (" ".join((title or "").lower().split()) + "|"
+            + " ".join((author or "").lower().split()))[:400]
+
+
+def get_cached_cover(key: str) -> Optional[Dict]:
+    """{url, checked_at} or None when this book was never looked up."""
+    db = SessionLocal()
+    try:
+        row = db.query(CoverCache).filter(CoverCache.key == key).first()
+        if not row:
+            return None
+        return {"url": row.url or "", "checked_at": row.checked_at}
+    finally:
+        db.close()
+
+
+def set_cached_cover(key: str, url: str) -> None:
+    db = SessionLocal()
+    try:
+        row = db.query(CoverCache).filter(CoverCache.key == key).first()
+        if row:
+            row.url = url or ""
+            row.checked_at = datetime.utcnow()
+        else:
+            db.add(CoverCache(key=key, url=url or "", checked_at=datetime.utcnow()))
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        logger.error(f"set_cached_cover failed: {e}")
+    finally:
+        db.close()
 
 
 # ---------------------------------------------------------------------------
@@ -474,7 +600,42 @@ def _book_to_dict(b: Book) -> Dict:
         "status": b.status,
         "suggested_by": b.suggested_by,
         "created_at": b.created_at.isoformat() if b.created_at else None,
+        "year": b.year,
+        "kind": b.kind or "",
+        "cover_url": b.cover_url or "",
+        "notices": clean_notices(b.notices),
+        "note": b.note or "",
+        "good_if": b.good_if or "",
+        "skip_if": b.skip_if or "",
     }
+
+
+# Bookstore fields a caller may set on a book, besides title/author/pages/
+# description/url/status. Shared by add_book, update_book and copy_round_books.
+BOOK_DETAIL_FIELDS = ("year", "kind", "cover_url", "notices", "note", "good_if", "skip_if")
+
+
+def _detail_values(fields: Dict) -> Dict:
+    """Pick the bookstore fields out of `fields`, ready for the Book model."""
+    out: Dict = {}
+    for attr in BOOK_DETAIL_FIELDS:
+        if attr not in fields or fields[attr] is None:
+            continue
+        value = fields[attr]
+        if attr == "notices":
+            value = _json.dumps(clean_notices(value))
+        elif attr == "year":
+            if value == "":
+                value = None  # cleared in the admin form
+            else:
+                try:
+                    value = int(value)
+                except (TypeError, ValueError):
+                    continue
+        elif isinstance(value, str):
+            value = value.strip()
+        out[attr] = value
+    return out
 
 
 def seed_books_if_empty() -> int:
@@ -526,6 +687,7 @@ def add_book(
     url: Optional[str] = None,
     status: str = "active",
     suggested_by: Optional[str] = None,
+    details: Optional[Dict] = None,
 ) -> Dict:
     db = SessionLocal()
     try:
@@ -534,6 +696,7 @@ def add_book(
         book = Book(
             title=title.strip(), author=author.strip(), pages=pages,
             description=description, url=url, status=status, suggested_by=suggested_by,
+            **_detail_values(details or {}),
         )
         db.add(book)
         db.commit()
@@ -548,7 +711,8 @@ def add_book(
 
 
 def update_book(book_id: int, fields: Dict) -> Optional[Dict]:
-    """Update title/author/pages/description/url/status. Returns None if missing."""
+    """Update title/author/pages/description/url/status and the bookstore
+    details. A field left out or None is left as it is. Returns None if missing."""
     db = SessionLocal()
     try:
         book = db.query(Book).filter(Book.id == book_id).first()
@@ -557,6 +721,8 @@ def update_book(book_id: int, fields: Dict) -> Optional[Dict]:
         for attr in ("title", "author", "pages", "description", "url", "status"):
             if attr in fields and fields[attr] is not None:
                 setattr(book, attr, fields[attr])
+        for attr, value in _detail_values(fields).items():
+            setattr(book, attr, value)
         db.commit()
         db.refresh(book)
         return _book_to_dict(book)
@@ -755,6 +921,7 @@ def copy_round_books(round_id: int, include_winner: bool = False) -> Dict:
                 description=b.get("desc") or b.get("description") or None,
                 url=b.get("url") or None,
                 status="active",
+                **_detail_values(b),
             ))
             # Flush so a repeated title inside the same snapshot is caught too.
             db.flush()
@@ -767,6 +934,18 @@ def copy_round_books(round_id: int, include_winner: bool = False) -> Dict:
         return {"success": False, "reason": "error"}
     finally:
         db.close()
+
+
+def latest_round_books() -> Dict:
+    """The books of the most recently closed round, for the bookstore preview
+    when the ballot is empty: {"label", "books"}. Empty books when no round."""
+    rounds = get_rounds()
+    for r in rounds:
+        snap = get_round(r["id"]) or {}
+        books = snap.get("books") or []
+        if books:
+            return {"label": snap.get("label") or r.get("label") or "", "books": books}
+    return {"label": "", "books": []}
 
 
 def get_rounds() -> List[Dict]:
