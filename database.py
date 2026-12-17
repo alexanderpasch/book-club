@@ -822,10 +822,15 @@ KNOWN_SPINES = {
     "the wilderness warrior": {"bg": "#2f3a2e", "ink": "#c98d4b", "ink2": "#e8dcc0", "type": "serif",
                                "short": "The Wilderness Warrior"},
     "regeneration": {"bg": "#6b7a3a", "ink": "#f2ead3", "type": "spaced"},
-    "james": {"bg": "#141c24", "ink": "#f2a81d", "ink2": "#f4f1ea", "type": "condensed"},
+    # Orange, from the edition Alexander chose (2026-12-17); was navy and yellow.
+    "james": {"bg": "#e8530e", "ink": "#141414", "ink2": "#fbf3cf", "type": "condensed"},
     "land is a big deal": {"bg": "#1d4382", "ink": "#ffffff", "ink2": "#d7e36a", "type": "bold"},
     "headshot": {"bg": "#f2d9cf", "ink": "#d42f1e", "ink2": "#1c1a1a", "type": "bold"},
 }
+
+
+# Seeded spine colours later replaced; a book still wearing one gets the new colours.
+_REPLACED_SPINES = [{"bg": "#141c24", "ink": "#f2a81d", "ink2": "#f4f1ea", "type": "condensed"}]
 
 
 def _known_key(title: str, table: Dict) -> Optional[str]:
@@ -866,8 +871,9 @@ def seed_known_spines() -> int:
             if not spine:
                 continue
             stored = clean_spine(b.spine)
-            # Unset, or set by this seed before it knew the short title.
-            if not stored or ({k: v for k, v in spine.items() if k != "short"} == stored and "short" in spine):
+            # Unset, set by this seed before it knew the short title, or an old seeded colour since replaced.
+            if (not stored or ({k: v for k, v in spine.items() if k != "short"} == stored and "short" in spine)
+                    or stored in _REPLACED_SPINES):
                 b.spine = _json.dumps(spine)
                 n += 1
         db.commit()

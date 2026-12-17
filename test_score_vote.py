@@ -107,6 +107,14 @@ class SpineTest(unittest.TestCase):
         self.assertEqual(got["short"], "The Wilderness Warrior")
         self.assertEqual(database.seed_known_spines(), 0, "runs once")
 
+    def test_james_moves_from_old_navy_to_chosen_orange(self):
+        b = database.add_book("James (2024)", "Percival Everett",
+                              details={"spine": {"bg": "#141c24", "ink": "#f2a81d", "ink2": "#f4f1ea", "type": "condensed"}})["book"]
+        self.assertEqual(database.seed_known_spines(), 1)
+        got = [x for x in database.get_books() if x["id"] == b["id"]][0]["spine"]
+        self.assertEqual((got["bg"], got["ink"]), ("#e8530e", "#141414"))
+        self.assertEqual(database.seed_known_spines(), 0, "runs once")
+
     def test_known_spines_fill_only_unset(self):
         a = database.add_book("Headshot", "Rita Bullwinkel")["book"]
         b = database.add_book("James", "Percival Everett", details={"spine": {"bg": "#111111", "ink": "#eeeeee"}})["book"]
