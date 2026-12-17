@@ -2,6 +2,8 @@
 // line of measurements for test_vote_ui.py. Usage: node ui/vote_page.js URL [shotdir]
 const { chromium } = require('playwright');
 const [url, shots] = process.argv.slice(2);
+// It submits ballots, so it only ever runs against a local test server.
+if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) { console.error('vote_page.js submits ballots: local URLs only'); process.exit(2); }
 (async () => {
   const browser = await chromium.launch();
   const report = {};
