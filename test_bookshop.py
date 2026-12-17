@@ -253,6 +253,9 @@ class RoutesTest(unittest.TestCase):
     def test_preview_books(self):
         for t in LIVE_TITLES:
             database.add_book(t, "Someone", pages=300)
+        database.upsert_book_vote("Ann", {"rank1": LIVE_TITLES[0], "rank2": LIVE_TITLES[1],
+                                          "rank3": LIVE_TITLES[2], "rank4": LIVE_TITLES[3],
+                                          "veto": None})
         database.reset_round(label="Round 5", archive=True)
         data = self.client.get("/vote/preview/books").json()
         self.assertEqual(data["label"], "Round 5")
