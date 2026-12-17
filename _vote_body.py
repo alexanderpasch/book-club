@@ -750,6 +750,8 @@ _BOOK_VOTE_BODY = """
   .sh-facts { font: 400 12.5px 'Jost', sans-serif; letter-spacing: .04em; color: #6f604f; margin-top: 8px; line-height: 1.5; }
   .sh-len { height: 3px; background: #e2d7c0; margin-top: 6px; max-width: 160px; } .sh-len i { display: block; height: 100%; background: var(--acc); }
   .sh-p { font: 400 16px/1.45 'EB Garamond', Georgia, serif; color: #33281f; margin: 14px 0 0; }
+  .sh-p.clamp { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+  .sh-more { margin: 4px 0 0; padding: 4px 0; border: 0; background: none; color: var(--acc); cursor: pointer; font: 500 12px 'Jost', sans-serif; letter-spacing: .12em; text-transform: uppercase; }
   .sh-k { margin: 18px 0 6px; font: 500 11.5px 'Jost', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--acc); }
   .sh-q { margin: 0 0 12px; } .sh-q blockquote { margin: 0; font: italic 400 16px/1.4 'EB Garamond', Georgia, serif; }
   .sh-q.para blockquote { font-style: normal; }
@@ -1276,7 +1278,8 @@ _BOOK_VOTE_BODY = """
       + (facts ? '<div class="sh-facts">' + _escHtml(facts) + '</div>' : '')
       + (inf.pages && max ? '<div class="sh-len" title="Length next to the longest book on the ballot"><i style="width:' + Math.round(100 * inf.pages / max) + '%"></i></div>' : '')
       + '</div></div>'
-      + '<p class="sh-p">' + _escHtml(b.desc || "No description yet.") + '</p>'
+      + '<p class="sh-p clamp" id="shAbout">' + _escHtml(b.desc || "No description yet.") + '</p>'
+      + '<button class="sh-more" id="shAboutMore" hidden>Read more</button>'
       + '<div class="sh-sc' + (has ? '' : ' unset') + '" id="shSc">'
       + '<span class="sh-val" id="shVal">' + (has ? fmt(v) : '') + '</span>'
       + '<input type="range" id="shRange" min="' + SCORE_MIN + '" max="' + SCORE_MAX + '" step="1" value="' + v + '" aria-label="Your score for ' + _escHtml(inf.main) + '">'
@@ -1302,6 +1305,9 @@ _BOOK_VOTE_BODY = """
     var img = sheet.querySelector(".sh-cover img");
     img.addEventListener("load", function() { if (img.naturalWidth <= 20) img.remove(); });
     img.addEventListener("error", function() { img.remove(); });
+    var about = document.getElementById("shAbout"), more = document.getElementById("shAboutMore");
+    if (about.scrollHeight > about.clientHeight + 2) more.hidden = false;
+    more.addEventListener("click", function() { about.classList.remove("clamp"); more.hidden = true; });
     var range = document.getElementById("shRange");
     range.addEventListener("input", function() {
       document.getElementById("shVal").textContent = fmt(parseInt(range.value, 10));
