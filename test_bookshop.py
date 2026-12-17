@@ -1,4 +1,4 @@
-"""Tests for the bookshop ballot: book details, notices, covers, the preview.
+"""Tests for the bookshop ballot: book details, notices, covers.
 
 Run with:  python3 -m unittest test_bookshop -v
 Uses a throwaway SQLite file, so it never touches the real database.
@@ -63,6 +63,16 @@ class ShopCssTest(unittest.TestCase):
             self.assertNotIn(kitsch, body)
         for plain in ("Rank this book", "Compare two books", "Submit vote"):
             self.assertIn(plain, body)
+
+    def test_no_preview_mode(self):
+        body, _ = self._css()
+        self.assertNotIn("preview=1", body)
+        self.assertNotIn("PREVIEW", body)
+
+    def test_spine_text_is_fitted_not_cut(self):
+        body, _ = self._css()
+        self.assertIn("function fitSpines()", body)
+        self.assertIn("fitSpines();", body)
 
 
 class CleanNoticesTest(unittest.TestCase):
@@ -280,18 +290,6 @@ class RoutesTest(unittest.TestCase):
             f.write("\n;\n".join(script))
         r = subprocess.run([node, "--check", path], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
-
-    def test_preview_books(self):
-        for t in LIVE_TITLES:
-            database.add_book(t, "Someone", pages=300)
-        database.upsert_book_vote("Ann", {"rank1": LIVE_TITLES[0], "rank2": LIVE_TITLES[1],
-                                          "rank3": LIVE_TITLES[2], "rank4": LIVE_TITLES[3],
-                                          "veto": None})
-        database.reset_round(label="Round 5", archive=True)
-        data = self.client.get("/vote/preview/books").json()
-        self.assertEqual(data["label"], "Round 5")
-        self.assertEqual(len(data["books"]), 5)
-        self.assertTrue(all(b["notices"] for b in data["books"]))
 
     def test_cover_redirects_and_caches(self):
         with mock.patch.object(covers, "find_cover", mock.AsyncMock(return_value="https://img/x.jpg")) as fc:

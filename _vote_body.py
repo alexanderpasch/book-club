@@ -709,10 +709,6 @@ _BOOK_VOTE_BODY = """
   .bs-btn.solid { background: var(--brass); border-color: var(--brass); color: #24150c; font-weight: 600; }
   .bs-btn.solid:hover { background: var(--brass-2); }
   .bs-btn[disabled] { opacity: .45; cursor: default; }
-  .bs-preview {
-    margin: 0 0 18px; padding: 10px 14px; border-radius: 6px; font-size: 15px; line-height: 1.45;
-    background: rgba(226,194,127,.10); border: 1px dashed var(--brass-line); color: #e8dbc0;
-  }
 
   /* Shelf: a carved case with cornice, fluted pilasters, brass rails and bookends */
   .bs-case { margin: 24px 0 0; position: relative; filter: drop-shadow(0 18px 22px rgba(0,0,0,.55)); }
@@ -780,8 +776,8 @@ _BOOK_VOTE_BODY = """
     background: rgba(0,0,0,.20); border-left: 1px solid rgba(214,179,109,.6); border-right: 1px solid rgba(214,179,109,.6);
   }
   .bs-spine .a {
-    writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase;
-    opacity: .9; flex-shrink: 0; max-height: 64px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase;
+    opacity: .9; flex-shrink: 0; max-height: 86px; line-height: 1.1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
   }
   .bs-tag {
     position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 22px; height: 40px;
@@ -932,18 +928,15 @@ _BOOK_VOTE_BODY = """
     <div class="curation-title">The next round is being curated</div>
     <p>Not enough books on the ballot yet &mdash; voting opens once there are at least five.</p>
     <button class="results-refresh" id="curationSuggestBtn">Suggest a book &#8594;</button>
-    <button class="results-refresh bs-preview-link" data-preview="1">Preview the ballot &#8594;</button>
   </div>
   <div class="curation-notice" id="votingClosedNotice" style="display:none">
     <div class="curation-title">Voting is closed</div>
     <p>The admin has closed voting for now. Check the Results tab to see how it turned out.</p>
-    <button class="results-refresh bs-preview-link" data-preview="1">Preview the ballot &#8594;</button>
   </div>
 
   <div class="bs-shop" id="bsShop" style="display:none">
     <!-- All books -->
     <section class="bs-screen" id="bsFloor" aria-label="All books">
-      <div class="bs-preview" id="bsPreviewNote" style="display:none"></div>
       <h2 class="bs-h2">The books</h2>
       <p class="bs-sub">Tap a book for its details and reviews. Wider spines are longer books.</p>
       <div class="bs-case">
@@ -1242,10 +1235,9 @@ _BOOK_VOTE_BODY = """
 
   async function loadBooks() {
     try {
-      const resp = await fetch(PREVIEW ? "/vote/preview/books" : "/vote/books");
+      const resp = await fetch("/vote/books");
       const data = await resp.json();
       BOOKS = data.books || [];
-      if (PREVIEW) PREVIEW_LABEL = data.label || "";
       // Shuffle books so order is different for each visitor
       for (let i = BOOKS.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -1281,8 +1273,6 @@ _BOOK_VOTE_BODY = """
   // --- Vote tab ---
   // Screens: floor (all books) -> book / compare / counter (your ballot).
   // state.ranks and state.veto hold indexes into BOOKS, as before.
-  var PREVIEW = /[?&]preview=1/.test(window.location.search);
-  var PREVIEW_LABEL = "";
   var RIB = ["#8a2a1c", "#b5651d", "#2f5d8a", "#5b4a8a"];   // 1st..4th bookmark ribbons
   var VETO_COLOR = "#3b3022";
   // Book-cloth colours for spines and drawn covers, assigned by book id.
@@ -1374,10 +1364,6 @@ _BOOK_VOTE_BODY = """
     return null;
   }
   function drawFloor() {
-    var note = document.getElementById("bsPreviewNote");
-    note.style.display = PREVIEW ? "" : "none";
-    if (PREVIEW) note.textContent = "Preview: last round's books" + (PREVIEW_LABEL ? " (" + PREVIEW_LABEL + ")" : "")
-      + ". The “Our take” notes are Claude's own read. Nothing you pick here is counted.";
     var box = document.getElementById("bsShelves");
     var avail = Math.max(200, box.clientWidth - 46);
     document.getElementById("bsCount").textContent = BOOKS.length;
@@ -1400,9 +1386,33 @@ _BOOK_VOTE_BODY = """
           + '<span class="a">' + _escHtml(surname) + '</span><span class="band"></span></button>';
       }).join("") + '</div>';
     }).join("");
+    fitSpines();
     drawSlots();
     document.getElementById("bsCompareBtn").style.display = BOOKS.length >= 2 ? "" : "none";
   }
+  // Make every spine's title and author fit: shrink the type, then wrap
+  // the title onto more lines, so nothing is cut off.
+  function _over(el) { return el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1; }
+  function _fit(el, max, min, wrap) {
+    if (!el.clientHeight) return;
+    el.style.whiteSpace = "nowrap"; el.style.textOverflow = "clip";
+    var fs = max; el.style.fontSize = fs + "px";
+    while (_over(el) && fs > min) { fs -= 0.5; el.style.fontSize = fs + "px"; }
+    if (_over(el) && wrap) {
+      el.style.whiteSpace = "normal"; fs = max; el.style.fontSize = fs + "px";
+      while (_over(el) && fs > min - 1.5) { fs -= 0.5; el.style.fontSize = fs + "px"; }
+    }
+    if (_over(el)) el.style.textOverflow = "ellipsis";
+  }
+  function fitSpines() {
+    document.querySelectorAll("#bsShelves .bs-spine").forEach(function(sp) {
+      var a = sp.querySelector(".a"), t = sp.querySelector(".t");
+      if (a) _fit(a, 10.5, 7.5, false);
+      if (t) _fit(t, 14.5, 10.5, true);
+    });
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { if (bs.screen === "floor") fitSpines(); });
+
   function drawSlots() {
     var html = "";
     for (var r = 0; r < NUM_RANKS; r++) {
@@ -1477,7 +1487,7 @@ _BOOK_VOTE_BODY = """
 
     if (inf.note || inf.goodIf || inf.skipIf) {
       pages.push('<div class="bs-page"><h3 class="bs-hand">Our take</h3>'
-        + '<div class="bs-note-by">' + (PREVIEW ? "Claude's own read, not a critic's" : "The club's own take, not a critic's") + '</div>'
+        + '<div class="bs-note-by">' + "The club's own take, not a critic's" + '</div>'
         + (inf.note ? '<p class="bs-hand">' + _escHtml(inf.note) + '</p>' : '')
         + '<div class="bs-ifs">'
         + (inf.goodIf ? '<div><b class="y">Pick it if </b>' + _escHtml(inf.goodIf) + '.</div>' : '')
@@ -1645,7 +1655,6 @@ _BOOK_VOTE_BODY = """
       + '</div>';
     document.getElementById("bsSlipLines").innerHTML = html;
     var btn = document.getElementById("submitBtn");
-    if (PREVIEW) { btn.disabled = true; btn.textContent = "Preview: votes aren't counted"; }
     checkSubmit();
   }
   document.getElementById("bsSlipLines").addEventListener("click", function(e) {
@@ -1663,9 +1672,6 @@ _BOOK_VOTE_BODY = """
   });
   document.getElementById("bsToCounter").addEventListener("click", function() { showScreen("counter", true); });
   document.getElementById("bsCounterBack").addEventListener("click", function() { showScreen("floor", true); });
-  document.querySelectorAll(".bs-preview-link").forEach(function(b) {
-    b.addEventListener("click", function() { window.location.href = "/vote?preview=1"; });
-  });
 
   const ORDINALS = ["1st","2nd","3rd","4th"];
   function getMissingMessage() {
@@ -1691,7 +1697,6 @@ _BOOK_VOTE_BODY = """
   }
 
   function checkSubmit() {
-    if (PREVIEW) return;
     const filled = state.ranks.filter(v => v !== null).length;
     const btn = document.getElementById("submitBtn");
     const ready = filled === NUM_RANKS && getName();
@@ -1705,18 +1710,12 @@ _BOOK_VOTE_BODY = """
     const tooFew = BOOKS.length < MIN_BOOKS;
     const closed = !votingOpen();
     const canVote = !tooFew && !closed;
-    const shop = PREVIEW ? BOOKS.length > 0 : canVote;
+    const shop = canVote;
 
     // Vote tab: the shop, or why it is shut (closed by the admin > too few books).
-    document.getElementById("votingClosedNotice").style.display = (!PREVIEW && closed) ? "" : "none";
-    document.getElementById("curationNotice").style.display = (!PREVIEW && tooFew && !closed) ? "" : "none";
+    document.getElementById("votingClosedNotice").style.display = closed ? "" : "none";
+    document.getElementById("curationNotice").style.display = (tooFew && !closed) ? "" : "none";
     document.getElementById("bsShop").style.display = shop ? "" : "none";
-    if (PREVIEW && !BOOKS.length) {
-      const cn = document.getElementById("curationNotice");
-      cn.style.display = "";
-      cn.querySelector(".curation-title").textContent = "No books to preview yet";
-      cn.querySelector("p").textContent = "The preview shows the last closed round, and there isn't one yet.";
-    }
     if (!shop) return;
     if (!document.querySelector("#bsShop .bs-screen.on")) showScreen(bs.screen, false);
     else drawScreen();
@@ -1725,7 +1724,6 @@ _BOOK_VOTE_BODY = """
   document.getElementById("displayName").addEventListener("input", checkSubmit);
 
   document.getElementById("submitBtn").addEventListener("click", async function() {
-    if (PREVIEW) return;
     const name = getName();
     const errEl = document.getElementById("nameError");
     const msg = getMissingMessage();

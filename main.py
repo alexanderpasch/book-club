@@ -17,7 +17,6 @@ Routes:
   POST /vote/books/describe?password → draft a description with an LLM (admin)
   POST /vote/books/details?password  → draft critics' notices + details, quotes checked (admin)
   GET  /vote/cover?title&author      → redirect to a cover image, or 404
-  GET  /vote/preview/books           → last round's books, for the bookstore preview
   PUT  /vote/books/{id}?password    → edit a book (admin)
   DELETE /vote/books/{id}?password  → remove a book/suggestion (admin)
   POST /vote/books/{id}/approve?password → suggestion → ballot (admin)
@@ -66,7 +65,6 @@ from database import (
     get_vote_cards,
     get_vote_results,
     init_db,
-    latest_round_books,
     reset_round,
     seed_books_if_empty,
     seed_if_empty,
@@ -80,7 +78,6 @@ from database import (
 from describe import DescribeError, generate_description
 import covers
 import notices as notices_mod
-from sample_books import details_for as sample_details_for
 
 # Template and body lifted verbatim from Life's backend/main.py.
 from _digest_template import _DIGEST_TEMPLATE  # type: ignore
@@ -385,22 +382,6 @@ async def book_cover(title: str = Query(..., max_length=300), author: str = Quer
     if not url:
         return Response(status_code=404, headers={"Cache-Control": "public, max-age=3600"})
     return RedirectResponse(url, status_code=302, headers={"Cache-Control": "public, max-age=86400"})
-
-
-@app.get("/vote/preview/books")
-async def preview_books():
-    """The last closed round's books with sample bookstore details, so the
-    shop can be seen while the next ballot is put together. Read only."""
-    latest = latest_round_books()
-    books = []
-    for i, b in enumerate(latest["books"]):
-        merged = dict(b)
-        merged.setdefault("id", 100000 + i)
-        for k, v in sample_details_for(b.get("title") or "").items():
-            if not merged.get(k):
-                merged[k] = v
-        books.append(merged)
-    return {"label": latest["label"], "books": books}
 
 
 @app.put("/vote/books/{book_id}")
