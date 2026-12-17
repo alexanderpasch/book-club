@@ -716,13 +716,13 @@ _BOOK_VOTE_BODY = """
      Its border widths follow the case's own width (cqw), so the drawing keeps its proportions. */
   .sh-ledge { container-type: inline-size; }
   .sh-case { position: relative; border-style: solid; border-color: transparent;
-    border-image: url(/vote/art/bookcase-oak.jpg) 318 126 161 176 fill stretch;
+    border-image: url(/vote/art/bookcase.jpg) 318 126 161 176 fill stretch;
     border-width: 26.5cqw 10.5cqw 13.42cqw 14.67cqw; mix-blend-mode: multiply; }
   .sh-niche { position: relative; padding: 14px 6px 0; }
   .sh-niche .sh-stack { z-index: 1; }
-  .sh-foot { margin: 22px 16px 0; text-align: center; }
+  .sh-foot { margin: 22px 0 0; text-align: center; }
   .sh-count { font: 400 16.5px 'EB Garamond', Georgia, serif; color: #6f604f; }
-  .sh-go { display: block; width: 100%; max-width: 420px; margin: 8px auto 0; padding: 14px; border: 0; border-radius: 0; background: var(--acc); color: #f4eee2;
+  .sh-go { display: block; width: 100%; margin: 8px auto 0; padding: 14px; border: 0; border-radius: 0; background: var(--acc); color: #f4eee2;
     font: 500 18px 'EB Garamond', Georgia, serif; cursor: pointer; }
   .sh-go[disabled] { background: transparent; color: #8b7c68; box-shadow: inset 0 0 0 1px #cdbf9f; cursor: default; }
   /* Results, history: the same quiet type as the shelf */
@@ -736,7 +736,7 @@ _BOOK_VOTE_BODY = """
   .sealed p { margin: 4px 0 14px; font: italic 400 17px 'EB Garamond', Georgia, serif; color: #6f604f; }
   .sh-link { display: inline-block; margin-top: 12px; padding: 6px 4px; border: 0; background: none; color: var(--acc); cursor: pointer;
     font: italic 400 16.5px 'EB Garamond', Georgia, serif; }
-  .sh-how { max-width: 420px; margin: 20px auto 0; padding: 14px 4px 0; border-top: 1px solid #d8ccb4; text-align: left; }
+  .sh-how { margin: 20px 0 0; padding: 14px 0 0; border-top: 1px solid #d8ccb4; text-align: left; }
   .sh-how-h { font: 600 16.5px 'EB Garamond', Georgia, serif; color: var(--acc); margin-bottom: 4px; }
   .sh-how p { margin: 4px 0 0; font: 400 15.5px/1.4 'EB Garamond', Georgia, serif; color: #33281f; }
 
@@ -763,12 +763,9 @@ _BOOK_VOTE_BODY = """
   .sh-p.clamp { display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
   .sh-more { margin: 4px 0 0; padding: 4px 0; border: 0; background: none; color: var(--acc); cursor: pointer; font: italic 400 16px 'EB Garamond', Georgia, serif; }
   .sh-k { margin: 18px 0 6px; font: 600 16.5px 'EB Garamond', Georgia, serif; color: var(--acc); }
-  .sh-q { margin: 0 0 12px; } .sh-q blockquote { margin: 0; font: italic 400 16px/1.4 'EB Garamond', Georgia, serif; }
-  .sh-q.para blockquote { font-style: normal; }
-  .sh-q figcaption { font: 400 16px 'EB Garamond', Georgia, serif; color: #6f604f; margin-top: 3px; } .sh-q figcaption a { color: inherit; }
-  .sh-q.against blockquote { color: #5a1d17; }
   .sh-none { font: italic 400 15px 'EB Garamond', Georgia, serif; color: #7b6c58; }
-  .sh-ifs { font: 400 15.5px/1.45 'EB Garamond', Georgia, serif; } .sh-ifs b { font-weight: 600; }
+  .sh-why .sh-p { margin: 0; }
+  @media (min-width: 900px) { .sh-why { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; } }
   .sh-sc { margin-top: 18px; padding-top: 12px; border-top: 1px solid #d8ccb4; }
   .sh-val { display: block; text-align: center; height: 36px; font: 600 32px/36px 'Cormorant Garamond', Georgia, serif; color: var(--acc); }
   .sh-sc input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 34px; margin: 0; background: transparent; }
@@ -806,10 +803,6 @@ _BOOK_VOTE_BODY = """
   .sh-cmpl .r { display: grid; grid-template-columns: 34% 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid #d8ccb4; font: 400 16px/1.4 'EB Garamond', Georgia, serif; color: #2a2018; }
   .sh-cmpl .r b { font: 600 16.5px/1.2 'Cormorant Garamond', serif; color: #221a14; }
   .sh-cmpl .r.wide { grid-template-columns: 1fr; gap: 2px; }
-  .sh-cq em { font-style: italic; }
-  .sh-cq a, .sh-cq .who { display: block; margin-top: 2px; font: 400 14.5px 'EB Garamond', serif; color: #6f604f; text-decoration: none; }
-  .sh-cq a:hover { color: var(--acc); text-decoration: underline; }
-  .sh-cq + .sh-cq { margin-top: 8px; }
   .sh-none { font-style: italic; color: #8b7c68; }
   @media (min-width: 900px) {
     .sp-condensed .sh-t { font-size: 30px; }
@@ -841,11 +834,12 @@ _BOOK_VOTE_BODY = """
     .tc .tabs { justify-content: flex-start; border-top: 1px solid rgba(46,32,22,.35); padding-top: 4px; }
     .tc .tab-btn { font: 500 13px 'Jost', sans-serif; letter-spacing: .16em; text-transform: uppercase; padding: 10px 18px 8px 0; }
     .tc .tab-btn.active { box-shadow: none; color: var(--acc); }
-    .sh-wrap { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) 330px; column-gap: 48px; padding: 0 12px 8px; }
+    .sh-wrap { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) 330px; column-gap: 56px; padding: 0 0 8px; }
+    .sh-foot .sh-link { padding-left: 0; padding-right: 0; }
     .sh-note { grid-column: 1 / -1; margin-top: 18px; }
     .sh-ledge { grid-column: 1; grid-row: 2; margin: 12px 0 0; }
     .sp-condensed .sh-t { font-size: 32px; }
-    .sh-foot { grid-column: 2; grid-row: 2; margin: 18px 0 0; text-align: left; align-self: start; }
+    .sh-foot { grid-column: 2; grid-row: 2; margin: 12px 0 0; text-align: left; align-self: start; }
     .sh-count { font-size: 17.5px; }
     .sh-go { margin: 10px 0 0; max-width: none; }
     .sh-how { margin: 22px 0 0; padding: 16px 0 0; }
@@ -1036,8 +1030,8 @@ _BOOK_VOTE_BODY = """
         <label class="bf-label" for="bfNote">Our take (the club&rsquo;s own note)</label>
         <textarea id="bfNote" placeholder="What reading it is like, and who will enjoy it."></textarea>
         <div class="bf-pair">
-          <input id="bfGood" placeholder="Pick it if... (you like big ideas)">
-          <input id="bfSkip" placeholder="Pass if... (you want a short read)">
+          <input id="bfGood" placeholder="Why this book">
+          <input id="bfSkip" placeholder="Why not">
         </div>
         <div class="bf-gen-row">
           <button class="bf-gen-btn" id="bfFindReviews">Find reviews for me</button>
@@ -1191,7 +1185,7 @@ _BOOK_VOTE_BODY = """
     { bg: "#5b3a24", ink: "#f0e2c6" }, { bg: "#7a6a2c", ink: "#1f1a0c" },
   ];
   var SPINE_TYPES = { serif: 1, spaced: 1, condensed: 1, bold: 1 };
-  var OFFSETS = [[0,6],[5,0],[2,10],[9,2],[3,5],[6,1],[1,8],[7,3]];
+  var OFFSETS = [[0,0]];
   var scores = {};
   try { scores = JSON.parse(localStorage.getItem("bc_scores") || "{}") || {}; } catch(e) { scores = {}; }
   function saveLocal() { try { localStorage.setItem("bc_scores", JSON.stringify(scores)); } catch(e) {} }
@@ -1330,12 +1324,8 @@ _BOOK_VOTE_BODY = """
     drawBookSheet();
     openSheet("shBook");
   }
-  function noticeHtml(n) {
-    var q = n.para ? _escHtml(n.q) : "“" + _escHtml(n.q) + "”";
-    var who = n.url ? '<a href="' + _escHtml(n.url) + '" target="_blank" rel="noreferrer">' + _escHtml(n.who) + '</a>' : _escHtml(n.who);
-    return '<figure class="sh-q ' + (n.side === "against" ? "against" : "for") + (n.para ? " para" : "") + '">'
-      + '<blockquote>' + q + '</blockquote><figcaption>' + who + '</figcaption></figure>';
-  }
+  function sentence(t) { t = String(t || "").trim(); return t && !/[.!?]$/.test(t) ? t + "." : t; }
+
   // The next book still to score after book i, or -1 when every book has a score.
   function nextUnscored(i) {
     for (var k = 1; k < BOOKS.length; k++) {
@@ -1371,16 +1361,13 @@ _BOOK_VOTE_BODY = """
       + '<div class="sh-ticks">' + ticks.join("") + '</div>'
       + '<div class="sh-ends"><span>not for me</span><span>very keen</span></div>'
       + '<button class="sh-go" id="shNext">' + nextLabel(b) + '</button></div>'
-      + (inf.praise.length ? '<div class="sh-k">Critics for</div>' + inf.praise.map(noticeHtml).join("") : '')
-      + (inf.crit.length ? '<div class="sh-k">Critics against</div>' + inf.crit.map(noticeHtml).join("") : '')
-      + ((inf.note || inf.goodIf || inf.skipIf)
-        ? '<div class="sh-k">Our note</div>'
-          + (inf.note ? '<p class="sh-p" style="margin-top:0">' + _escHtml(inf.note) + '</p>' : '')
-          + '<div class="sh-ifs">'
-          + (inf.goodIf ? '<div><b>Pick it if </b>' + _escHtml(inf.goodIf) + '.</div>' : '')
-          + (inf.skipIf ? '<div><b>Pass if </b>' + _escHtml(inf.skipIf) + '.</div>' : '')
+      + ((inf.goodIf || inf.skipIf)
+        ? '<div class="sh-why">'
+          + (inf.goodIf ? '<div><div class="sh-k">Why this book</div><p class="sh-p">' + _escHtml(sentence(inf.goodIf)) + '</p></div>' : '')
+          + (inf.skipIf ? '<div><div class="sh-k">Why not</div><p class="sh-p">' + _escHtml(sentence(inf.skipIf)) + '</p></div>' : '')
           + '</div>'
         : '')
+      + (inf.note ? '<p class="sh-p">' + _escHtml(inf.note) + '</p>' : '')
       + (b.url ? '<a class="sh-link" href="' + _escHtml(b.url) + '" target="_blank" rel="noreferrer">More about it &rsaquo;</a>' : '')
       + (BOOKS.length > 1 ? '<div class="sh-nav"><button id="shPrev">&lsaquo; Previous book</button></div>' : '');
     var sheet = document.getElementById("shBook");
@@ -1426,14 +1413,6 @@ _BOOK_VOTE_BODY = """
   // Compare all books
   function drawCompare() {
     function none(t) { return '<span class="sh-none">' + t + '</span>'; }
-    function quotes(list, empty) {
-      if (!list.length) return none(empty);
-      return list.map(function(n) {
-        var who = _escHtml(n.who);
-        var src = n.url ? '<a href="' + _escHtml(n.url) + '" target="_blank" rel="noopener">' + who + '</a>' : '<span class="who">' + who + '</span>';
-        return '<div class="sh-cq">' + (n.para ? _escHtml(n.q) : '<em>\u201c' + _escHtml(n.q) + '\u201d</em>') + src + '</div>';
-      }).join("");
-    }
     var all = BOOKS.map(function(b) { return { b: b, i: info(b) }; });
     var rows = [
       ["What it is about", function(x) { return x.b.desc ? _escHtml(x.b.desc) : none("No description yet"); }, true],
@@ -1441,8 +1420,8 @@ _BOOK_VOTE_BODY = """
       ["Kind", function(x) { return x.i.kind ? _escHtml(x.i.kind) : none("Not known"); }],
       ["Published", function(x) { return x.i.year ? String(x.i.year) : none("Not known"); }],
       ["Prizes", function(x) { return x.b.prizes ? _escHtml(x.b.prizes).split("; ").join("<br>") : none("None"); }],
-      ["Critics for", function(x) { return quotes(x.i.praise, "No review found"); }, true],
-      ["Critics against", function(x) { return quotes(x.i.crit, "No critical review found"); }, true],
+      ["Why this book", function(x) { return x.i.goodIf ? _escHtml(sentence(x.i.goodIf)) : none("Not written yet"); }, true],
+      ["Why not", function(x) { return x.i.skipIf ? _escHtml(sentence(x.i.skipIf)) : none("Not written yet"); }, true],
       ["Your score", function(x) { return hasScore(x.b) ? fmt(scores[x.b.title]) : none("Not scored yet"); }],
     ];
     function name(x) { return _escHtml(spineOf(x.b).short || x.i.main); }

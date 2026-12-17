@@ -79,8 +79,8 @@ class Book(Base):
     cover_url = Column(String, nullable=True)    # admin override; else looked up
     notices = Column(Text, nullable=True)        # JSON list, see clean_notices()
     note = Column(Text, nullable=True)           # the bookseller's note (club's take)
-    good_if = Column(String, nullable=True)      # "Pick it if ..."
-    skip_if = Column(String, nullable=True)      # "Pass if ..."
+    good_if = Column(String, nullable=True)      # "Why this book"
+    skip_if = Column(String, nullable=True)      # "Why not"
     spine = Column(Text, nullable=True)          # JSON {bg, ink, ink2, type}: the real cover's look
 
 
@@ -966,6 +966,56 @@ KNOWN_PRIZES = {
     "james": "Pulitzer Prize for Fiction 2025; National Book Award 2024; Booker Prize shortlist 2024",
     "headshot": "Pulitzer Prize finalist 2025; Booker Prize longlist 2024",
 }
+# Why this book, and why not: short reasons for the December 2026 ballot, drawn from
+# the reviews above and the books' own facts. Written once, never over the admin's own.
+KNOWN_REASONS = {
+    "regeneration": (
+        "A short, quiet novel about real people in the First World War: Siegfried Sassoon, Wilfred Owen and the doctor W. H. R. Rivers. The first of a trilogy whose last book won the Booker",
+        "Almost no battle scenes and a slow plot: it is mostly conversations in a hospital",
+    ),
+    "james": (
+        "The most praised novel of 2024, winner of the Pulitzer Prize and the National Book Award. Funny, fast and harrowing, and short enough for one month",
+        "It leans on Huckleberry Finn, so it reads best if you know Twain's book. One critic felt it changes the Jim and Huck friendship for the worse",
+    ),
+    "the wilderness warrior": (
+        "The full story of how Theodore Roosevelt protected 230 million acres of American wilderness. For anyone who likes big history and the outdoors",
+        "960 pages, about 24 hours of reading: hard to finish in a month. Reviewers found it heavy on detail",
+    ),
+    "headshot": (
+        "A short, unusual debut about eight teenage boxers. A Pulitzer finalist and on the Booker longlist",
+        "No dialogue and little plot in the usual sense: the fights are told by one hypnotic narrating voice, which not every reader enjoys",
+    ),
+    "land is a big deal": (
+        "A clear, readable case for why rents rise and wages lag, with a concrete fix to argue about",
+        "A policy argument, not a story, and wonky in places. Less to discuss if the group wants a novel",
+    ),
+}
+REASONS_SETTING = "reasons_v1"
+
+
+def seed_known_reasons() -> int:
+    """Fill "why this book" and "why not" where a ballot book has neither, once."""
+    db = SessionLocal()
+    try:
+        if db.query(Setting).filter(Setting.key == REASONS_SETTING).first():
+            return 0
+        n = 0
+        for b in db.query(Book).all():
+            key = _known_key(b.title, KNOWN_REASONS)
+            if key and not (b.good_if or "").strip() and not (b.skip_if or "").strip():
+                b.good_if, b.skip_if = KNOWN_REASONS[key]
+                n += 1
+        db.add(Setting(key=REASONS_SETTING, value="1"))
+        db.commit()
+        return n
+    except Exception as e:
+        db.rollback()
+        logger.error(f"seed_known_reasons failed: {e}")
+        return 0
+    finally:
+        db.close()
+
+
 NOTICES_SETTING = "notices_v1"
 
 

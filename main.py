@@ -58,6 +58,7 @@ from database import (
     set_cover_image,
     seed_known_blurbs,
     seed_known_notices,
+    seed_known_reasons,
     copy_round_books,
     delete_ballot_by_name,
     delete_book,
@@ -112,6 +113,7 @@ def _startup() -> None:
     spines = seed_known_spines()
     blurbs = seed_known_blurbs()
     notices = seed_known_notices()
+    seed_known_reasons()
     if notices:
         logger.info(f"Added critics' notices for {notices} books")
     if blurbs:
@@ -149,7 +151,7 @@ async def health():
 _ART_DIR = Path(__file__).resolve().parent / "art"
 _ART_FILES = {
     "flowers.png": "image/png",
-    "bookcase-oak.jpg": "image/jpeg",
+    "bookcase.jpg": "image/jpeg",
     "marbled.jpg": "image/jpeg",
     "cover-james.jpg": "image/jpeg",
 }

@@ -46,7 +46,7 @@ class VotePageInBrowserTest(unittest.TestCase):
             "import database, json\n"
             "database.init_db()\n"
             "for t,a,p in json.loads(%r):\n"
-            "    database.add_book(t, a, pages=p, description='About ' + t, details={'cover_url': '/vote/art/bookcase-oak.jpg'})\n"
+            "    database.add_book(t, a, pages=p, description='About ' + t, details={'cover_url': '/vote/art/bookcase.jpg'})\n"
             "database.set_setting('voting_open', '1')\n"
         ) % json.dumps(BOOKS)
         subprocess.run([sys.executable, "-c", seed], cwd=HERE, env=env, check=True, capture_output=True)
@@ -109,7 +109,10 @@ class VotePageInBrowserTest(unittest.TestCase):
                 c = r["compare"]
                 self.assertEqual(c["button"], "Compare all books")
                 self.assertFalse(c["spills"], "the comparison fits the screen")
-                self.assertIn("Suzi Feay, The Spectator", c["text"], "critics are filled in")
+                self.assertIn("Why this book", c["text"])
+                self.assertIn("winner of the Pulitzer Prize and the National Book Award", c["text"], "reasons are filled in")
+                self.assertNotIn("Not written yet", c["text"])
+                self.assertEqual(r["bookLefts"], 1, "the books are lined up")
                 self.assertIn("Pulitzer Prize for Fiction 2025", c["text"], "prizes are filled in")
                 self.assertNotIn("Not known", c["text"], "no gaps in the facts")
                 if r["viewport"] >= 900:
@@ -118,7 +121,7 @@ class VotePageInBrowserTest(unittest.TestCase):
                 else:
                     self.assertTrue(c["listOn"])
                     self.assertEqual(c["sections"], 8)
-                self.assertIn("bookcase-oak.jpg", r["caseArt"], "the oak bookcase is drawn round the books")
+                self.assertIn("bookcase.jpg", r["caseArt"], "the oak bookcase is drawn round the books")
                 self.assertIn("marbled.jpg", r["marble"], "the page sits on the marbled endpaper")
                 if width == "desktop":
                     self.assertLess(r["shelfTop"], 700, "the bookcase starts on the first screen")
