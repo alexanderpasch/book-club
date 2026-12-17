@@ -775,13 +775,13 @@ _BOOK_VOTE_BODY = """
   }
   .bs-spine .t {
     writing-mode: vertical-rl; transform: rotate(180deg); font-family: 'IM Fell English', Georgia, serif;
-    font-size: 15px; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-height: 0;
+    font-size: 14.5px; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-height: 0;
     width: 74%; padding: 7px 0; box-sizing: border-box; text-align: center;
     background: rgba(0,0,0,.20); border-left: 1px solid rgba(214,179,109,.6); border-right: 1px solid rgba(214,179,109,.6);
   }
   .bs-spine .a {
     writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase;
-    opacity: .9; flex-shrink: 0; max-height: 78px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    opacity: .9; flex-shrink: 0; max-height: 64px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
   }
   .bs-tag {
     position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 22px; height: 40px;
@@ -1365,7 +1365,7 @@ _BOOK_VOTE_BODY = """
   // Shelf
   function spineSize(b) {
     var p = b.pages || 300;
-    return { w: Math.max(40, Math.min(66, Math.round(26 + p / 16))), h: Math.max(200, Math.min(290, Math.round(186 + p / 8))) };
+    return { w: Math.max(40, Math.min(66, Math.round(26 + p / 16))), h: Math.max(250, Math.min(320, Math.round(214 + p / 6))) };
   }
   function markFor(i) {
     var r = state.ranks.indexOf(i);
