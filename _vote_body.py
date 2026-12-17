@@ -839,7 +839,13 @@ _BOOK_VOTE_BODY = """
     .sh-note { grid-column: 1 / -1; margin-top: 18px; }
     .sh-ledge { grid-column: 1; grid-row: 2; margin: 12px 0 0; }
     .sp-condensed .sh-t { font-size: 32px; }
-    .sh-foot { grid-column: 2; grid-row: 2; margin: 12px 0 0; text-align: left; align-self: start; }
+    /* The side column starts at the case's top moulding (11.25% of the drawing's width below its top)
+       and ends at the case's foot, so both columns share a top and a bottom line. */
+    .sh-wrap { container-type: inline-size; }
+    .sh-foot { grid-column: 2; grid-row: 2; margin: calc(12px + (100cqw - 386px) * .1125) 0 0; text-align: left;
+      align-self: stretch; display: flex; flex-direction: column; }
+    .sh-foot .sh-how { margin-top: auto; }
+    .sh-foot .sh-link { align-self: flex-start; }
     .sh-count { font-size: 17.5px; }
     .sh-go { margin: 10px 0 0; max-width: none; }
     .sh-how { margin: 22px 0 0; padding: 16px 0 0; }

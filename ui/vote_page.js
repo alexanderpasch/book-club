@@ -32,6 +32,12 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) { console.error('vote_p
     if (shots) await p.screenshot({ path: `${shots}/${name}-shelf.png`, fullPage: true });
     r.shelfTop = await p.$eval('.sh-case', e => e.getBoundingClientRect().top + window.scrollY);
     r.howText = await p.$eval('.sh-how', e => e.innerText);
+    // on a wide screen the side column shares the case's top moulding and its foot
+    r.sideAlign = await p.evaluate(() => {
+      const c = document.querySelector('.sh-case').getBoundingClientRect();
+      const f = document.querySelector('.sh-foot').getBoundingClientRect(), h = document.querySelector('.sh-how').getBoundingClientRect();
+      return { top: Math.round(f.top - (c.top + c.width * 0.1125)), bottom: Math.round(c.bottom - h.bottom) };
+    });
     // the books stand inside the drawn case's open bay, and the page sits on the marbled endpaper
     r.inBay = await p.evaluate(() => {
       const c = document.querySelector('.sh-case'), st = getComputedStyle(c), cb = c.getBoundingClientRect();

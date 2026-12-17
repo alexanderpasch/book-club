@@ -125,6 +125,8 @@ class VotePageInBrowserTest(unittest.TestCase):
                 self.assertIn("marbled.jpg", r["marble"], "the page sits on the marbled endpaper")
                 if width == "desktop":
                     self.assertLess(r["shelfTop"], 700, "the bookcase starts on the first screen")
+                    self.assertLessEqual(abs(r["sideAlign"]["top"]), 3, "side column starts at the case's top moulding")
+                    self.assertLessEqual(abs(r["sideAlign"]["bottom"]), 12, "side column ends at the case's foot")
                     self.assertGreater(r["hoverShift"], 4, "a book moves out under the pointer")
                     self.assertGreaterEqual(r["coverWidth"], 200, "a big cover")
                     self.assertTrue(r["aboutBesideCover"], "the description sits beside the cover")
