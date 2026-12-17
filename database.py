@@ -756,6 +756,7 @@ def _book_to_dict(b: Book) -> Dict:
         "good_if": b.good_if or "",
         "skip_if": b.skip_if or "",
         "spine": clean_spine(b.spine),
+        "prizes": known_prizes_for(b.title),
     }
 
 
@@ -917,6 +918,83 @@ def seed_known_blurbs() -> int:
     except Exception as e:
         db.rollback()
         logger.error(f"seed_known_blurbs failed: {e}")
+        return 0
+    finally:
+        db.close()
+
+
+# What critics said about the December 2026 ballot, quoted word for word from
+# the linked pages (checked 2026-12-17). Where no criticism could be found in a
+# readable review, none is listed rather than one made up.
+KNOWN_NOTICES = {
+    "regeneration": [
+        {"side": "for", "q": "The extent of that empathy earns Barker\u2019s work a place on the shelf of WW I literature.",
+         "who": "Kirkus Reviews", "url": "https://www.kirkusreviews.com/book-reviews/pat-barker/regeneration/"},
+        {"side": "against", "q": "Don\u2019t look here for the dramatic sweep of a war novel",
+         "who": "Kirkus Reviews", "url": "https://www.kirkusreviews.com/book-reviews/pat-barker/regeneration/"},
+    ],
+    "james": [
+        {"side": "for", "q": "This is Everett\u2019s most thrilling novel, but also his most soulful.",
+         "who": "Dwight Garner, The New York Times", "url": "https://en.wikipedia.org/wiki/James_(novel)"},
+        {"side": "for", "q": "Gripping, painful, funny, horrifying, this is multi-level entertainment, a consummate performance to the last.",
+         "who": "Anthony Cummins, The Guardian", "url": "https://uk.style.yahoo.com/james-percival-everett-review-gripping-060025384.html"},
+        {"side": "against", "q": "The Jim-Huck relationship, so moving and tender, is given a gloss that entirely changes its nature \u2026 not for the better in my view.",
+         "who": "Suzi Feay, The Spectator", "url": "https://spectator.com/article/the-slaves-story-james-by-percival-everett-reviewed/"},
+    ],
+    "the wilderness warrior": [
+        {"side": "for", "q": "Magisterial and timely, given the manifold environmental crises facing the current administration.",
+         "who": "Kirkus Reviews", "url": "https://www.kirkusreviews.com/book-reviews/douglas-brinkley/the-wilderness-warrior/"},
+        {"side": "against", "q": "the book could have used a read-through from a real birder to catch mistakes",
+         "who": "Grant McCreary, The Birder\u2019s Library", "url": "https://www.birderslibrary.com/reviews/books/biographies/wilderness_warrior_theodore_roosevelt.htm"},
+    ],
+    "headshot": [
+        {"side": "for", "q": "Make room, American fiction, for a meaningful new voice.",
+         "who": "Dwight Garner, The New York Times Book Review", "url": "https://www.penguinrandomhouse.com/books/723031/headshot-by-rita-bullwinkel/"},
+        {"side": "for", "q": "A brilliant sports novel.",
+         "who": "The Atlantic", "url": "https://www.penguinrandomhouse.com/books/723031/headshot-by-rita-bullwinkel/"},
+    ],
+    "land is a big deal": [
+        {"side": "for", "q": "among the clearest and most compelling writing in support of land value taxes that I\u2019ve seen.",
+         "who": "Vitalik Buterin", "url": "https://landisabigdeal.com/"},
+        {"side": "against", "q": "Honestly, I don\u2019t see that kind of movement coming out of this book: it\u2019s too wonky.",
+         "who": "Tom MacWright", "url": "https://macwright.com/2025/03/22/land-is-a-big-deal"},
+    ],
+}
+KNOWN_YEARS = {"regeneration": 1991, "james": 2024, "the wilderness warrior": 2009, "headshot": 2024, "land is a big deal": 2022}
+# Prizes, from the publisher's page or Wikipedia (checked 2026-12-17). Shown with the book, not stored.
+KNOWN_PRIZES = {
+    "james": "Pulitzer Prize for Fiction 2025; National Book Award 2024; Booker Prize shortlist 2024",
+    "headshot": "Pulitzer Prize finalist 2025; Booker Prize longlist 2024",
+}
+NOTICES_SETTING = "notices_v1"
+
+
+def known_prizes_for(title: str) -> str:
+    key = _known_key(title, KNOWN_PRIZES)
+    return KNOWN_PRIZES[key] if key else ""
+
+
+def seed_known_notices() -> int:
+    """Fill critics' notices and first-published years where a ballot book has none, once."""
+    db = SessionLocal()
+    try:
+        if db.query(Setting).filter(Setting.key == NOTICES_SETTING).first():
+            return 0
+        n = 0
+        for b in db.query(Book).all():
+            key = _known_key(b.title, KNOWN_NOTICES)
+            if key and not clean_notices(b.notices):
+                b.notices = _json.dumps(clean_notices(KNOWN_NOTICES[key]))
+                n += 1
+            ykey = _known_key(b.title, KNOWN_YEARS)
+            if ykey and not b.year:
+                b.year = KNOWN_YEARS[ykey]
+        db.add(Setting(key=NOTICES_SETTING, value="1"))
+        db.commit()
+        return n
+    except Exception as e:
+        db.rollback()
+        logger.error(f"seed_known_notices failed: {e}")
         return 0
     finally:
         db.close()

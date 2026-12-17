@@ -57,6 +57,7 @@ from database import (
     get_cover_image,
     set_cover_image,
     seed_known_blurbs,
+    seed_known_notices,
     copy_round_books,
     delete_ballot_by_name,
     delete_book,
@@ -110,6 +111,9 @@ def _startup() -> None:
         logger.info(f"Seeded {seeded} legacy books into books table")
     spines = seed_known_spines()
     blurbs = seed_known_blurbs()
+    notices = seed_known_notices()
+    if notices:
+        logger.info(f"Added critics' notices for {notices} books")
     if blurbs:
         logger.info(f"Wrote {blurbs} even-length book descriptions")
     if spines:

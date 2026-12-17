@@ -794,20 +794,32 @@ _BOOK_VOTE_BODY = """
     font: 400 22px 'Cormorant Garamond', Georgia, serif; color: #221a14; outline: none; }
   .sh-err { margin-top: 10px; font: 400 14px 'EB Garamond', serif; color: #a0402f; min-height: 0; }
   .sh-ok { margin-top: 10px; font: 400 15px 'EB Garamond', serif; color: #3f5a32; }
-  .sh-pick2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 6px; }
-  .sh-pick2 select { min-height: 44px; width: 100%; border: 1px solid #cdbf9f; border-radius: 0; background: #f8f3e8; color: #221a14; font: 500 15px 'EB Garamond', serif; padding: 0 6px; }
-  .sh-cmp { width: 100%; border-collapse: collapse; table-layout: fixed; font: 400 15px/1.35 'EB Garamond', Georgia, serif; }
-  .sh-cmp th { text-align: left; font: 600 19px/1.1 'Cormorant Garamond', serif; padding: 8px 6px 8px 0; vertical-align: bottom; }
-  .sh-cmp td { padding: 8px 6px 8px 0; border-top: 1px solid #d8ccb4; vertical-align: top; }
-  .sh-cmp tr.k td { padding: 12px 0 0; border-top: 0; font: 600 15px 'EB Garamond', Georgia, serif; color: var(--acc); }
-  .sh-cmp tr.k + tr td { border-top: 0; }
-  .sh-cmp .src { display: block; font: 400 15.5px 'EB Garamond', Georgia, serif; color: #6f604f; margin-top: 2px; }
+  /* Compare all books: one table of every book on a wide screen, one fact at a time on a phone */
+  .sh-cmp { display: none; width: 100%; border-collapse: collapse; table-layout: fixed; font: 400 15.5px/1.4 'EB Garamond', Georgia, serif; }
+  .sh-cmp th { text-align: left; vertical-align: bottom; padding: 0 12px 10px 0; font: 600 18px/1.1 'Cormorant Garamond', serif; color: #221a14; }
+  .sh-cmp th img { display: block; width: 64px; height: 96px; object-fit: cover; margin-bottom: 8px; box-shadow: 0 2px 6px rgba(40,25,10,.3); }
+  .sh-cmp th small { display: block; margin-top: 3px; font: italic 400 15px 'EB Garamond', serif; color: #6f604f; }
+  .sh-cmp th.lab, .sh-cmp td.lab { width: 118px; }
+  .sh-cmp td { padding: 10px 12px 10px 0; border-top: 1px solid #d8ccb4; vertical-align: top; color: #2a2018; }
+  .sh-cmp td.lab { font: 600 15.5px 'EB Garamond', serif; color: var(--acc); }
+  .sh-cmpl h4 { margin: 18px 0 4px; font: 600 16.5px 'EB Garamond', serif; color: var(--acc); }
+  .sh-cmpl .r { display: grid; grid-template-columns: 34% 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid #d8ccb4; font: 400 16px/1.4 'EB Garamond', Georgia, serif; color: #2a2018; }
+  .sh-cmpl .r b { font: 600 16.5px/1.2 'Cormorant Garamond', serif; color: #221a14; }
+  .sh-cmpl .r.wide { grid-template-columns: 1fr; gap: 2px; }
+  .sh-cq em { font-style: italic; }
+  .sh-cq a, .sh-cq .who { display: block; margin-top: 2px; font: 400 14.5px 'EB Garamond', serif; color: #6f604f; text-decoration: none; }
+  .sh-cq a:hover { color: var(--acc); text-decoration: underline; }
+  .sh-cq + .sh-cq { margin-top: 8px; }
+  .sh-none { font-style: italic; color: #8b7c68; }
   @media (min-width: 900px) {
     .sp-condensed .sh-t { font-size: 30px; }
     .sh-sheet { left: 50%; right: auto; bottom: auto; top: 50%; width: 780px; max-height: 90vh; padding: 26px 34px 28px; border: 3px double #b9a27a;
       transform: translate(-50%, -46%); opacity: 0; transition: opacity .2s, transform .2s, visibility .2s; }
     .sh-sheet.on { transform: translate(-50%, -50%); opacity: 1; }
     .sh-grab { display: none; }
+    #shCompare { width: min(1180px, 94vw); }
+    .sh-cmp { display: table; }
+    .sh-cmpl { display: none; }
     #shBook .sh-top { grid-template-columns: 220px 1fr; grid-template-rows: auto 1fr; gap: 14px 28px; }
     #shBook .sh-cover { grid-row: 1 / span 2; }
     #shBook .sh-cover { width: 220px; min-height: 320px; }
@@ -884,7 +896,7 @@ _BOOK_VOTE_BODY = """
     <div class="sh-foot">
       <div class="sh-count" id="shCount"></div>
       <button class="sh-go" id="shReview">Review scores</button>
-      <button class="sh-link" id="shCompareBtn">Compare two books</button>
+      <button class="sh-link" id="shCompareBtn">Compare all books</button>
       <div class="sh-how">
         <div class="sh-how-h">How the vote works</div>
         <p>Score every book from &minus;2 (not for me) to +3 (very keen). The highest total wins, so one &minus;2 can sink a book.</p>
@@ -894,11 +906,11 @@ _BOOK_VOTE_BODY = """
   </div>
   <div class="sh-veil" id="shVeil"></div>
   <div class="sh-sheet" id="shBook" role="dialog" aria-modal="true" aria-label="Book" tabindex="-1"></div>
-  <div class="sh-sheet" id="shCompare" role="dialog" aria-modal="true" aria-label="Compare two books" tabindex="-1">
+  <div class="sh-sheet" id="shCompare" role="dialog" aria-modal="true" aria-label="Compare all books" tabindex="-1">
     <button class="sh-x" data-close="1" aria-label="Close">&times;</button><div class="sh-grab"></div>
-    <h3 class="sh-h3">Compare two books</h3>
-    <div class="sh-pick2"><select id="bsCmpA" aria-label="First book"></select><select id="bsCmpB" aria-label="Second book"></select></div>
+    <h3 class="sh-h3">Compare all books</h3>
     <table class="sh-cmp" id="bsCmpTable"></table>
+    <div class="sh-cmpl" id="bsCmpList"></div>
   </div>
   <div class="sh-sheet" id="shReviewSheet" role="dialog" aria-modal="true" aria-label="Your scores" tabindex="-1">
     <button class="sh-x" data-close="1" aria-label="Close">&times;</button><div class="sh-grab"></div>
@@ -1320,7 +1332,7 @@ _BOOK_VOTE_BODY = """
   }
   function noticeHtml(n) {
     var q = n.para ? _escHtml(n.q) : "“" + _escHtml(n.q) + "”";
-    var who = _escHtml(n.who) + (n.url ? ' · <a href="' + _escHtml(n.url) + '" target="_blank" rel="noreferrer">read it</a>' : '');
+    var who = n.url ? '<a href="' + _escHtml(n.url) + '" target="_blank" rel="noreferrer">' + _escHtml(n.who) + '</a>' : _escHtml(n.who);
     return '<figure class="sh-q ' + (n.side === "against" ? "against" : "for") + (n.para ? " para" : "") + '">'
       + '<blockquote>' + q + '</blockquote><figcaption>' + who + '</figcaption></figure>';
   }
@@ -1411,48 +1423,43 @@ _BOOK_VOTE_BODY = """
     if (prev) prev.addEventListener("click", function() { cur.book = (cur.book - 1 + BOOKS.length) % BOOKS.length; drawBookSheet(); sheet.scrollTop = 0; });
   }
 
-  // Compare two books
-  var cmp = { a: 0, b: 1 };
+  // Compare all books
   function drawCompare() {
-    var opts = BOOKS.map(function(b, i) { return '<option value="' + i + '">' + _escHtml(info(b).main) + '</option>'; }).join("");
-    var sa = document.getElementById("bsCmpA"), sb = document.getElementById("bsCmpB");
-    sa.innerHTML = opts; sb.innerHTML = opts;
-    if (!BOOKS[cmp.a]) cmp.a = 0;
-    if (!BOOKS[cmp.b] || cmp.b === cmp.a) cmp.b = cmp.a === 0 ? 1 : 0;
-    sa.value = String(cmp.a); sb.value = String(cmp.b);
-    var A = BOOKS[cmp.a], B = BOOKS[cmp.b], ia = info(A), ib = info(B);
-    function q(n) {
-      if (!n) return '<span class="src">None gathered yet</span>';
-      return (n.para ? _escHtml(n.q) : '<em>“' + _escHtml(n.q) + '”</em>') + '<span class="src">' + _escHtml(n.who) + '</span>';
+    function none(t) { return '<span class="sh-none">' + t + '</span>'; }
+    function quotes(list, empty) {
+      if (!list.length) return none(empty);
+      return list.map(function(n) {
+        var who = _escHtml(n.who);
+        var src = n.url ? '<a href="' + _escHtml(n.url) + '" target="_blank" rel="noopener">' + who + '</a>' : '<span class="who">' + who + '</span>';
+        return '<div class="sh-cq">' + (n.para ? _escHtml(n.q) : '<em>\u201c' + _escHtml(n.q) + '\u201d</em>') + src + '</div>';
+      }).join("");
     }
-    function len(x) { return x.pages ? x.pages + " pages, about " + x.hours + " hours" : "Not listed"; }
-    function mine(b) { return hasScore(b) ? fmt(scores[b.title]) : "Not scored yet"; }
-    var anyCrit = ia.praise.length || ia.crit.length || ib.praise.length || ib.crit.length;
-    var anyIf = ia.goodIf || ia.skipIf || ib.goodIf || ib.skipIf;
+    var all = BOOKS.map(function(b) { return { b: b, i: info(b) }; });
     var rows = [
-      ["What it is about", _escHtml(A.desc || "No description yet."), _escHtml(B.desc || "No description yet.")],
-      ["Length", len(ia), len(ib)],
-      ["Kind", _escHtml(ia.kind || "Not listed"), _escHtml(ib.kind || "Not listed")],
-      ["Published", ia.year || "Not listed", ib.year || "Not listed"],
-      anyCrit && ["Critics for and against", ia.praise.length + " for, " + ia.crit.length + " against", ib.praise.length + " for, " + ib.crit.length + " against"],
-      anyCrit && ["Best notice", q(ia.praise[0]), q(ib.praise[0])],
-      anyCrit && ["Sharpest knock", q(ia.crit[0]), q(ib.crit[0])],
-      anyIf && ["Pick it if", _escHtml(ia.goodIf || "No note yet"), _escHtml(ib.goodIf || "No note yet")],
-      anyIf && ["Pass if", _escHtml(ia.skipIf || "No note yet"), _escHtml(ib.skipIf || "No note yet")],
-      ["Your score", mine(A), mine(B)],
-    ].filter(function(r) { return r && !(r[1] === "Not listed" && r[2] === "Not listed"); });
+      ["What it is about", function(x) { return x.b.desc ? _escHtml(x.b.desc) : none("No description yet"); }, true],
+      ["Length", function(x) { return x.i.pages ? x.i.pages + " pages, about " + x.i.hours + " hours" : none("Not known"); }],
+      ["Kind", function(x) { return x.i.kind ? _escHtml(x.i.kind) : none("Not known"); }],
+      ["Published", function(x) { return x.i.year ? String(x.i.year) : none("Not known"); }],
+      ["Prizes", function(x) { return x.b.prizes ? _escHtml(x.b.prizes).split("; ").join("<br>") : none("None"); }],
+      ["Critics for", function(x) { return quotes(x.i.praise, "No review found"); }, true],
+      ["Critics against", function(x) { return quotes(x.i.crit, "No critical review found"); }, true],
+      ["Your score", function(x) { return hasScore(x.b) ? fmt(scores[x.b.title]) : none("Not scored yet"); }],
+    ];
+    function name(x) { return _escHtml(spineOf(x.b).short || x.i.main); }
     document.getElementById("bsCmpTable").innerHTML =
-      '<thead><tr><th>' + _escHtml(spineOf(A).short || ia.main) + '</th><th>' + _escHtml(spineOf(B).short || ib.main) + '</th></tr></thead><tbody>'
+      '<thead><tr><th class="lab"></th>' + all.map(function(x) {
+        return '<th><img src="' + _escHtml(coverSrc(x.b)) + '" alt="" loading="lazy" onerror="this.remove()">' + name(x)
+          + '<small>' + _escHtml(x.b.author || "") + '</small></th>';
+      }).join("") + '</tr></thead><tbody>'
       + rows.map(function(r) {
-        return '<tr class="k"><td colspan="2">' + r[0] + '</td></tr><tr><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>';
+        return '<tr><td class="lab">' + r[0] + '</td>' + all.map(function(x) { return '<td>' + r[1](x) + '</td>'; }).join("") + '</tr>';
       }).join("") + '</tbody>';
+    document.getElementById("bsCmpList").innerHTML = rows.map(function(r) {
+      return '<h4>' + r[0] + '</h4>' + all.map(function(x) {
+        return '<div class="r' + (r[2] ? ' wide' : '') + '"><b>' + name(x) + '</b><div>' + r[1](x) + '</div></div>';
+      }).join("");
+    }).join("");
   }
-  document.getElementById("bsCmpA").addEventListener("change", function() {
-    cmp.a = parseInt(this.value, 10); if (cmp.a === cmp.b) cmp.b = (cmp.a + 1) % BOOKS.length; drawCompare();
-  });
-  document.getElementById("bsCmpB").addEventListener("change", function() {
-    cmp.b = parseInt(this.value, 10); if (cmp.a === cmp.b) cmp.a = (cmp.b + 1) % BOOKS.length; drawCompare();
-  });
   document.getElementById("shCompareBtn").addEventListener("click", function() { drawCompare(); openSheet("shCompare"); });
 
   // Review your scores, then send them

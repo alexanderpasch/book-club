@@ -107,6 +107,19 @@ class SpineTest(unittest.TestCase):
         self.assertEqual(got["short"], "The Wilderness Warrior")
         self.assertEqual(database.seed_known_spines(), 0, "runs once")
 
+    def test_critics_years_and_prizes_filled_once_never_over_hand_edits(self):
+        land = database.add_book("Land is a Big Deal: Why rent is too high", "Lars Doucet")["book"]
+        hand = database.add_book("Headshot (2024)", "Rita Bullwinkel",
+                                 details={"notices": [{"side": "for", "q": "Mine.", "who": "A friend"}]})["book"]
+        self.assertEqual(database.seed_known_notices(), 1)
+        books = {b["id"]: b for b in database.get_books()}
+        self.assertEqual(books[land["id"]]["year"], 2022)
+        self.assertIn("Tom MacWright", [n["who"] for n in books[land["id"]]["notices"]])
+        self.assertTrue(all(n["url"].startswith("https://") for n in books[land["id"]]["notices"]))
+        self.assertEqual(books[hand["id"]]["notices"][0]["q"], "Mine.", "notices set by hand are kept")
+        self.assertIn("Booker Prize longlist 2024", books[hand["id"]]["prizes"])
+        self.assertEqual(database.seed_known_notices(), 0, "runs once")
+
     def test_james_moves_from_old_navy_to_chosen_orange(self):
         b = database.add_book("James (2024)", "Percival Everett",
                               details={"spine": {"bg": "#141c24", "ink": "#f2a81d", "ink2": "#f4f1ea", "type": "condensed"}})["book"]

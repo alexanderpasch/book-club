@@ -57,7 +57,7 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) { console.error('vote_p
     r.sheetOpen = await p.$eval('#shBook', e => e.classList.contains('on') && getComputedStyle(e).visibility === 'visible');
     await p.$eval('#shRange', e => { e.value = '2'; e.dispatchEvent(new Event('input', { bubbles: true })); });
     if (shots) await p.screenshot({ path: `${shots}/${name}-book.png` });
-    r.emptyCritics = await p.$eval('#shBook', e => /None gathered|Critics for|Critics against/i.test(e.innerText));
+    r.emptyCritics = await p.$eval('#shBook', e => /None gathered/i.test(e.innerText));
     r.coverWidth = await p.$eval('#shBook .sh-cover', e => e.getBoundingClientRect().width);
     r.aboutBesideCover = await p.$eval('#shBook', e => e.querySelector('.sh-about').getBoundingClientRect().left
       >= e.querySelector('.sh-cover').getBoundingClientRect().right);
@@ -121,6 +121,22 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) { console.error('vote_p
     await p.waitForTimeout(300);
     r.sameOrder = JSON.stringify(order1) === JSON.stringify(await p.$$eval('.sh-bk .sh-t', e => e.map(x => x.textContent)));
     if (shots) await p.screenshot({ path: `${shots}/${name}-results.png`, fullPage: true });
+    // compare: every book side by side, nothing spilling sideways
+    await p.click('.tab-btn[data-tab="vote"]');
+    await p.waitForTimeout(200);
+    await p.click('#shCompareBtn');
+    await p.waitForTimeout(400);
+    r.compare = await p.$eval('#shCompare', e => {
+      const t = e.querySelector('#bsCmpTable'), l = e.querySelector('#bsCmpList');
+      const tableOn = getComputedStyle(t).display !== 'none';
+      return { button: document.getElementById('shCompareBtn').textContent, tableOn,
+        listOn: getComputedStyle(l).display !== 'none',
+        columns: tableOn ? t.querySelectorAll('thead th').length - 1 : l.querySelectorAll('h4:first-of-type ~ .r').length,
+        sections: l.querySelectorAll('h4').length,
+        spills: e.scrollWidth > e.clientWidth + 1,
+        text: e.innerText };
+    });
+    if (shots) await p.screenshot({ path: `${shots}/${name}-compare.png` });
     report[name] = r;
     await ctx.close();
   }

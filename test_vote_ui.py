@@ -106,6 +106,18 @@ class VotePageInBrowserTest(unittest.TestCase):
                 self.assertIn("Ties go to", r["howText"], "the voting rules are explained")
                 self.assertTrue(r["inBay"], "the books stand inside the bookcase's open bay")
                 self.assertEqual(r["spinesGrew"], [], "no spine is thicker than its page count")
+                c = r["compare"]
+                self.assertEqual(c["button"], "Compare all books")
+                self.assertFalse(c["spills"], "the comparison fits the screen")
+                self.assertIn("Suzi Feay, The Spectator", c["text"], "critics are filled in")
+                self.assertIn("Pulitzer Prize for Fiction 2025", c["text"], "prizes are filled in")
+                self.assertNotIn("Not known", c["text"], "no gaps in the facts")
+                if r["viewport"] >= 900:
+                    self.assertTrue(c["tableOn"])
+                    self.assertEqual(c["columns"], 5, "all five books side by side")
+                else:
+                    self.assertTrue(c["listOn"])
+                    self.assertEqual(c["sections"], 8)
                 self.assertIn("bookcase-oak.jpg", r["caseArt"], "the oak bookcase is drawn round the books")
                 self.assertIn("marbled.jpg", r["marble"], "the page sits on the marbled endpaper")
                 if width == "desktop":

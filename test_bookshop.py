@@ -61,7 +61,7 @@ class ShopCssTest(unittest.TestCase):
         body, _ = self._css()
         for kitsch in ("Look around the shop", "The shelf", "Bookseller", "Ring up", "the till", "Vote cast"):
             self.assertNotIn(kitsch, body)
-        for plain in ("Next book", "Compare two books", "Review scores", "Submit scores"):
+        for plain in ("Next book", "Compare all books", "Review scores", "Submit scores"):
             self.assertIn(plain, body)
 
     def test_no_preview_mode(self):
