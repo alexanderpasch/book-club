@@ -722,8 +722,8 @@ _BOOK_VOTE_BODY = """
      gilt bands, fluted pilasters with capitals, tooled back panel, a picture
      light, shelves with carved aprons. Books lie flat so titles read across. */
   .bs-case { margin: 22px 0 0; position: relative; filter: drop-shadow(0 22px 26px rgba(0,0,0,.6)); }
-  .bs-crown { position: relative; margin: 0 -10px; padding-top: 70px; }
-  .bs-pediment { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: min(340px, 86%); height: auto; display: block; }
+  .bs-crown { position: relative; margin: 0 -10px; }
+  .bs-pediment { position: relative; z-index: 1; display: block; width: min(330px, 88%); height: auto; margin: 0 auto -3px; }
   .bs-bands {
     position: relative; height: 50px; border-radius: 2px;
     background:
