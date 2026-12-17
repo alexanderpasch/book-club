@@ -97,6 +97,17 @@ class VotePageInBrowserTest(unittest.TestCase):
                 self.assertEqual(r["resultsLabel"], ["Leading", "Second"], "results show the leaders while votes come in")
                 self.assertTrue(r["resultsPoints"][0].endswith("points so far"))
                 self.assertGreater(r["thickest"], r["thinnest"] * 2, "longer books look thicker")
+                self.assertFalse(r["narration"], "no captions narrating the pictures")
+                self.assertFalse(r["emptyCritics"], "no empty critics sections")
+                self.assertIn("Ties go to", r["howText"], "the voting rules are explained")
+                if width == "desktop":
+                    self.assertLess(r["shelfTop"], 700, "the bookcase starts on the first screen")
+                    self.assertGreater(r["hoverShift"], 4, "a book moves out under the pointer")
+                    self.assertGreaterEqual(r["coverWidth"], 200, "a big cover")
+                    self.assertTrue(r["aboutBesideCover"], "the description sits beside the cover")
+                    self.assertGreaterEqual(r["aboutFontPx"], 19, "larger description text")
+                else:
+                    self.assertGreaterEqual(r["coverWidth"], 110)
 
 
 if __name__ == "__main__":

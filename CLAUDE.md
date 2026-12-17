@@ -67,7 +67,9 @@ wins, a tie goes to fewer -2s, then more +3s (`database.score_tally`). A round t
 holds ranked ballots is counted the old way (`get_ranked_results`), so History stays right.
 Each book's spine uses its real cover's colours and type (`Book.spine`, set in the admin form;
 `KNOWN_SPINES` fills the December 2026 ballot). The engravings live in `art/` and are served
-by name from a fixed list at `/vote/art/<name>`; never mount the directory.
+by name from a fixed list at `/vote/art/<name>`; never mount the directory. Covers are served
+from our domain by `/vote/cover/img` (fetched once from fixed hosts, kept in `cover_images`).
+`KNOWN_BLURBS` rewrote the five December descriptions once to even length (setting `blurbs_v1`).
 `test_vote_ui.py` opens the page in Chromium at phone and desktop width; run it after any
 change to how the page looks.
 

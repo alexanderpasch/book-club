@@ -84,3 +84,50 @@ async def find_cover(title: str, author: str) -> Optional[str]:
             except Exception:
                 continue
     return None
+
+
+# Cover bytes are fetched once and served from our own domain, so a book's
+# sheet shows its cover at once. Only these hosts (and their subdomains) are
+# ever fetched, redirects included.
+IMAGE_HOSTS = ("covers.openlibrary.org", "archive.org", "books.google.com",
+               "books.googleusercontent.com")
+MAX_IMAGE_BYTES = 3 * 1024 * 1024
+
+
+def image_host_allowed(url: str) -> bool:
+    from urllib.parse import urlparse
+    try:
+        u = urlparse(url)
+    except ValueError:
+        return False
+    host = (u.hostname or "").lower()
+    if u.scheme not in ("https", "http") or not host:
+        return False
+    return any(host == h or host.endswith("." + h) for h in IMAGE_HOSTS)
+
+
+async def fetch_image(url: str):
+    """(bytes, mime) for a cover URL on an allowed host, or None."""
+    import httpx
+
+    headers = {"User-Agent": USER_AGENT}
+    try:
+        async with httpx.AsyncClient(timeout=TIMEOUT_SECONDS, headers=headers,
+                                     follow_redirects=False) as client:
+            for _ in range(4):
+                if not image_host_allowed(url):
+                    return None
+                resp = await client.get(url)
+                if resp.status_code in (301, 302, 303, 307, 308):
+                    url = str(resp.next_request.url) if resp.next_request else ""
+                    continue
+                if resp.status_code != 200:
+                    return None
+                mime = resp.headers.get("content-type", "").split(";")[0].strip()
+                data = resp.content
+                if not mime.startswith("image/") or not data or len(data) > MAX_IMAGE_BYTES:
+                    return None
+                return data, mime
+    except Exception:
+        return None
+    return None

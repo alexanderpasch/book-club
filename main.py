@@ -17,6 +17,7 @@ Routes:
   POST /vote/books/describe?password → draft a description with an LLM (admin)
   POST /vote/books/details?password  → draft critics' notices + details, quotes checked (admin)
   GET  /vote/cover?title&author      → redirect to a cover image, or 404
+  GET  /vote/cover/img?title&author  → the cover picture itself, cached in the database
   PUT  /vote/books/{id}?password    → edit a book (admin)
   DELETE /vote/books/{id}?password  → remove a book/suggestion (admin)
   POST /vote/books/{id}/approve?password → suggestion → ballot (admin)
@@ -52,6 +53,9 @@ from database import (
     add_book,
     add_vote_card,
     cover_cache_key,
+    get_cover_image,
+    set_cover_image,
+    seed_known_blurbs,
     copy_round_books,
     delete_ballot_by_name,
     delete_book,
@@ -104,6 +108,9 @@ def _startup() -> None:
     if seeded:
         logger.info(f"Seeded {seeded} legacy books into books table")
     spines = seed_known_spines()
+    blurbs = seed_known_blurbs()
+    if blurbs:
+        logger.info(f"Wrote {blurbs} even-length book descriptions")
     if spines:
         logger.info(f"Set spine styles for {spines} books")
     logger.info("Book Club DB initialized")
@@ -136,10 +143,10 @@ async def health():
 # a directory, so no other file in the repo can be reached.
 _ART_DIR = Path(__file__).resolve().parent / "art"
 _ART_FILES = {
-    "club-oval.jpg": "image/jpeg",
+    "wood.jpg": "image/jpeg",
     "flowers.png": "image/png",
-    "willow.jpg": "image/jpeg",
     "tailpiece.jpg": "image/jpeg",
+    "club-nine.jpg": "image/jpeg",
 }
 
 
@@ -398,6 +405,37 @@ async def draft_book_details(payload: BookDetailsDraftRequest, password: str = Q
     return {"success": True, "details": details, "checks": checks}
 
 
+async def _cover_url(title: str, author: str):
+    key = cover_cache_key(covers.search_title(title), author)
+    cached = get_cached_cover(key)
+    url = cached["url"] if cached else ""
+    if not url and (cached is None or covers.miss_is_stale(cached["checked_at"])):
+        url = await covers.find_cover(title, author) or ""
+        set_cached_cover(key, url)
+    return key, url
+
+
+@app.get("/vote/cover/img")
+async def book_cover_image(title: str = Query(..., max_length=300), author: str = Query("", max_length=200)):
+    """The cover picture from our own domain: fetched once, kept in the
+    database, cached by the browser for a month. Falls back to a redirect."""
+    title = title.strip()
+    if not title:
+        raise HTTPException(status_code=404, detail="No cover.")
+    key, url = await _cover_url(title, author)
+    if not url:
+        return Response(status_code=404, headers={"Cache-Control": "public, max-age=3600"})
+    img = get_cover_image(key)
+    if img is None:
+        got = await covers.fetch_image(url)
+        if got is None:
+            return RedirectResponse(url, status_code=302, headers={"Cache-Control": "public, max-age=3600"})
+        set_cover_image(key, got[0], got[1])
+        img = {"data": got[0], "mime": got[1]}
+    return Response(content=img["data"], media_type=img["mime"],
+                    headers={"Cache-Control": "public, max-age=2592000"})
+
+
 @app.get("/vote/cover")
 async def book_cover(title: str = Query(..., max_length=300), author: str = Query("", max_length=200)):
     """Send the browser to a cover image for this book, or 404 so the page
@@ -405,12 +443,7 @@ async def book_cover(title: str = Query(..., max_length=300), author: str = Quer
     title = title.strip()
     if not title:
         raise HTTPException(status_code=404, detail="No cover.")
-    key = cover_cache_key(covers.search_title(title), author)
-    cached = get_cached_cover(key)
-    url = cached["url"] if cached else ""
-    if not url and (cached is None or covers.miss_is_stale(cached["checked_at"])):
-        url = await covers.find_cover(title, author) or ""
-        set_cached_cover(key, url)
+    key, url = await _cover_url(title, author)
     if not url:
         return Response(status_code=404, headers={"Cache-Control": "public, max-age=3600"})
     return RedirectResponse(url, status_code=302, headers={"Cache-Control": "public, max-age=86400"})

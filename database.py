@@ -13,7 +13,7 @@ import os
 from datetime import datetime
 from typing import Dict, List, Optional
 
-from sqlalchemy import Column, DateTime, Integer, String, Text, create_engine, inspect, text
+from sqlalchemy import Column, DateTime, Integer, LargeBinary, String, Text, create_engine, inspect, text
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 from names import EXPECTED_VOTERS, awaiting_voters, name_key
@@ -93,6 +93,17 @@ class CoverCache(Base):
     key = Column(String, primary_key=True)
     url = Column(String, nullable=False, default="")
     checked_at = Column(DateTime, default=datetime.utcnow)
+
+
+class CoverImage(Base):
+    """The cover picture itself, kept so the page serves it from our domain."""
+
+    __tablename__ = "cover_images"
+
+    key = Column(String, primary_key=True)
+    mime = Column(String, nullable=False, default="image/jpeg")
+    data = Column(LargeBinary, nullable=False)
+    fetched_at = Column(DateTime, default=datetime.utcnow)
 
 
 class VoteRound(Base):
@@ -216,6 +227,31 @@ def get_cached_cover(key: str) -> Optional[Dict]:
         if not row:
             return None
         return {"url": row.url or "", "checked_at": row.checked_at}
+    finally:
+        db.close()
+
+
+def get_cover_image(key: str) -> Optional[Dict]:
+    db = SessionLocal()
+    try:
+        row = db.query(CoverImage).filter(CoverImage.key == key).first()
+        return {"mime": row.mime, "data": row.data} if row else None
+    finally:
+        db.close()
+
+
+def set_cover_image(key: str, data: bytes, mime: str) -> None:
+    db = SessionLocal()
+    try:
+        row = db.query(CoverImage).filter(CoverImage.key == key).first()
+        if row:
+            row.data, row.mime, row.fetched_at = data, mime, datetime.utcnow()
+        else:
+            db.add(CoverImage(key=key, data=data, mime=mime, fetched_at=datetime.utcnow()))
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        logger.error(f"set_cover_image failed: {e}")
     finally:
         db.close()
 
@@ -792,13 +828,18 @@ KNOWN_SPINES = {
 }
 
 
-def known_spine_for(title: str) -> Optional[Dict]:
+def _known_key(title: str, table: Dict) -> Optional[str]:
     """Match "Regeneration (1991)" or "The Wilderness Warrior Theodore Roosevelt..."."""
     t = _re_year.sub("", title or "").split(":")[0].strip().lower()
-    for key, spine in KNOWN_SPINES.items():
+    for key in table:
         if t == key or t.startswith(key + " "):
-            return spine
+            return key
     return None
+
+
+def known_spine_for(title: str) -> Optional[Dict]:
+    key = _known_key(title, KNOWN_SPINES)
+    return KNOWN_SPINES[key] if key else None
 
 
 _re_year = __import__("re").compile(r"[ ]*[(][0-9]{4}[)][ ]*$")
@@ -822,6 +863,42 @@ def seed_known_spines() -> int:
     except Exception as e:
         db.rollback()
         logger.error(f"seed_known_spines failed: {e}")
+        return 0
+    finally:
+        db.close()
+
+
+# Even-length descriptions for the ballot books (Alexander, 2026-12-17: "All
+# descriptions should be around the same length"). Written once over the
+# stored ones; an admin edit after that is kept.
+BLURBS_SETTING = "blurbs_v1"
+KNOWN_BLURBS = {
+    "regeneration": "Craiglockhart war hospital, 1917. The decorated officer and poet Siegfried Sassoon has publicly refused to keep fighting, and the army doctor W. H. R. Rivers must decide whether to send him back. Real people and invented ones meet in a spare, unflinching novel about what war does to the mind.",
+    "james": "Huckleberry Finn's journey down the Mississippi, told this time by the enslaved man Jim. Everett gives him his own voice, wit and hidden learning, and turns a famous American story into something harrowing, funny and new. Winner of the 2025 Pulitzer Prize for Fiction.",
+    "the wilderness warrior": "Douglas Brinkley's history of Theodore Roosevelt the naturalist: the bird-watcher and hunter who, as president, protected about 230 million acres, from national forests and bird refuges to the first national monuments. A long, detailed account of how American conservation began.",
+    "headshot": "Eight teenage girls meet at a run-down boxing gym in Reno to fight for the Daughters of America Cup. Each bout is a chapter, and each one jumps back and forward through the boxers' lives. A short, sharp debut novel about ambition, bodies and growing up.",
+    "land is a big deal": "Lars Doucet argues that rising land values quietly drive high rents and low wages, because owners collect gains the whole community creates. He makes a plain-spoken case for Henry George's fix, a tax on the value of land, and answers the usual objections.",
+}
+
+
+def seed_known_blurbs() -> int:
+    """Write KNOWN_BLURBS over the stored descriptions, once."""
+    db = SessionLocal()
+    try:
+        if db.query(Setting).filter(Setting.key == BLURBS_SETTING).first():
+            return 0
+        n = 0
+        for b in db.query(Book).all():
+            key = _known_key(b.title, KNOWN_BLURBS)
+            if key:
+                b.description = KNOWN_BLURBS[key]
+                n += 1
+        db.add(Setting(key=BLURBS_SETTING, value="1"))
+        db.commit()
+        return n
+    except Exception as e:
+        db.rollback()
+        logger.error(f"seed_known_blurbs failed: {e}")
         return 0
     finally:
         db.close()

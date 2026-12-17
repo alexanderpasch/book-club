@@ -24,12 +24,29 @@ const [url, shots] = process.argv.slice(2);
     r.thickest = Math.max(...hs); r.thinnest = Math.min(...hs);
     r.labelsBefore = await p.$$eval('.sh-score', e => e.length);
     if (shots) await p.screenshot({ path: `${shots}/${name}-shelf.png`, fullPage: true });
+    r.shelfTop = await p.$eval('.sh-case', e => e.getBoundingClientRect().top + window.scrollY);
+    r.howText = await p.$eval('.sh-how', e => e.innerText);
+    r.narration = await p.evaluate(() => /Engravings|drawn for us/.test(document.body.innerText));
+    if (name === 'desktop') {
+      const bk = await p.$('.sh-bk');
+      const before = await bk.evaluate(e => e.getBoundingClientRect().left);
+      await bk.hover();
+      await p.waitForTimeout(300);
+      r.hoverShift = (await bk.evaluate(e => e.getBoundingClientRect().left)) - before;
+      await p.mouse.move(5, 5);
+      await p.waitForTimeout(250);
+    }
     const target = await p.$('.sh-bk >> text=Headshot');
     await target.click();
     await p.waitForTimeout(350);
     r.sheetOpen = await p.$eval('#shBook', e => e.classList.contains('on') && getComputedStyle(e).visibility === 'visible');
     await p.$eval('#shRange', e => { e.value = '2'; e.dispatchEvent(new Event('input', { bubbles: true })); });
     if (shots) await p.screenshot({ path: `${shots}/${name}-book.png` });
+    r.emptyCritics = await p.$eval('#shBook', e => /None gathered|Critics for|Critics against/i.test(e.innerText));
+    r.coverWidth = await p.$eval('#shBook .sh-cover', e => e.getBoundingClientRect().width);
+    r.aboutBesideCover = await p.$eval('#shBook', e => e.querySelector('.sh-about').getBoundingClientRect().left
+      >= e.querySelector('.sh-cover').getBoundingClientRect().right);
+    r.aboutFontPx = await p.$eval('#shAbout', e => parseFloat(getComputedStyle(e).fontSize));
     await p.click('#shSave');
     await p.waitForTimeout(350);
     r.labelsAfter = await p.$$eval('.sh-score', e => e.map(x => x.textContent));
