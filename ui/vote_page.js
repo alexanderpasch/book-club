@@ -26,6 +26,16 @@ const [url, shots] = process.argv.slice(2);
     if (shots) await p.screenshot({ path: `${shots}/${name}-shelf.png`, fullPage: true });
     r.shelfTop = await p.$eval('.sh-case', e => e.getBoundingClientRect().top + window.scrollY);
     r.howText = await p.$eval('.sh-how', e => e.innerText);
+    // the books stand inside the drawn case's open bay, and the page sits on the marbled endpaper
+    r.inBay = await p.evaluate(() => {
+      const c = document.querySelector('.sh-case'), st = getComputedStyle(c), cb = c.getBoundingClientRect();
+      const sb = document.getElementById('shStack').getBoundingClientRect();
+      return sb.left >= cb.left + parseFloat(st.borderLeftWidth) - 1 && sb.right <= cb.right - parseFloat(st.borderRightWidth) + 1
+        && sb.bottom <= cb.bottom - parseFloat(st.borderBottomWidth) + 1 && sb.top >= cb.top + parseFloat(st.borderTopWidth) - 1
+        && parseFloat(st.borderTopWidth) > 40;
+    });
+    r.caseArt = await p.$eval('.sh-case', e => getComputedStyle(e).borderImageSource);
+    r.marble = await p.evaluate(() => getComputedStyle(document.body, '::before').backgroundImage);
     r.narration = await p.evaluate(() => /Engravings|drawn for us/.test(document.body.innerText));
     if (name === 'desktop') {
       const bk = await p.$('.sh-bk');

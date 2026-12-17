@@ -143,10 +143,10 @@ async def health():
 # a directory, so no other file in the repo can be reached.
 _ART_DIR = Path(__file__).resolve().parent / "art"
 _ART_FILES = {
-    "wood.jpg": "image/jpeg",
     "flowers.png": "image/png",
-    "tailpiece.jpg": "image/jpeg",
-    "club-nine.jpg": "image/jpeg",
+    "club-scene.jpg": "image/jpeg",
+    "bookcase-oak.jpg": "image/jpeg",
+    "marbled.jpg": "image/jpeg",
 }
 
 

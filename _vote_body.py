@@ -5,10 +5,9 @@ _BOOK_VOTE_BODY = """
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='85'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
 <header class="tc">
   <div class="tc-flowers"></div>
-  <img class="tc-oval" src="/vote/art/club-nine.jpg" width="860" height="440" alt="An engraving of a book club in session" fetchpriority="high">
+  <img class="tc-oval" src="/vote/art/club-scene.jpg" width="1040" height="540" alt="A wood engraving of a book club in session" fetchpriority="high">
   <div class="tc-caps">ATX Book Club</div>
   <h1 class="tc-title">Vote for our next read</h1>
-  <div class="tc-flowers"></div>
 <div class="tabs">
   <button class="tab-btn active" data-tab="vote">Vote</button>
   <button class="tab-btn" id="suggestTabBtn" data-tab="suggest">Suggest</button>
@@ -40,8 +39,9 @@ _BOOK_VOTE_BODY = """
   --paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 -.9 .32'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
   --brass:linear-gradient(90deg,#3b2c14,#7d6235 18%,#b8995c 38%,#e0c992 48%,#a2854d 62%,#6e5528 84%,#3f2f15);
 }
+  /* Marbled endpaper round the page. A fixed layer rather than a fixed background, which phones ignore. */
   body {
-    background: #f1eadb var(--paper) !important;
+    background: #6b5a44 !important;
     color: var(--text) !important;
   }
   .card {
@@ -50,6 +50,9 @@ _BOOK_VOTE_BODY = """
     box-shadow: 0 4px 24px rgba(44, 24, 16, 0.06), 0 1px 3px rgba(44, 24, 16, 0.04) !important;
   }
   .shell { max-width: 920px; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: #6b5a44 url(/vote/art/marbled.jpg) center / cover no-repeat; }
+  .shell > .card { margin: 36px auto !important; background: #f1eadb var(--paper) !important; border-radius: 0 !important; box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 0 0 7px #f1eadb, 0 0 0 8px rgba(120,90,40,.6), 0 18px 40px rgba(0,0,0,.4) !important; }
+  @media (max-width: 640px) { .shell > .card { margin: 10px 0 !important; } }
 
   /* ── Trade-card masthead: engraved oval, printer's flowers, plain tabs ── */
   .card { overflow: hidden !important; padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
@@ -678,7 +681,7 @@ _BOOK_VOTE_BODY = """
   /* ── Vote tab: books flat, spines out, in their real cover colours ── */
   .sh-wrap { max-width: 640px; margin: 0 auto; padding: 4px 0 8px; }
   .sh-note { margin: 6px 0 0; text-align: center; font: italic 400 15px 'EB Garamond', Georgia, serif; color: #6f604f; }
-  .sh-ledge { position: relative; margin: 18px 6px 0; }
+  .sh-ledge { position: relative; margin: 14px 0 0; }
   .sh-stack { position: relative; display: flex; flex-direction: column; }
   .sh-bk { position: relative; display: flex; align-items: center; gap: 10px; width: auto; min-height: var(--h); margin: 0; padding: 5px 14px 5px 16px;
     border: 0; text-align: left; cursor: pointer; font: inherit; color: var(--ink); background-color: var(--c); border-radius: 2px 1px 1px 2px;
@@ -711,24 +714,14 @@ _BOOK_VOTE_BODY = """
     background: #17130f; border-radius: 2px; font: 700 20px 'EB Garamond', Georgia, serif; font-variant-numeric: lining-nums;
     box-shadow: inset 0 0 0 1px #d9b96a, inset 0 0 0 3px #17130f, inset 0 0 0 4px rgba(217,185,106,.5), 0 1px 2px rgba(0,0,0,.6); }
   .sh-score span { background: linear-gradient(180deg, #fff0c2, #e4c274 50%, #b88d3e); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  /* The bookcase: one bay of a walnut case. Top rail, side stiles, a darker back
-     panel in shadow, and a shelf with a moulded front edge. */
-  .sh-case { position: relative; padding: 12px 11px 0; background: #4a2f1c url(/vote/art/wood.jpg) 0 0/600px auto;
-    box-shadow: 0 1px 0 rgba(255,236,200,.25) inset, 0 18px 24px -14px rgba(50,28,10,.55), 0 2px 3px rgba(40,22,8,.3); }
-  .sh-case::before { content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(90deg, rgba(0,0,0,.28), rgba(255,226,180,.08) 3px, transparent 9px, transparent calc(100% - 9px), rgba(0,0,0,.08) calc(100% - 3px), rgba(0,0,0,.35)),
-                linear-gradient(rgba(255,226,180,.12), transparent 4px); }
-  .sh-niche { position: relative; padding: 26px 12px 0; background: #2b1b10 url(/vote/art/wood.jpg) 120px 40px/700px auto;
-    box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); }
-  .sh-niche::before { content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(rgba(14,8,4,.78), rgba(14,8,4,.55) 18px, rgba(14,8,4,.42) 45%, rgba(14,8,4,.5)),
-                linear-gradient(90deg, rgba(14,8,4,.45), transparent 22px, transparent calc(100% - 22px), rgba(14,8,4,.45)); }
+  /* The bookcase: an engraved Regency oak case, drawn round the stack as a nine-slice border.
+     Its border widths follow the case's own width (cqw), so the drawing keeps its proportions. */
+  .sh-ledge { container-type: inline-size; }
+  .sh-case { position: relative; border-style: solid; border-color: transparent;
+    border-image: url(/vote/art/bookcase-oak.jpg) 318 126 161 176 fill stretch;
+    border-width: 26.5cqw 10.5cqw 13.42cqw 14.67cqw; mix-blend-mode: multiply; }
+  .sh-niche { position: relative; padding: 14px 6px 0; }
   .sh-niche .sh-stack { z-index: 1; }
-  .sh-board { position: relative; height: 19px; margin: 0 -11px; background: #5a3822 url(/vote/art/wood.jpg) 40px 120px/600px auto; }
-  .sh-board::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px;
-    background: linear-gradient(rgba(255,228,186,.16), rgba(255,228,186,.05)); box-shadow: 0 1px 0 rgba(0,0,0,.35), 0 2px 0 rgba(255,226,180,.12); }
-  .sh-board::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; top: 6px;
-    background: linear-gradient(rgba(255,226,180,.1), transparent 30%, transparent 70%, rgba(0,0,0,.32)); }
   .sh-foot { margin: 22px 16px 0; text-align: center; }
   .sh-count { font: 400 16.5px 'EB Garamond', Georgia, serif; color: #6f604f; }
   .sh-go { display: block; width: 100%; max-width: 420px; margin: 8px auto 0; padding: 14px; border: 0; border-radius: 0; background: var(--acc); color: #f4eee2;
@@ -748,8 +741,6 @@ _BOOK_VOTE_BODY = """
   .sh-how { max-width: 420px; margin: 20px auto 0; padding: 14px 4px 0; border-top: 1px solid #d8ccb4; text-align: left; }
   .sh-how-h { font: 600 16.5px 'EB Garamond', Georgia, serif; color: var(--acc); margin-bottom: 4px; }
   .sh-how p { margin: 4px 0 0; font: 400 15.5px/1.4 'EB Garamond', Georgia, serif; color: #33281f; }
-  .sh-tail { display: block; width: 74%; max-width: 520px; margin: 26px auto 0; mix-blend-mode: multiply;
-    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%); }
 
   /* Sheets: one book, the comparison, and your scores before they go */
   .sh-veil { position: fixed; inset: 0; z-index: 40; background: rgba(30,20,12,.45); opacity: 0; pointer-events: none; transition: opacity .2s; }
@@ -834,20 +825,23 @@ _BOOK_VOTE_BODY = """
     .tc { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); column-gap: 36px; align-items: center; padding: 18px 28px 0; }
     .tc > .tc-flowers { grid-column: 1 / -1; }
     .tc-oval { grid-column: 1; grid-row: 2 / span 3; margin: 6px 0 4px; max-width: 520px; }
-    .tc-caps { grid-column: 2; grid-row: 2; align-self: end; font-size: 17px; }
-    .tc h1.tc-title { grid-column: 2; grid-row: 3; font-size: 50px; margin: 6px 0 10px; }
-    .tc .tabs { grid-column: 2; grid-row: 4; align-self: start; }
-    .tc .tab-btn { font-size: 19px; padding: 10px 13px 8px; }
+    /* Title page: caps over a rule, a large title, the tabs under a hairline, all set left */
+    .tc-caps { grid-column: 2; grid-row: 2; align-self: end; justify-content: flex-start; font-size: 15px; }
+    .tc-caps::before { display: none; }
+    .tc-caps::after { flex: 1; width: auto; }
+    .tc h1.tc-title { grid-column: 2; grid-row: 3; text-align: left; font-size: 58px; line-height: 1; font-weight: 500; margin: 14px 0 22px; }
+    .tc .tabs { grid-column: 2; grid-row: 4; align-self: start; justify-content: flex-start; border-top: 1px solid rgba(46,32,22,.35); padding-top: 4px; }
+    .tc .tab-btn { font: 500 13px 'Jost', sans-serif; letter-spacing: .16em; text-transform: uppercase; padding: 10px 18px 8px 0; }
+    .tc .tab-btn.active { box-shadow: none; color: var(--acc); }
     .sh-wrap { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) 330px; column-gap: 48px; padding: 0 12px 8px; }
     .sh-note { grid-column: 1 / -1; margin-top: 18px; }
-    .sh-ledge { grid-column: 1; grid-row: 2; margin: 18px 0 0; }
+    .sh-ledge { grid-column: 1; grid-row: 2; margin: 12px 0 0; }
     .sp-condensed .sh-t { font-size: 32px; }
     .sh-foot { grid-column: 2; grid-row: 2; margin: 18px 0 0; text-align: left; align-self: start; }
     .sh-count { font-size: 17.5px; }
     .sh-go { margin: 10px 0 0; max-width: none; }
     .sh-how { margin: 22px 0 0; padding: 16px 0 0; }
     .sh-how p { font-size: 17px; }
-    .sh-tail { grid-column: 1 / -1; }
   }
   @media (prefers-reduced-motion: reduce) { .sh-sheet, .sh-veil, .sh-bk { transition: none !important; } }
 
@@ -889,7 +883,7 @@ _BOOK_VOTE_BODY = """
 
   <div class="sh-wrap" id="bsShop" style="display:none">
     <div class="sh-ledge">
-      <div class="sh-case"><div class="sh-niche"><div class="sh-stack" id="shStack"></div></div><div class="sh-board"></div></div>
+      <div class="sh-case"><div class="sh-niche"><div class="sh-stack" id="shStack"></div></div></div>
     </div>
     <div class="sh-foot">
       <div class="sh-count" id="shCount"></div>
@@ -901,7 +895,6 @@ _BOOK_VOTE_BODY = """
         <p>Ties go to the book with fewer &minus;2s, then more +3s.</p>
       </div>
     </div>
-    <img class="sh-tail" src="/vote/art/tailpiece.jpg" width="560" height="141" alt="" loading="lazy">
   </div>
   <div class="sh-veil" id="shVeil"></div>
   <div class="sh-sheet" id="shBook" role="dialog" aria-modal="true" aria-label="Book" tabindex="-1"></div>

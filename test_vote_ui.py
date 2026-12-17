@@ -46,7 +46,7 @@ class VotePageInBrowserTest(unittest.TestCase):
             "import database, json\n"
             "database.init_db()\n"
             "for t,a,p in json.loads(%r):\n"
-            "    database.add_book(t, a, pages=p, description='About ' + t, details={'cover_url': '/vote/art/tailpiece.jpg'})\n"
+            "    database.add_book(t, a, pages=p, description='About ' + t, details={'cover_url': '/vote/art/club-scene.jpg'})\n"
             "database.set_setting('voting_open', '1')\n"
         ) % json.dumps(BOOKS)
         subprocess.run([sys.executable, "-c", seed], cwd=HERE, env=env, check=True, capture_output=True)
@@ -104,6 +104,9 @@ class VotePageInBrowserTest(unittest.TestCase):
                 self.assertFalse(r["narration"], "no captions narrating the pictures")
                 self.assertFalse(r["emptyCritics"], "no empty critics sections")
                 self.assertIn("Ties go to", r["howText"], "the voting rules are explained")
+                self.assertTrue(r["inBay"], "the books stand inside the bookcase's open bay")
+                self.assertIn("bookcase-oak.jpg", r["caseArt"], "the oak bookcase is drawn round the books")
+                self.assertIn("marbled.jpg", r["marble"], "the page sits on the marbled endpaper")
                 if width == "desktop":
                     self.assertLess(r["shelfTop"], 700, "the bookcase starts on the first screen")
                     self.assertGreater(r["hoverShift"], 4, "a book moves out under the pointer")
