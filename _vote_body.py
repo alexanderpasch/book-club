@@ -7,6 +7,7 @@ _BOOK_VOTE_BODY = """
   <div class="vm-top">
     <div class="vm-eyebrow"><span class="vm-rule"></span>ATX Book Club<span class="vm-rule"></span></div>
     <h1 class="vm-title">Vote for our next read</h1>
+    <svg class="vm-orn" viewBox="0 0 220 14" aria-hidden="true"><g fill="none" stroke="#c99b4e" stroke-width="1"><path d="M4 7 H84"/><path d="M136 7 H216"/><path d="M84 7 c6 -6 12 -6 16 0 c-4 6 -10 6 -16 0"/><path d="M136 7 c-6 -6 -12 -6 -16 0 c4 6 10 6 16 0"/></g><path d="M110 1 l5 6 l-5 6 l-5 -6 z" fill="#e2c27f"/><circle cx="4" cy="7" r="1.6" fill="#e2c27f"/><circle cx="216" cy="7" r="1.6" fill="#e2c27f"/></svg>
     <p class="vm-sub">Rank your top four books. A veto is optional.</p>
   </div>
 <div class="tabs">
@@ -63,11 +64,18 @@ _BOOK_VOTE_BODY = """
   .vm-rule { display: block; width: 28px; height: 1px; background: linear-gradient(90deg, transparent, #d9b878); }
   .vm-rule:last-child { background: linear-gradient(90deg, #d9b878, transparent); }
   .vote-mast h1.vm-title {
-    margin: 6px 0 2px; color: #f3dca6 !important; font-family: 'IM Fell English', 'Cormorant Garamond', Georgia, serif;
+    margin: 6px 0 0; color: #f3dca6 !important;
+    background: linear-gradient(180deg, #fbecc4 20%, #e2c27f 60%, #b98d45); -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; text-shadow: none; font-family: 'IM Fell English', 'Cormorant Garamond', Georgia, serif;
     font-weight: 400; font-size: clamp(1.75rem, 5.2vw, 2.4rem); line-height: 1.1; letter-spacing: .005em;
   }
+  .vm-orn { display: block; width: 200px; height: 13px; margin: 4px auto 6px; }
+  .vote-mast::after {
+    content: ""; position: absolute; left: 14px; right: 14px; bottom: 6px; height: 4px; pointer-events: none;
+    border-top: 1px solid rgba(226,194,127,.25); border-bottom: 1px solid rgba(226,194,127,.5);
+  }
   .vm-sub { margin: 0; font-family: 'EB Garamond', Georgia, serif; font-size: 16px; color: #cdbb98; }
-  .vote-mast .tabs { justify-content: center; border-bottom: 0; padding: 0 8px; }
+  .vote-mast .tabs { justify-content: center; border-bottom: 0; padding: 0 8px 12px; }
   .vote-mast .tab-btn { color: #bfa983; font-family: 'EB Garamond', Georgia, serif; font-size: 16px; letter-spacing: .02em; font-weight: 500; padding: 10px 16px 11px; }
   .vote-mast .tab-btn:hover { color: #f3dca6; }
   .vote-mast .tab-btn.active { color: #f3dca6; border-bottom-color: #e2c27f; }
@@ -710,79 +718,102 @@ _BOOK_VOTE_BODY = """
   .bs-btn.solid:hover { background: var(--brass-2); }
   .bs-btn[disabled] { opacity: .45; cursor: default; }
 
-  /* Shelf: a carved case with cornice, fluted pilasters, brass rails and bookends */
-  .bs-case { margin: 24px 0 0; position: relative; filter: drop-shadow(0 18px 22px rgba(0,0,0,.55)); }
-  .bs-cornice {
-    position: relative; height: 54px; margin: 0 -8px; border-radius: 3px 3px 0 0;
+  /* Bookcase: a carved library case. Crown with pediment and cartouche,
+     gilt bands, fluted pilasters with capitals, tooled back panel, a picture
+     light, shelves with carved aprons. Books lie flat so titles read across. */
+  .bs-case { margin: 22px 0 0; position: relative; filter: drop-shadow(0 22px 26px rgba(0,0,0,.6)); }
+  .bs-crown { position: relative; margin: 0 -10px; padding-top: 70px; }
+  .bs-pediment { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: min(340px, 86%); height: auto; display: block; }
+  .bs-bands {
+    position: relative; height: 50px; border-radius: 2px;
     background:
-      linear-gradient(180deg, #7a4f2c 0 3px, #4a2d18 3px 7px, #8a5a33 7px 9px, #3a2313 9px 12px, transparent 12px),
-      repeating-linear-gradient(90deg, #6b4426 0 9px, #2a180c 9px 14px) 0 34px / 100% 9px no-repeat,
-      linear-gradient(180deg, #3a2313 0 34px, #6b4426 34px 43px, #8a5a33 43px 45px, #2c1a0d 45px 50px, #a8834a 50px 51px, #2c1a0d 51px);
-    display: flex; justify-content: center; align-items: flex-start;
+      linear-gradient(180deg, #f3dca6 0 1px, #b8893f 1px 3px, transparent 3px) 0 0 / 100% 3px no-repeat,
+      linear-gradient(180deg, #5a3820, #2c1a0d) 0 3px / 100% 7px no-repeat,
+      radial-gradient(ellipse 4.5px 6px at 50% 55%, #e9cd8d 0 45%, #9c7436 55%, transparent 62%) 0 10px / 14px 14px repeat-x,
+      linear-gradient(180deg, #24150b, #3a2313) 0 10px / 100% 14px no-repeat,
+      linear-gradient(180deg, #d6b36d 0 1px, transparent 1px) 0 24px / 100% 1px no-repeat,
+      repeating-linear-gradient(90deg, #7a4f2c 0 8px, #1d1108 8px 12px) 0 26px / 100% 9px no-repeat,
+      linear-gradient(180deg, #6b4426 0 2px, #3a2313 2px 9px, #f3dca6 9px 10px, #b8893f 10px 12px, #2c1a0d 12px) 0 35px / 100% 15px no-repeat;
+    box-shadow: 0 6px 10px rgba(0,0,0,.45);
   }
-  .bs-plate {
-    margin-top: 13px; padding: 2px 14px; border-radius: 2px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
-    color: #2a180c; background: linear-gradient(180deg, #f3dca6, #c89c55 55%, #e2c27f);
-    box-shadow: 0 1px 0 rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.25); white-space: nowrap;
-  }
-  .bs-plate b { font-weight: 700; }
   .bs-case-body {
-    position: relative; padding: 22px 22px 0;
-    background: radial-gradient(80% 50% at 50% 0%, rgba(240,190,110,.16), transparent 70%), linear-gradient(180deg, #120a05, #1e120a);
-    box-shadow: inset 0 10px 18px rgba(0,0,0,.7);
-  }
-  .bs-case-body::before, .bs-case-body::after {
-    content: ""; position: absolute; top: 0; bottom: 0; width: 15px;
+    position: relative; padding: 24px 34px 6px;
     background:
-      linear-gradient(180deg, #8a5a33 0 3px, transparent 3px calc(100% - 3px), #8a5a33 calc(100% - 3px)),
-      repeating-linear-gradient(90deg, #5a3820 0 2px, #2c1a0d 2px 3px, #7a4f2c 3px 5px);
-    box-shadow: inset 0 0 0 1px rgba(0,0,0,.4);
+      radial-gradient(70% 38% at 50% 0%, rgba(255,214,140,.30), rgba(255,190,110,.08) 55%, transparent 75%),
+      repeating-linear-gradient(45deg, transparent 0 21px, rgba(214,179,109,.07) 21px 22px),
+      repeating-linear-gradient(-45deg, transparent 0 21px, rgba(214,179,109,.07) 21px 22px),
+      linear-gradient(180deg, #2a1410, #1a0d09 60%, #140a07);
+    box-shadow: inset 0 12px 22px rgba(0,0,0,.75), inset 0 -10px 18px rgba(0,0,0,.5);
   }
-  .bs-case-body::before { left: 0; }
-  .bs-case-body::after { right: 0; }
+  .bs-lamp {
+    position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 120px; height: 9px; border-radius: 0 0 6px 6px;
+    background: linear-gradient(180deg, #f3dca6, #a37a37 60%, #6d5124);
+    box-shadow: 0 6px 18px 6px rgba(255,205,130,.28);
+  }
+  .bs-pilaster { position: absolute; top: -2px; bottom: 0; width: 24px; display: flex; flex-direction: column; }
+  .bs-pilaster.l { left: 0; } .bs-pilaster.r { right: 0; }
+  .bs-pilaster .cap {
+    height: 30px; flex-shrink: 0; margin: 0 -3px;
+    background:
+      radial-gradient(circle at 18% 70%, #f3dca6 0 2px, #9c7436 2.5px 4px, transparent 4.5px),
+      radial-gradient(circle at 82% 70%, #f3dca6 0 2px, #9c7436 2.5px 4px, transparent 4.5px),
+      linear-gradient(180deg, #f3dca6 0 1px, #b8893f 1px 3px, #4a2d18 3px 7px, #d6b36d 7px 8px, #3a2313 8px 22px, #b8893f 22px 24px, #5a3820 24px);
+  }
+  .bs-pilaster .shaft {
+    flex: 1;
+    background:
+      linear-gradient(90deg, #2c1a0d 0 2px, transparent 2px calc(100% - 2px), #2c1a0d calc(100% - 2px)),
+      repeating-linear-gradient(90deg, #6b4426 0 1px, #3a2313 1px 3px, #8a5a33 3px 4px, #4a2d18 4px 5px);
+    box-shadow: inset 0 0 0 1px rgba(214,179,109,.35);
+  }
+  .bs-pilaster .base { height: 18px; flex-shrink: 0; margin: 0 -3px; background: linear-gradient(180deg, #b8893f 0 2px, #5a3820 2px 8px, #d6b36d 8px 9px, #2c1a0d 9px); }
   .bs-plinth {
-    height: 22px; margin: 0 -8px; border-radius: 0 0 3px 3px;
-    background: linear-gradient(180deg, #a8834a 0 1px, #6b4426 1px 4px, #3a2313 4px 6px, #5a3820 6px 15px, #2c1a0d 15px);
+    position: relative; height: 34px; margin: 0 -10px; border-radius: 0 0 3px 3px;
+    background:
+      linear-gradient(180deg, #f3dca6 0 1px, #b8893f 1px 3px, #3a2313 3px 6px, transparent 6px) 0 0 / 100% 6px no-repeat,
+      radial-gradient(circle at 50% 50%, #f3dca6 0 2px, #b8893f 2.5px 4px, #3a2313 4.5px 5.5px, transparent 6px) 0 8px / 26px 16px repeat-x,
+      linear-gradient(180deg, #2c1a0d 0 6px, #4a2d18 6px 24px, #8a5a33 24px 26px, #2c1a0d 26px 30px, #6b4426 30px);
   }
-  .bs-shelves { margin: 0; display: flex; flex-direction: column; gap: 26px; }
-  .bs-shelf-row {
-    position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding: 0 4px 16px;
-    background: linear-gradient(180deg, #a8834a 0 1px, #8a5a33 1px 3px, #5a3820 3px 12px, #2c1a0d 12px 16px) bottom / 100% 16px no-repeat;
+  .bs-shelves { margin: 0; display: flex; flex-direction: column; gap: 30px; }
+  .bs-shelf-row { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 18px; padding: 0 2px 15px; }
+  .bs-shelf-row::before {
+    content: ""; position: absolute; left: -10px; right: -10px; bottom: 0; height: 15px;
+    background: linear-gradient(180deg, #f3dca6 0 1px, #b8893f 1px 3px, #8a5a33 3px 5px, #5a3820 5px 11px, #2c1a0d 11px);
+    box-shadow: 0 3px 0 rgba(0,0,0,.35);
   }
-  .bs-shelf-row::before, .bs-shelf-row::after {
-    content: ""; flex: 0 0 13px; height: 72px; align-self: flex-end;
-    background: linear-gradient(90deg, #8a6a32, #f3dca6 40%, #b88d47 70%, #6d5124);
-    clip-path: polygon(0 100%, 0 22%, 22% 6%, 50% 0, 78% 6%, 100% 22%, 100% 100%);
+  .bs-shelf-row::after {
+    content: ""; position: absolute; left: -4px; right: -4px; bottom: -11px; height: 11px;
+    background: radial-gradient(circle at 50% 0, #4a2d18 0 9px, #b8893f 9px 10px, transparent 10.5px) 0 0 / 22px 11px repeat-x;
   }
-  .bs-shelves .bs-shelf-row:last-child { margin-bottom: 0; }
+  .bs-stack { flex: 1 1 0; max-width: 430px; display: flex; flex-direction: column; align-items: center; }
   .bs-spine {
-    position: relative; border: 0; padding: 10px 0 9px; border-radius: 3px 3px 1px 1px;
-    display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px;
-    background-image: linear-gradient(90deg, rgba(0,0,0,.38), rgba(255,255,255,.10) 28%, rgba(0,0,0,0) 58%, rgba(0,0,0,.34));
-    box-shadow: inset 0 2px 0 rgba(255,255,255,.07), 1px 0 0 rgba(0,0,0,.5);
+    position: relative; border: 0; border-radius: 3px 2px 2px 3px; padding: 0 12px 0 10px;
+    display: flex; flex-direction: row; align-items: center; gap: 10px; text-align: left;
+    background-image:
+      linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.03) 30%, rgba(0,0,0,0) 55%, rgba(0,0,0,.32)),
+      linear-gradient(90deg, rgba(0,0,0,.25), transparent 6%, transparent 94%, rgba(0,0,0,.25));
+    box-shadow: 0 1px 0 rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.08);
     transition: transform .25s ease;
   }
-  .bs-spine:hover, .bs-spine:focus-visible { transform: translateY(-12px); }
+  .bs-spine:hover, .bs-spine:focus-visible { transform: translateX(10px); }
   .bs-spine .band {
-    width: 80%; height: 9px; flex-shrink: 0; border-radius: 2px;
-    border-top: 1px solid #d6b36d; border-bottom: 1px solid #d6b36d;
-    background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(0,0,0,.28));
-    box-shadow: 0 2px 0 -1px rgba(214,179,109,.55), 0 -2px 0 -1px rgba(214,179,109,.55);
+    align-self: stretch; margin: 5px 0; width: 8px; flex-shrink: 0; border-radius: 2px;
+    border-left: 1px solid #d6b36d; border-right: 1px solid #d6b36d;
+    background: linear-gradient(90deg, rgba(0,0,0,.3), rgba(255,255,255,.15), rgba(0,0,0,.3));
+    box-shadow: 2px 0 0 -1px rgba(214,179,109,.5), -2px 0 0 -1px rgba(214,179,109,.5);
   }
   .bs-spine .t {
-    writing-mode: vertical-rl; transform: rotate(180deg); font-family: 'IM Fell English', Georgia, serif;
-    font-size: 14.5px; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-height: 0;
-    width: 74%; padding: 7px 0; box-sizing: border-box; text-align: center;
-    background: rgba(0,0,0,.20); border-left: 1px solid rgba(214,179,109,.6); border-right: 1px solid rgba(214,179,109,.6);
+    flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center;
+    font-family: 'IM Fell English', Georgia, serif; font-size: 16px; line-height: 1.1;
+    white-space: nowrap; overflow: hidden; padding: 0 9px;
+    border-left: 1px solid rgba(214,179,109,.55); border-right: 1px solid rgba(214,179,109,.55);
+    background: rgba(0,0,0,.16); margin: 4px 0;
   }
-  .bs-spine .a {
-    writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase;
-    opacity: .9; flex-shrink: 0; max-height: 86px; line-height: 1.1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-  }
+  .bs-spine .a { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; opacity: .9; white-space: nowrap; flex-shrink: 0; overflow: hidden; max-width: 34%; }
   .bs-tag {
-    position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 22px; height: 40px;
-    color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: flex-end; justify-content: center;
-    padding-bottom: 10px; box-sizing: border-box; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+    position: absolute; left: -12px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 50%;
+    color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    border: 2px solid #e2c27f; box-shadow: 0 2px 4px rgba(0,0,0,.6); z-index: 2;
   }
   .bs-floor-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
 
@@ -938,10 +969,44 @@ _BOOK_VOTE_BODY = """
     <!-- All books -->
     <section class="bs-screen" id="bsFloor" aria-label="All books">
       <h2 class="bs-h2">The books</h2>
-      <p class="bs-sub">Tap a book for its details and reviews. Wider spines are longer books.</p>
+      <p class="bs-sub">Tap a book for its details and reviews. Thicker books are longer reads.</p>
       <div class="bs-case">
-        <div class="bs-cornice" aria-hidden="true"><span class="bs-plate"><b id="bsCount"></b> books on the ballot</span></div>
-        <div class="bs-case-body"><div class="bs-shelves" id="bsShelves"></div></div>
+        <div class="bs-crown">
+          <svg class="bs-pediment" viewBox="0 0 340 92" aria-hidden="true">
+            <defs>
+              <linearGradient id="bsGilt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e2ae"/><stop offset=".5" stop-color="#c99b4e"/><stop offset="1" stop-color="#8a6a32"/></linearGradient>
+              <linearGradient id="bsWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4426"/><stop offset="1" stop-color="#2c1a0d"/></linearGradient>
+            </defs>
+            <path d="M8 92 Q170 -4 332 92 L312 92 Q170 18 28 92 Z" fill="url(#bsWood)"/>
+            <path d="M8 92 Q170 -4 332 92" fill="none" stroke="url(#bsGilt)" stroke-width="2"/>
+            <path d="M28 92 Q170 18 312 92" fill="none" stroke="#b8893f" stroke-width="1"/>
+            <g fill="none" stroke="url(#bsGilt)" stroke-width="2">
+              <path d="M20 88 a8 8 0 1 1 8 -8 a5 5 0 1 1 -5 5 a2.5 2.5 0 1 1 2.5 -2.5"/>
+              <path d="M320 88 a8 8 0 1 0 -8 -8 a5 5 0 1 0 5 5 a2.5 2.5 0 1 0 -2.5 -2.5"/>
+            </g>
+            <g fill="url(#bsGilt)">
+              <ellipse cx="98" cy="64" rx="7" ry="3" transform="rotate(-28 98 64)"/><ellipse cx="88" cy="70" rx="7" ry="3" transform="rotate(-22 88 70)"/>
+              <ellipse cx="78" cy="76" rx="7" ry="3" transform="rotate(-16 78 76)"/><ellipse cx="102" cy="74" rx="6" ry="2.6" transform="rotate(20 102 74)"/>
+              <ellipse cx="92" cy="80" rx="6" ry="2.6" transform="rotate(14 92 80)"/>
+              <ellipse cx="242" cy="64" rx="7" ry="3" transform="rotate(28 242 64)"/><ellipse cx="252" cy="70" rx="7" ry="3" transform="rotate(22 252 70)"/>
+              <ellipse cx="262" cy="76" rx="7" ry="3" transform="rotate(16 262 76)"/><ellipse cx="238" cy="74" rx="6" ry="2.6" transform="rotate(-20 238 74)"/>
+              <ellipse cx="248" cy="80" rx="6" ry="2.6" transform="rotate(-14 248 80)"/>
+              <path d="M170 8 c5 7 7 12 0 20 c-7 -8 -5 -13 0 -20 z"/>
+            </g>
+            <ellipse cx="170" cy="60" rx="64" ry="27" fill="#2c1a0d" stroke="url(#bsGilt)" stroke-width="3"/>
+            <ellipse cx="170" cy="60" rx="57" ry="21" fill="url(#bsGilt)"/>
+            <ellipse cx="170" cy="60" rx="53" ry="18" fill="none" stroke="#7a5a26" stroke-width=".8"/>
+            <text x="170" y="56" text-anchor="middle" font-family="'EB Garamond', Georgia, serif" font-size="9.5" letter-spacing="2.6" fill="#3a2313">THE BALLOT</text>
+            <text x="170" y="71" text-anchor="middle" font-family="'IM Fell English', Georgia, serif" font-size="14" fill="#2a180c" id="bsCount"></text>
+          </svg>
+          <div class="bs-bands" aria-hidden="true"></div>
+        </div>
+        <div class="bs-case-body">
+          <div class="bs-pilaster l" aria-hidden="true"><span class="cap"></span><span class="shaft"></span><span class="base"></span></div>
+          <div class="bs-pilaster r" aria-hidden="true"><span class="cap"></span><span class="shaft"></span><span class="base"></span></div>
+          <div class="bs-lamp" aria-hidden="true"></div>
+          <div class="bs-shelves" id="bsShelves"></div>
+        </div>
         <div class="bs-plinth" aria-hidden="true"></div>
       </div>
       <div class="bs-floor-actions">
@@ -1365,25 +1430,34 @@ _BOOK_VOTE_BODY = """
   }
   function drawFloor() {
     var box = document.getElementById("bsShelves");
-    var avail = Math.max(200, box.clientWidth - 46);
-    document.getElementById("bsCount").textContent = BOOKS.length;
-    var rows = [[]], used = 0;
-    BOOKS.forEach(function(b, i) {
-      var w = spineSize(b).w + 6;
-      if (used + w > avail && rows[rows.length - 1].length) { rows.push([]); used = 0; }
-      rows[rows.length - 1].push(i); used += w;
-    });
+    document.getElementById("bsCount").textContent = BOOKS.length + (BOOKS.length === 1 ? " book" : " books");
+    var perRow = box.clientWidth >= 560 ? 2 : 1;
+    var nStacks = Math.max(1, Math.ceil(BOOKS.length / 5));
+    if (nStacks % perRow) nStacks += perRow - (nStacks % perRow);
+    nStacks = Math.min(nStacks, BOOKS.length || 1);
+    var stacks = [];
+    for (var k = 0; k < nStacks; k++) stacks.push([]);
+    BOOKS.forEach(function(b, i) { stacks[Math.floor(i * nStacks / BOOKS.length)].push(i); });
+    var rows = [];
+    for (var r = 0; r < stacks.length; r += perRow) rows.push(stacks.slice(r, r + perRow));
     box.innerHTML = rows.map(function(row) {
-      return '<div class="bs-shelf-row">' + row.map(function(i) {
-        var b = BOOKS[i], c = clothFor(b), sz = spineSize(b), inf = info(b), mk = markFor(i);
-        var surname = (b.author || "").split(" ").filter(Boolean).pop() || "";
-        var label = inf.main + " by " + (b.author || "") + (b.pages ? ", " + b.pages + " pages" : "")
-          + (mk ? (mk.text === "X" ? ", vetoed" : ", your choice number " + mk.text) : "");
-        return '<button class="bs-spine" data-book="' + i + '" aria-label="' + _escHtml(label) + '"'
-          + ' style="width:' + sz.w + 'px;height:' + sz.h + 'px;background-color:' + c.bg + ';color:' + c.ink + '">'
-          + (mk ? '<span class="bs-tag" style="background:' + mk.color + '">' + mk.text + '</span>' : '')
-          + '<span class="band"></span><span class="t">' + _escHtml(inf.main) + '</span>'
-          + '<span class="a">' + _escHtml(surname) + '</span><span class="band"></span></button>';
+      return '<div class="bs-shelf-row">' + row.map(function(stack) {
+        return '<div class="bs-stack">' + stack.map(function(i, j) {
+          var b = BOOKS[i], c = clothFor(b), inf = info(b), mk = markFor(i);
+          var surname = (b.author || "").split(" ").filter(Boolean).pop() || "";
+          var p = b.pages || 300;
+          var h = Math.max(42, Math.min(64, Math.round(32 + p / 22)));
+          var seed = 0; for (var q = 0; q < inf.main.length; q++) seed = (seed * 31 + inf.main.charCodeAt(q)) % 997;
+          var w = 88 + (seed % 13);
+          var shift = (j % 2 ? 1 : -1) * (seed % 7);
+          var label = inf.main + " by " + (b.author || "") + (b.pages ? ", " + b.pages + " pages" : "")
+            + (mk ? (mk.text === "X" ? ", vetoed" : ", your choice number " + mk.text) : "");
+          return '<button class="bs-spine" data-book="' + i + '" aria-label="' + _escHtml(label) + '"'
+            + ' style="width:' + w + '%;height:' + h + 'px;margin-left:' + shift + 'px;background-color:' + c.bg + ';color:' + c.ink + '">'
+            + (mk ? '<span class="bs-tag" style="background:' + mk.color + '">' + mk.text + '</span>' : '')
+            + '<span class="band"></span><span class="t"><span class="tt">' + _escHtml(inf.main) + '</span></span>'
+            + '<span class="a">' + _escHtml(surname) + '</span><span class="band"></span></button>';
+        }).join("") + '</div>';
       }).join("") + '</div>';
     }).join("");
     fitSpines();
@@ -1407,8 +1481,8 @@ _BOOK_VOTE_BODY = """
   function fitSpines() {
     document.querySelectorAll("#bsShelves .bs-spine").forEach(function(sp) {
       var a = sp.querySelector(".a"), t = sp.querySelector(".t");
-      if (a) _fit(a, 10.5, 7.5, false);
-      if (t) _fit(t, 14.5, 10.5, true);
+      if (a) _fit(a, 11, 8.5, false);
+      if (t) _fit(t, 16, 11.5, true);
     });
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { if (bs.screen === "floor") fitSpines(); });
