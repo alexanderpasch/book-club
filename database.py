@@ -307,14 +307,17 @@ def upsert_book_vote(voter_name: str, vote_data: dict, ip_address: str = None) -
 
 
 # Score voting (from December 2026): each voter gives every book a whole score
-# from -2 to +3. Highest total wins; ties go to the book with fewer -2s, then
-# more +3s. Ballots are stored as {"scores": {title: score}}.
-SCORE_MIN = -2
-SCORE_MAX = 3
+# from -1 (would rather not) to +2 (would love to read). Highest total wins;
+# ties go to the book with fewer -1s, then more +2s. Ballots are stored as
+# {"scores": {title: score}}. The first ballots used -2 to +3; past rounds are
+# read with that wider range so nothing already cast is lost.
+SCORE_MIN = -1
+SCORE_MAX = 2
+PAST_SCORE_MIN, PAST_SCORE_MAX = -2, 3
 SCORE_VALUES = list(range(SCORE_MIN, SCORE_MAX + 1))
 
 
-def clean_scores(raw) -> Dict[str, int]:
+def clean_scores(raw, lo: int = SCORE_MIN, hi: int = SCORE_MAX) -> Dict[str, int]:
     """Keep only whole scores in range, keyed by non-empty titles."""
     out: Dict[str, int] = {}
     if not isinstance(raw, dict):
@@ -327,13 +330,13 @@ def clean_scores(raw) -> Dict[str, int]:
         if isinstance(value, float) and not value.is_integer():
             continue
         n = int(value)
-        if SCORE_MIN <= n <= SCORE_MAX:
+        if lo <= n <= hi:
             out[title.strip()] = n
     return out
 
 
 def score_tally(ballots: List[Dict[str, int]], titles: Optional[List[str]] = None) -> List[Dict]:
-    """Best first: total, then fewest -2s, then most +3s, then title.
+    """Best first: total, then fewest lowest scores, then most top scores, then title.
 
     `titles` adds books nobody scored yet, so every book on the ballot shows.
     Each entry carries the spread: how many voters gave each score.
@@ -352,15 +355,15 @@ def score_tally(ballots: List[Dict[str, int]], titles: Optional[List[str]] = Non
             "total": total,
             "voters": sum(spread.values()),
             "spread": {str(v): spread[v] for v in SCORE_VALUES},
-            "minus2": spread[SCORE_MIN],
-            "plus3": spread[SCORE_MAX],
+            "lows": spread[SCORE_MIN],
+            "highs": spread[SCORE_MAX],
         })
-    rows.sort(key=lambda r: (-r["total"], r["minus2"], -r["plus3"], r["title"]))
+    rows.sort(key=lambda r: (-r["total"], r["lows"], -r["highs"], r["title"]))
     return rows
 
 
 def _same_place(a: Dict, b: Dict) -> bool:
-    return (a["total"], a["minus2"], a["plus3"]) == (b["total"], b["minus2"], b["plus3"])
+    return (a["total"], a["lows"], a["highs"]) == (b["total"], b["lows"], b["highs"])
 
 
 def get_vote_results() -> Dict:
@@ -388,10 +391,10 @@ def get_vote_results() -> Dict:
     if len(tally) >= 2 and tally[0]["total"] == tally[1]["total"]:
         if _same_place(tally[0], tally[1]):
             tied = [r["title"] for r in tally if _same_place(r, tally[0])]
-        elif tally[0]["minus2"] != tally[1]["minus2"]:
-            tiebreak = "fewest_minus2"
+        elif tally[0]["lows"] != tally[1]["lows"]:
+            tiebreak = "fewest_lows"
         else:
-            tiebreak = "most_plus3"
+            tiebreak = "most_highs"
     voter_names = [n for n, d in parsed if isinstance(d, dict) and "scores" in d]
     return {
         "method": "score",
@@ -641,7 +644,7 @@ def get_all_ballots() -> List[Dict]:
             except Exception:
                 continue
             if isinstance(ballot, dict) and "scores" in ballot:
-                results.append({"voter": row.voter_name, "scores": clean_scores(ballot.get("scores"))})
+                results.append({"voter": row.voter_name, "scores": clean_scores(ballot.get("scores"), PAST_SCORE_MIN, PAST_SCORE_MAX)})
                 continue
             results.append({
                 "voter": row.voter_name,

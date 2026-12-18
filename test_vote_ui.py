@@ -103,6 +103,8 @@ class VotePageInBrowserTest(unittest.TestCase):
                 self.assertEqual(r["topCards"], 0, "no running totals while people are still voting")
                 self.assertTrue(r["sealedText"] and r["sealedText"][0].endswith("have voted"), r["sealedText"])
                 self.assertEqual(r["nextButton"], "Next book \u203a")
+                self.assertEqual(r["ticks"], ["-1", "0", "+1", "+2"], "the scale is -1 to +2")
+                self.assertEqual(r["scoreWords"], "Would love to read")
                 self.assertTrue(r["movedOn"], "the button opens another book")
                 self.assertTrue(r["movedToUnscored"], "and it is one still to score")
                 self.assertTrue(r["sameOrder"], "a returning visitor finds the books where they left them")
@@ -127,8 +129,9 @@ class VotePageInBrowserTest(unittest.TestCase):
                     self.assertEqual(c["columns"], 5, "all five books side by side")
                 else:
                     self.assertTrue(c["listOn"])
-                    self.assertEqual(c["cards"], 5, "one card per book on a phone")
-                    self.assertTrue(c["moreHidden"], "descriptions wait behind More")
+                    self.assertEqual(c["groups"][:4], ["Length", "Genre", "Published", "Awards"], "grouped by what is compared")
+                    self.assertEqual(set(c["booksPerGroup"]), {5}, "every book in every group")
+                    self.assertTrue(c["moreHidden"], "descriptions fold away")
                 self.assertIn("bookcase.jpg", r["caseArt"], "the oak bookcase is drawn round the books")
                 self.assertIn("marbled.jpg", r["marble"], "the page sits on the marbled endpaper")
                 if width == "desktop":

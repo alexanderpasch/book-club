@@ -29,30 +29,30 @@ class ScoreTallyTest(unittest.TestCase):
         database.upsert_book_vote(name, {"scores": {k.capitalize(): v for k, v in scores.items()}})
 
     def test_highest_total_wins_with_spread(self):
-        self._vote("Ann", alpha=3, beta=0, gamma=-2, delta=1, epsilon=0)
-        self._vote("Bob", alpha=2, beta=3, gamma=-1, delta=1, epsilon=0)
+        self._vote("Ann", alpha=2, beta=0, gamma=-1, delta=1, epsilon=0)
+        self._vote("Bob", alpha=1, beta=2, gamma=-1, delta=1, epsilon=0)
         res = database.get_vote_results()
         self.assertEqual(res["method"], "score")
         self.assertEqual(res["total_ballots"], 2)
         top = res["books"][0]
-        self.assertEqual((top["title"], top["total"]), ("Alpha", 5))
-        self.assertEqual(top["spread"], {"-2": 0, "-1": 0, "0": 0, "1": 0, "2": 1, "3": 1})
+        self.assertEqual((top["title"], top["total"]), ("Alpha", 3))
+        self.assertEqual(top["spread"], {"-1": 0, "0": 0, "1": 1, "2": 1})
         self.assertEqual(res["ranking"][-1], "Alpha", "winner is last, as reset_round expects")
         self.assertIsNone(res["tiebreak"])
 
-    def test_tie_goes_to_fewest_minus_twos(self):
-        self._vote("Ann", alpha=3, beta=1, gamma=0, delta=0, epsilon=0)
-        self._vote("Bob", alpha=-2, beta=0, gamma=0, delta=0, epsilon=0)  # Alpha 1, Beta 1
+    def test_tie_goes_to_fewest_minus_ones(self):
+        self._vote("Ann", alpha=2, beta=1, gamma=0, delta=0, epsilon=0)
+        self._vote("Bob", alpha=-1, beta=0, gamma=0, delta=0, epsilon=0)  # Alpha 1, Beta 1
         res = database.get_vote_results()
         self.assertEqual(res["books"][0]["title"], "Beta")
-        self.assertEqual(res["tiebreak"], "fewest_minus2")
+        self.assertEqual(res["tiebreak"], "fewest_lows")
 
-    def test_then_most_plus_threes(self):
-        self._vote("Ann", alpha=3, beta=2, gamma=0, delta=0, epsilon=0)
-        self._vote("Bob", alpha=0, beta=1, gamma=0, delta=0, epsilon=0)  # both 3, no -2s
+    def test_then_most_plus_twos(self):
+        self._vote("Ann", alpha=2, beta=1, gamma=0, delta=0, epsilon=0)
+        self._vote("Bob", alpha=0, beta=1, gamma=0, delta=0, epsilon=0)  # both 2, no -1s
         res = database.get_vote_results()
         self.assertEqual(res["books"][0]["title"], "Alpha")
-        self.assertEqual(res["tiebreak"], "most_plus3")
+        self.assertEqual(res["tiebreak"], "most_highs")
 
     def test_dead_heat_is_reported(self):
         self._vote("Ann", alpha=2, beta=2, gamma=0, delta=0, epsilon=0)
@@ -70,8 +70,10 @@ class ScoreTallyTest(unittest.TestCase):
         self.assertEqual(database.get_vote_results()["method"], "ranked")
 
     def test_clean_scores(self):
-        self.assertEqual(database.clean_scores({"A": 3, "B": -2, "C": 2.0}), {"A": 3, "B": -2, "C": 2})
-        self.assertEqual(database.clean_scores({"A": 4, "B": -3, "C": 1.5, "D": True, "E": "2", "": 1}), {})
+        self.assertEqual(database.clean_scores({"A": 2, "B": -1, "C": 1.0}), {"A": 2, "B": -1, "C": 1})
+        self.assertEqual(database.clean_scores({"A": 3, "B": -2, "C": 1.5, "D": True, "E": "2", "": 1}), {},
+                         "the scale is -1 to +2")
+        self.assertEqual(database.clean_scores({"A": 3, "B": -2}, -2, 3), {"A": 3, "B": -2}, "past rounds keep their range")
         self.assertEqual(database.clean_scores(None), {})
 
     def test_ballots_listing_shows_scores(self):

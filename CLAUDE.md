@@ -62,8 +62,9 @@ node --check /tmp/v.js
 
 ## Voting and the page
 
-Score voting since December 2026: every book gets a whole score from -2 to +3, highest total
-wins, a tie goes to fewer -2s, then more +3s (`database.score_tally`). A round that still
+Score voting since December 2026: every book gets a whole score from -1 (would rather not) to
++2 (would love to read), highest total wins, a tie goes to fewer -1s, then more +2s
+(`database.score_tally`). The first ballots used -2 to +3; past rounds are read with that range. A round that still
 holds ranked ballots is counted the old way (`get_ranked_results`), so History stays right.
 Each book's spine uses its real cover's colours and type (`Book.spine`, set in the admin form;
 `KNOWN_SPINES` fills the December 2026 ballot). The engravings live in `art/` and are served

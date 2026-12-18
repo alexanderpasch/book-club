@@ -178,7 +178,7 @@ async def book_vote():
 
 class VoteSubmitRequest(BaseModel):
     display_name: str
-    # One whole score per book on the ballot, -2 to +3, keyed by title.
+    # One whole score per book on the ballot, -1 to +2, keyed by title.
     scores: Optional[dict] = None
 
 

@@ -775,6 +775,8 @@ _BOOK_VOTE_BODY = """
   @media (min-width: 900px) { .sh-why { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; } }
   .sh-sc { margin-top: 18px; padding-top: 12px; border-top: 1px solid #d8ccb4; }
   .sh-val { display: block; text-align: center; height: 36px; font: 600 32px/36px 'EB Garamond', Georgia, serif; color: var(--acc); }
+  .sh-vw { display: block; text-align: center; font: italic 400 17px/22px 'EB Garamond', Georgia, serif; color: #5f5244; min-height: 22px; }
+  .sh-sc.unset .sh-vw { color: #8b7c68; }
   .sh-sc input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 34px; margin: 0; background: transparent; }
   .sh-sc input[type=range]::-webkit-slider-runnable-track { height: 1px; background: var(--acc); }
   .sh-sc input[type=range]::-moz-range-track { height: 1px; background: var(--acc); }
@@ -806,21 +808,13 @@ _BOOK_VOTE_BODY = """
   .sh-cmp th.lab, .sh-cmp td.lab { width: 118px; }
   .sh-cmp td { padding: 10px 12px 10px 0; border-top: 1px solid #d8ccb4; vertical-align: top; color: #2a2018; }
   .sh-cmp td.lab { font: 600 15.5px 'EB Garamond', serif; color: var(--acc); }
-  .sh-cc { margin: 14px 0 0; padding: 14px 0 0; border-top: 1px solid #d8ccb4; }
-  .sh-cc-hd { display: grid; grid-template-columns: 54px 1fr; gap: 12px; align-items: start; }
-  .sh-cc-hd img { width: 54px; height: 80px; object-fit: cover; box-shadow: 0 1px 4px rgba(40,25,10,.3); }
-  .sh-cc-hd b { display: block; font: 600 19px/1.15 'EB Garamond', Georgia, serif; color: #221a14; }
-  .sh-cc-hd small { display: block; font: italic 400 15px 'EB Garamond', serif; color: #6f604f; }
-  .sh-cc-f { margin-top: 4px; font: 400 14.5px/1.35 'EB Garamond', serif; color: #6f604f; }
-  .sh-cc h5 { margin: 10px 0 0; font: 600 15.5px 'EB Garamond', serif; color: var(--acc); }
-  .sh-cc p { margin: 2px 0 0; font: 400 16px/1.4 'EB Garamond', Georgia, serif; color: #2a2018; }
-  .sh-cc details { margin-top: 8px; }
-  .sh-cc summary { cursor: pointer; font: italic 400 16px 'EB Garamond', serif; color: var(--acc); list-style: none; padding: 4px 0; }
-  .sh-cc summary::-webkit-details-marker { display: none; }
-  .sh-cc details[open] summary { display: none; }
   .sh-cmpl .r { display: grid; grid-template-columns: 34% 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid #d8ccb4; font: 400 16px/1.4 'EB Garamond', Georgia, serif; color: #2a2018; }
   .sh-cmpl .r b { font: 600 16.5px/1.2 'EB Garamond', serif; color: #221a14; }
   .sh-cmpl .r.wide { grid-template-columns: 1fr; gap: 2px; }
+  .sh-cmpl h4 { margin: 20px 0 4px; font: 600 17px 'EB Garamond', serif; color: var(--acc); }
+  .sh-cmpd { margin-top: 20px; }
+  .sh-cmpd summary { cursor: pointer; padding: 6px 0; font: 600 17px 'EB Garamond', serif; color: var(--acc); }
+  .sh-bar { display: block; height: 3px; margin-top: 5px; background: #e2d7c0; } .sh-bar i { display: block; height: 100%; background: var(--acc); }
   .sh-none { font-style: italic; color: #8b7c68; }
   @media (min-width: 900px) {
     .sp-condensed .sh-t { font-size: 30px; }
@@ -916,8 +910,8 @@ _BOOK_VOTE_BODY = """
       <button class="sh-link" id="shCompareBtn">Compare all books</button>
       <div class="sh-how">
         <div class="sh-how-h">How the vote works</div>
-        <p>Score every book from &minus;2 (not for me) to +3 (very keen). The highest total wins, so one &minus;2 can sink a book.</p>
-        <p>Ties go to the book with fewer &minus;2s, then more +3s.</p>
+        <p>Score every book: &minus;1 would rather not, 0 indifferent, +1 would like to read, +2 would love to read. The highest total wins.</p>
+        <p>Ties go to the book with fewer &minus;1s, then more +2s.</p>
       </div>
     </div>
   </div>
@@ -1196,10 +1190,11 @@ _BOOK_VOTE_BODY = """
   });
 
   // --- Vote tab ---
-  // Score voting: tap a book, read about it, give it a whole score from -2 to +3.
+  // Score voting: tap a book, read about it, give it a whole score from -1 to +2.
   // A book shows your score (a gilt leather label) only once you have scored it.
   // Scores stay in this browser until you send them.
-  var SCORE_MIN = -2, SCORE_MAX = 3;
+  var SCORE_MIN = -1, SCORE_MAX = 2;
+  var SCORE_WORDS = { "-1": "Would rather not", "0": "Indifferent", "1": "Would like to read", "2": "Would love to read" };
   // Fallback cloth for a book whose real-cover spine colours are not set.
   var CLOTH = [
     { bg: "#2f4a3a", ink: "#e9dfc4" }, { bg: "#6e1f22", ink: "#f1e2c8" },
@@ -1211,6 +1206,8 @@ _BOOK_VOTE_BODY = """
   var OFFSETS = [[6, 12], [13, 4], [3, 14], [10, 7], [7, 10], [12, 3]];
   var scores = {};
   try { scores = JSON.parse(localStorage.getItem("bc_scores") || "{}") || {}; } catch(e) { scores = {}; }
+  // scores saved under the first -2 to +3 scale no longer fit; those books are scored again
+  Object.keys(scores).forEach(function(k) { if (!(scores[k] >= SCORE_MIN && scores[k] <= SCORE_MAX)) delete scores[k]; });
   function saveLocal() { try { localStorage.setItem("bc_scores", JSON.stringify(scores)); } catch(e) {} }
   var cur = { book: 0, fromReview: false };
 
@@ -1386,9 +1383,10 @@ _BOOK_VOTE_BODY = """
       + '<button class="sh-more" id="shAboutMore" hidden>Read more</button></div></div>'
       + '<div class="sh-sc' + (has ? '' : ' unset') + '" id="shSc">'
       + '<span class="sh-val" id="shVal">' + (has ? fmt(v) : '') + '</span>'
+      + '<span class="sh-vw" id="shVw">' + (has ? SCORE_WORDS[v] : 'Slide or tap a number') + '</span>'
       + '<input type="range" id="shRange" min="' + SCORE_MIN + '" max="' + SCORE_MAX + '" step="1" value="' + v + '" aria-label="Your score for ' + _escHtml(inf.main) + '">'
       + '<div class="sh-ticks">' + ticks.join("") + '</div>'
-      + '<div class="sh-ends"><span>not for me</span><span>very keen</span></div>'
+      + '<div class="sh-ends"><span>' + SCORE_WORDS[SCORE_MIN] + '</span><span>' + SCORE_WORDS[SCORE_MAX] + '</span></div>'
       + '<button class="sh-go" id="shNext">' + nextLabel(b) + '</button></div>'
       + ((inf.goodIf || inf.skipIf)
         ? '<div class="sh-why">'
@@ -1415,12 +1413,14 @@ _BOOK_VOTE_BODY = """
       scores[b.title] = parseInt(range.value, 10);
       saveLocal();
       document.getElementById("shVal").textContent = fmt(scores[b.title]);
+      document.getElementById("shVw").textContent = SCORE_WORDS[scores[b.title]];
       document.getElementById("shSc").classList.remove("unset");
       document.getElementById("shNext").textContent = nextLabel(b);
       drawShelf();
     }
     range.addEventListener("input", function() {
       document.getElementById("shVal").textContent = fmt(parseInt(range.value, 10));
+      document.getElementById("shVw").textContent = SCORE_WORDS[parseInt(range.value, 10)];
       document.getElementById("shSc").classList.remove("unset");
     });
     range.addEventListener("change", keep);
@@ -1443,15 +1443,17 @@ _BOOK_VOTE_BODY = """
   function drawCompare() {
     function none(t) { return '<span class="sh-none">' + t + '</span>'; }
     var all = BOOKS.map(function(b) { return { b: b, i: info(b) }; });
+    var max = maxPages();
     var rows = [
-      ["What it is about", function(x) { return x.b.desc ? _escHtml(x.b.desc) : none("No description yet"); }, true],
-      ["Length", function(x) { return x.i.pages ? x.i.pages + " pages, about " + x.i.hours + " hours" : none("Not known"); }],
-      ["Kind", function(x) { return x.i.kind ? _escHtml(x.i.kind) : none("Not known"); }],
+      ["Length", function(x) { return x.i.pages ? x.i.pages + " pages, about " + x.i.hours + " hours"
+        + (max ? '<span class="sh-bar"><i style="width:' + Math.round(100 * x.i.pages / max) + '%"></i></span>' : '') : none("Not known"); }],
+      ["Genre", function(x) { return x.i.kind ? _escHtml(x.i.kind) : none("Not known"); }],
       ["Published", function(x) { return x.i.year ? String(x.i.year) : none("Not known"); }],
-      ["Prizes", function(x) { return x.b.prizes ? _escHtml(x.b.prizes).split("; ").join("<br>") : none("None"); }],
+      ["Awards", function(x) { return x.b.prizes ? _escHtml(x.b.prizes).split("; ").join("<br>") : none("None"); }],
       ["Why this book", function(x) { return x.i.goodIf ? _escHtml(sentence(x.i.goodIf)) : none("Not written yet"); }, true],
       ["Why not", function(x) { return x.i.skipIf ? _escHtml(sentence(x.i.skipIf)) : none("Not written yet"); }, true],
-      ["Your score", function(x) { return hasScore(x.b) ? fmt(scores[x.b.title]) : none("Not scored yet"); }],
+      ["Your score", function(x) { return hasScore(x.b) ? fmt(scores[x.b.title]) + ' <span class="sh-none">' + SCORE_WORDS[scores[x.b.title]] + '</span>' : none("Not scored yet"); }],
+      ["What it is about", function(x) { return x.b.desc ? _escHtml(x.b.desc) : none("No description yet"); }, true],
     ];
     function name(x) { return _escHtml(spineOf(x.b).short || x.i.main); }
     document.getElementById("bsCmpTable").innerHTML =
@@ -1462,20 +1464,16 @@ _BOOK_VOTE_BODY = """
       + rows.map(function(r) {
         return '<tr><td class="lab">' + r[0] + '</td>' + all.map(function(x) { return '<td>' + r[1](x) + '</td>'; }).join("") + '</tr>';
       }).join("") + '</tbody>';
-    // On a phone: one card per book, quick facts first, the description behind "More"
-    document.getElementById("bsCmpList").innerHTML = all.map(function(x) {
-      var facts = [x.i.pages ? x.i.pages + " pages, about " + x.i.hours + " hours" : "", x.i.kind ? _escHtml(x.i.kind) : "", x.i.year ? String(x.i.year) : ""]
-        .filter(Boolean).join(" &middot; ");
-      return '<article class="sh-cc"><div class="sh-cc-hd"><img src="' + _escHtml(coverSrc(x.b)) + '" alt="" loading="lazy" onerror="this.remove()">'
-        + '<div><b>' + name(x) + '</b><small>' + _escHtml(x.b.author || "") + '</small>'
-        + (facts ? '<div class="sh-cc-f">' + facts + '</div>' : '')
-        + (x.b.prizes ? '<div class="sh-cc-f">' + _escHtml(x.b.prizes).split("; ").join("<br>") + '</div>' : '')
-        + '</div></div>'
-        + (x.i.goodIf ? '<h5>Why this book</h5><p>' + _escHtml(sentence(x.i.goodIf)) + '</p>' : '')
-        + (x.i.skipIf ? '<h5>Why not</h5><p>' + _escHtml(sentence(x.i.skipIf)) + '</p>' : '')
-        + '<h5>Your score</h5><p>' + (hasScore(x.b) ? fmt(scores[x.b.title]) : none("Not scored yet")) + '</p>'
-        + (x.b.desc ? '<details><summary>More</summary><p>' + _escHtml(x.b.desc) + '</p></details>' : '')
-        + '</article>';
+    // On a phone: grouped by what is being compared, every book in each group;
+    // the long descriptions fold away at the end
+    function group(r) {
+      return all.map(function(x) {
+        return '<div class="r' + (r[2] ? ' wide' : '') + '"><b>' + name(x) + '</b><div>' + r[1](x) + '</div></div>';
+      }).join("");
+    }
+    document.getElementById("bsCmpList").innerHTML = rows.map(function(r) {
+      if (r[0] === "What it is about") return '<details class="sh-cmpd"><summary>' + r[0] + '</summary>' + group(r) + '</details>';
+      return '<h4>' + r[0] + '</h4>' + group(r);
     }).join("");
   }
   document.getElementById("shCompareBtn").addEventListener("click", function() { drawCompare(); openSheet("shCompare"); });
@@ -1570,7 +1568,8 @@ _BOOK_VOTE_BODY = """
 
   // --- Score results (score voting, from December 2026) ---
   function scoreTableHtml(books, showSpread) {
-    var keys = ["-2", "-1", "0", "1", "2", "3"];
+    // the spread shows the scale the round was cast on
+    var keys = (books[0] && books[0].spread) ? Object.keys(books[0].spread).sort(function(a, b) { return a - b; }) : ["-1", "0", "1", "2"];
     return '<table class="sc-table"><thead><tr><th></th><th>Book</th><th style="text-align:right">Total</th></tr></thead><tbody>'
       + books.map(function(r, i) {
         var spread = showSpread
@@ -1586,11 +1585,11 @@ _BOOK_VOTE_BODY = """
   function tiebreakNote(res) {
     var books = res.books || [];
     if (res.tied_winners && res.tied_winners.length) {
-      return res.tied_winners.map(_escHtml).join(" and ") + " are level on total, on -2s and on +3s. The club decides between them.";
+      return res.tied_winners.map(_escHtml).join(" and ") + " are level on total, on -1s and on +2s. The club decides between them.";
     }
     if (!books.length) return "";
-    if (res.tiebreak === "fewest_minus2") return "Tied on total. " + _escHtml(books[0].title) + " goes first with fewer -2s.";
-    if (res.tiebreak === "most_plus3") return "Tied on total and on -2s. " + _escHtml(books[0].title) + " goes first with more +3s.";
+    if (res.tiebreak === "fewest_lows") return "Tied on total. " + _escHtml(books[0].title) + " goes first with fewer -1s.";
+    if (res.tiebreak === "most_highs") return "Tied on total and on -1s. " + _escHtml(books[0].title) + " goes first with more +2s.";
     return "";
   }
   async function renderScoreResults(data) {
@@ -1648,7 +1647,7 @@ _BOOK_VOTE_BODY = """
       html += '<div class="results-section-title">Scores</div><li style="list-style:none">'
         + scoreTableHtml(books, true)
         + (why ? '<p class="sc-why">' + why + '</p>' : '')
-        + '<p class="sc-why">Highest total wins. A tie goes to fewer -2s, then more +3s.</p></li>';
+        + '<p class="sc-why">Highest total wins. A tie goes to fewer -1s, then more +2s.</p></li>';
     }
     list.innerHTML = html;
     await initCarousel(!allIn && !closed);

@@ -89,6 +89,8 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) { console.error('vote_p
     await p.$eval('#shRange', e => e.dispatchEvent(new Event('change', { bubbles: true })));
     await p.waitForTimeout(200);
     r.nextButton = await p.$eval('#shNext', e => e.textContent);
+    r.scoreWords = await p.$eval('#shVw', e => e.textContent);
+    r.ticks = await p.$$eval('#shBook .sh-ticks span', e => e.map(x => x.textContent));
     const before = await p.$eval('#shBook .sh-h3', e => e.textContent);
     await p.click('#shNext');
     await p.waitForTimeout(300);
@@ -151,9 +153,10 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) { console.error('vote_p
       const tableOn = getComputedStyle(t).display !== 'none';
       return { button: document.getElementById('shCompareBtn').textContent, tableOn,
         listOn: getComputedStyle(l).display !== 'none',
-        columns: tableOn ? t.querySelectorAll('thead th').length - 1 : l.querySelectorAll('.sh-cc').length,
-        cards: l.querySelectorAll('.sh-cc').length,
-        moreHidden: [...l.querySelectorAll('.sh-cc details')].every(d => !d.open),
+        columns: tableOn ? t.querySelectorAll('thead th').length - 1 : l.querySelectorAll('h4:first-of-type ~ .r').length,
+        groups: [...l.querySelectorAll('h4')].map(h => h.textContent),
+        booksPerGroup: [...l.querySelectorAll('h4')].map(h => { let n = 0, e = h.nextElementSibling; while (e && e.classList.contains('r')) { n++; e = e.nextElementSibling; } return n; }),
+        moreHidden: [...l.querySelectorAll('details')].every(d => !d.open),
         spills: e.scrollWidth > e.clientWidth + 1,
         text: e.innerText };
     });
