@@ -282,3 +282,18 @@ class NotesAndHistoryTest(unittest.TestCase):
         r = self.client.get("/vote/history").json()["rounds"][0]
         self.assertTrue(r["last_vote_at"])
         self.assertTrue(r["last_vote_at"][:4].isdigit())
+
+
+class PastRoundMonthsTest(unittest.TestCase):
+    def setUp(self):
+        database.Base.metadata.drop_all(bind=database.engine)
+        database.init_db()
+
+    def test_old_rounds_take_their_meeting_month_new_ones_their_last_vote(self):
+        db = database.SessionLocal()
+        db.add(database.VoteRound(winner="The Metaphysical Club (2001)", total_ballots=9, snapshot="{}"))
+        db.add(database.VoteRound(winner="Working", total_ballots=9, snapshot='{"last_vote_at": "2026-07-01T10:00:00"}'))
+        db.commit(); db.close()
+        rows = {r["winner"]: r for r in database.get_rounds()}
+        self.assertEqual(rows["The Metaphysical Club (2001)"]["month"], "2026-10")
+        self.assertNotIn("month", rows["Working"], "a recorded last vote wins")

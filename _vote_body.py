@@ -1970,6 +1970,10 @@ _BOOK_VOTE_BODY = """
   var READ = [], HIST_ROUNDS = {};
   // A round is dated by its last vote; rounds closed before that was kept use the closing day.
   function roundDate(r) {
+    if (!r.last_vote_at && r.month) {
+      var ym = r.month.split("-");
+      return new Date(+ym[0], +ym[1] - 1, 1).toLocaleDateString(undefined, {year: "numeric", month: "long"});
+    }
     var t = r.last_vote_at || r.created_at;
     return t ? new Date(t.replace(/Z$/, "") + "Z").toLocaleDateString(undefined, {year: "numeric", month: "long", day: "numeric"}) : "";
   }
@@ -1993,6 +1997,7 @@ _BOOK_VOTE_BODY = """
       + '<div class="sh-top"><div class="sh-cover" style="--c:' + sp.bg + '"><img alt="Cover of ' + _escHtml(b.title) + '" src="/vote/cover/img?title=' + encodeURIComponent(b.title) + '&author=' + encodeURIComponent(b.author || "") + '"></div>'
       + '<div><h3 class="sh-h3">' + _escHtml(b.title) + '</h3><div class="sh-sub">' + _escHtml(b.author || "") + '</div>'
       + (b.year ? '<div class="sh-facts">Published ' + b.year + '</div>' : '')
+      + (!r && b.month ? '<p class="sh-p">Read for the ' + roundDate({ month: b.month }) + ' meeting.</p>' : '')
       + (r ? '<p class="sh-p">Chosen by vote, ' + roundDate(r) + ', from ' + r.total_ballots + ' ballots.</p><button class="sh-link" id="shReadRound" data-id="' + r.id + '">See that vote &rsaquo;</button>' : '')
       + '</div></div>';
     var img = sheet.querySelector(".sh-cover img");
