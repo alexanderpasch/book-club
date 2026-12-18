@@ -2012,6 +2012,124 @@ _BOOK_VOTE_BODY = """
     });
   }
 
+  // --- Admin: votes viewer (uses the stored admin password) ---
+  async function loadAdminBallots() {
+    const table = document.getElementById("adminBallotTable");
+    const body = document.getElementById("adminBallotBody");
+    const empty = document.getElementById("adminBallotEmpty");
+    empty.style.display = "none";
+    table.style.display = "none";
+    try {
+      const resp = await fetch("/vote/ballots?password=" + encodeURIComponent(_adminPw), {method: "POST"});
+      if (!resp.ok) { empty.style.display = "block"; empty.textContent = "Could not load votes."; return; }
+      const data = await resp.json();
+      const ballots = data.ballots || [];
+      if (!ballots.length) { empty.style.display = "block"; empty.textContent = "No votes yet."; return; }
+      body.innerHTML = ballots.map(b => {
+        const safeVoter = _escHtml(b.voter);
+        return "<tr>"
+          + "<td>" + _escHtml(b.voter) + "</td>"
+          + "<td>" + ballotText(b) + "</td>"
+          + "<td><button class=\\"ballot-delete-btn\\" data-voter=\\"" + safeVoter + "\\" title=\\"Delete vote\\">\\u2715</button></td>"
+          + "</tr>";
+      }).join("");
+      table.style.display = "table";
+    } catch(e) {
+      empty.style.display = "block"; empty.textContent = "Network error.";
+    }
+  }
+
+  document.getElementById("adminBallotBody").addEventListener("click", async function(e) {
+    const btn = e.target.closest(".ballot-delete-btn");
+    if (!btn) return;
+    const voter = btn.dataset.voter;
+    if (!confirm("Delete the vote submitted by \\u201c" + voter + "\\u201d?\\n\\nThis cannot be undone.")) return;
+    try {
+      const resp = await fetch("/vote/ballot/" + encodeURIComponent(voter) + "?password=" + encodeURIComponent(_adminPw), {method: "DELETE"});
+      if (!resp.ok) { alert("Failed to delete vote."); return; }
+      await loadAdminBallots();
+    } catch(e) {
+      alert("Network error.");
+    }
+  });
+
+  document.getElementById("refreshBtn").addEventListener("click", loadResults);
+
+  // --- Suggest tab (public, read-only list) ---
+  async function loadSuggestions() {
+    const list = document.getElementById("suggestionList");
+    const empty = document.getElementById("suggestionEmpty");
+    try {
+      const resp = await fetch("/vote/suggestions");
+      const data = await resp.json();
+      const items = data.suggestions || [];
+      empty.style.display = items.length ? "none" : "block";
+      list.innerHTML = items.map(function(s) {
+        return '<li class="book-item">'
+          + '<div class="book-badge">&#10047;</div>'
+          + '<div class="book-info">'
+          +   '<div class="book-title">' + _escHtml(s.title) + '</div>'
+          +   '<div class="book-author">' + _escHtml(s.author)
+          +     (s.suggested_by ? ' &mdash; suggested by ' + _escHtml(s.suggested_by) : '') + '</div>'
+          +   (s.desc ? '<div class="book-desc open">' + _escHtml(s.desc) + '</div>' : '')
+          +   (s.url ? '<a class="book-link" href="' + _escHtml(s.url) + '" target="_blank" rel="noreferrer">Link</a>' : '')
+          + '</div>'
+          + '</li>';
+      }).join("");
+    } catch(e) {
+      list.innerHTML = "";
+      empty.style.display = "block";
+    }
+  }
+
+  document.getElementById("sgSubmit").addEventListener("click", async function() {
+    const toast = document.getElementById("sgToast");
+    const title = document.getElementById("sgTitle").value.trim();
+    const author = document.getElementById("sgAuthor").value.trim();
+    toast.style.display = "none";
+    if (!title || !author) {
+      toast.style.display = "block";
+      toast.style.color = "#c0392b";
+      toast.textContent = "Title and author are required.";
+      return;
+    }
+    this.disabled = true;
+    this.textContent = "Suggesting...";
+    try {
+      const resp = await fetch("/vote/suggest", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          title: title,
+          author: author,
+          url: document.getElementById("sgUrl").value.trim() || null,
+          note: document.getElementById("sgNote").value.trim() || null,
+          suggested_by: document.getElementById("sgName").value.trim() || null,
+        }),
+      });
+      const data = await resp.json();
+      toast.style.display = "block";
+      if (resp.ok) {
+        toast.style.color = "var(--accent)";
+        toast.textContent = "Suggestion added! It joins the ballot once approved.";
+        document.getElementById("sgTitle").value = "";
+        document.getElementById("sgAuthor").value = "";
+        document.getElementById("sgUrl").value = "";
+        document.getElementById("sgNote").value = "";
+        loadSuggestions();
+      } else {
+        toast.style.color = "#c0392b";
+        toast.textContent = data.detail || "Could not save suggestion.";
+      }
+    } catch(e) {
+      toast.style.display = "block";
+      toast.style.color = "#c0392b";
+      toast.textContent = "Network error. Please try again.";
+    }
+    this.disabled = false;
+    this.textContent = "Suggest Book";
+  });
+
   // History: the books we have read, in the same bookcase, newest on top.
   var READ = [], HIST_ROUNDS = {};
   // A round is dated by its last vote; rounds closed before that was kept use the closing day.

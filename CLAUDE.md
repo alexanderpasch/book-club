@@ -50,6 +50,11 @@ alert("Done.\n\nNext round is open.")
 alert("Done.\\n\\nNext round is open.")
 ```
 
+A redesign on 2026-12-18 replaced a block of this string and took the Admin votes list, its
+remove button and the Suggest tab's script with it; the page still called them, so Admin broke
+at the first missing function. After replacing a block, check that every function the page
+still calls is still defined. `test_admin_votes.py` covers removing a vote.
+
 Syntax-check the rendered result rather than trusting the source:
 
 ```bash

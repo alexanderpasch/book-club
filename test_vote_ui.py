@@ -31,11 +31,12 @@ BOOKS = [
 def _playwright_ok() -> bool:
     if not shutil.which("node"):
         return False
-    r = subprocess.run(["node", "-e", "require('playwright')"], capture_output=True)
-    return r.returncode == 0
+    # Playwright can be installed without its browser; then skip rather than fail.
+    probe = "require('fs').accessSync(require('playwright').chromium.executablePath())"
+    return subprocess.run(["node", "-e", probe], capture_output=True).returncode == 0
 
 
-@unittest.skipUnless(_playwright_ok(), "Node and Playwright are needed for the rendered-page check")
+@unittest.skipUnless(_playwright_ok(), "Node, Playwright and its Chromium are needed for the rendered-page check")
 class VotePageInBrowserTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
