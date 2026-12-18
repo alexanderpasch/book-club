@@ -54,6 +54,11 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) { console.error('vote_p
     r.caseArt = await p.$eval('.sh-case', e => getComputedStyle(e).borderImageSource);
     r.marble = await p.evaluate(() => getComputedStyle(document.body, '::before').backgroundImage);
     r.narration = await p.evaluate(() => /Engravings|drawn for us/.test(document.body.innerText));
+    // on a first visit the top book slides out once, to show the books move
+    await p.waitForTimeout(2300);
+    r.nudged = await p.evaluate(() => localStorage.getItem('bc_nudged') === '1');
+    r.hint = await p.$eval('#shHint', e => e.hidden ? '' : e.textContent);
+    r.slots = await p.$$eval('#shStack .sh-slot', e => e.length);
     if (name === 'desktop') {
       const bk = await p.$('.sh-bk');
       const before = await bk.evaluate(e => e.getBoundingClientRect().left);
@@ -99,6 +104,8 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) { console.error('vote_p
     await p.keyboard.press('Escape');
     await p.waitForTimeout(350);
     r.labelsAfter = await p.$$eval('.sh-score', e => e.map(x => x.textContent));
+    r.hintAfter = await p.$eval('#shHint', e => e.hidden);
+    r.slotsAfter = await p.$$eval('#shStack .sh-slot', e => e.length);
     r.labelInsideBook = await p.$eval('.sh-score', l => {
       const a = l.getBoundingClientRect(), b = l.closest('.sh-bk').getBoundingClientRect();
       return a.left >= b.left && a.right <= b.right && a.top >= b.top && a.bottom <= b.bottom;

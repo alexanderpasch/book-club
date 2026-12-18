@@ -700,6 +700,10 @@ _BOOK_VOTE_BODY = """
         var(--ink2, var(--ink)) calc(100% - 11px) calc(100% - 10px), transparent calc(100% - 10px) calc(100% - 8px), var(--ink2, var(--ink)) calc(100% - 8px) calc(100% - 7px), transparent calc(100% - 7px)),
       repeating-linear-gradient(0deg, rgba(30,15,5,.28) 0 1px, transparent 1px 3px) bottom / 100% 7px no-repeat; }
   .sh-bk:active { transform: translateX(3px); }
+  /* where the score will go: an empty dotted box until the book is scored */
+  .sh-slot { position: relative; z-index: 2; flex: none; width: 40px; height: 28px; border: 1px dashed var(--ink2, var(--ink)); border-radius: 2px; opacity: .6; }
+  @keyframes shNudge { 0%, 100% { transform: none; } 45%, 60% { transform: translateX(16px); } }
+  .sh-bk.sh-nudge { animation: shNudge 1.1s ease-in-out; z-index: 3; }
   @media (hover: hover) {
     .sh-bk { transition: transform .18s ease, box-shadow .18s ease, filter .18s ease; }
     .sh-bk:hover { z-index: 3; transform: translateX(12px); filter: brightness(1.05);
@@ -726,7 +730,7 @@ _BOOK_VOTE_BODY = """
      Its border widths follow the case's own width (cqw), so the drawing keeps its proportions. */
   .sh-ledge { container-type: inline-size; }
   .sh-case { position: relative; border-style: solid; border-color: transparent;
-    border-image: url(/vote/art/bookcase.jpg) 318 126 161 176 fill stretch;
+    border-image: url(/vote/art/bookcase.jpg?v=4) 318 126 161 176 fill stretch;
     border-width: 26.5cqw 10.5cqw 13.42cqw 14.67cqw; mix-blend-mode: multiply; }
   .sh-niche { position: relative; padding: 14px 4px 0; }
   .sh-niche .sh-stack { z-index: 1; }
@@ -776,6 +780,25 @@ _BOOK_VOTE_BODY = """
   .sh-none { font: italic 400 15px 'EB Garamond', Georgia, serif; color: #7b6c58; }
   .sh-why .sh-p { margin: 0; }
   @media (min-width: 900px) { .sh-why { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; } }
+  .nt { margin: 28px 0 8px; padding-top: 16px; border-top: 1px solid #d8ccb4; text-align: left; }
+  .nt-h { margin: 0; font: 600 22px 'EB Garamond', Georgia, serif; color: var(--acc); }
+  .nt-sub { margin: 2px 0 0; font: italic 400 16px 'EB Garamond', serif; color: #6f604f; }
+  .nt-list { list-style: none; margin: 10px 0 0; padding: 0; }
+  .nt-i { padding: 10px 0; border-bottom: 1px solid #e2d7c0; }
+  .nt-i p { margin: 0; font: 400 17px/1.4 'EB Garamond', Georgia, serif; color: #221a14; white-space: pre-wrap; }
+  .nt-by { margin-top: 2px; font: italic 400 14.5px 'EB Garamond', serif; color: #6f604f; }
+  .nt-rm { margin-left: 6px; padding: 2px 4px; border: 0; background: none; color: var(--acc); cursor: pointer; font: italic 400 14.5px 'EB Garamond', serif; text-decoration: underline; }
+  .nt-none { padding: 8px 0; font: italic 400 16px 'EB Garamond', serif; color: #8b7c68; }
+  .nt-form { margin-top: 14px; display: grid; gap: 8px; }
+  .nt-form input, .nt-form textarea { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid #cdbf9f; border-radius: 0; background: #fbf7ee; font: 400 17px 'EB Garamond', Georgia, serif; color: #221a14; }
+  .nt-form textarea { min-height: 80px; resize: vertical; }
+  .nt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .nt-err { font: 400 15px 'EB Garamond', serif; color: #a0402f; }
+  .sh-go.nt-go { width: auto; margin: 0; padding: 10px 22px; }
+  .sh-hist { margin-bottom: 24px; }
+  .sh-hist .sh-note { margin-bottom: 4px; }
+  @media (min-width: 1000px) { .sh-wrap.sh-hist:not([hidden]) { display: block; max-width: 760px; } .sh-wrap.sh-hist .sh-ledge { margin-top: 12px; } }
+  .sh-wrap.sh-hist[hidden] { display: none; }
   .sh-sc { margin-top: 18px; padding-top: 12px; border-top: 1px solid #d8ccb4; }
   .sh-val { display: block; text-align: center; height: 36px; font: 600 32px/36px 'EB Garamond', Georgia, serif; color: var(--acc); }
   .sh-vw { display: block; text-align: center; font: italic 400 17px/22px 'EB Garamond', Georgia, serif; color: #5f5244; min-height: 22px; }
@@ -851,7 +874,7 @@ _BOOK_VOTE_BODY = """
     .tc .tab-btn { font-size: 18px; padding: 8px 10px 6px; }
     .sh-wrap { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) 330px; column-gap: 56px; padding: 0 0 8px; }
     .sh-foot .sh-link { padding-left: 0; padding-right: 0; }
-    .sh-note { grid-column: 1 / -1; margin-top: 18px; }
+    .sh-note { grid-column: 1; margin-top: 18px; }
     .sh-ledge { grid-column: 1; grid-row: 2; margin: 12px 0 0; }
     .sp-condensed .sh-t { font-size: 32px; }
     /* The side column starts at the case's top moulding (11.25% of the drawing's width below its top)
@@ -904,6 +927,7 @@ _BOOK_VOTE_BODY = """
   </div>
 
   <div class="sh-wrap" id="bsShop" style="display:none">
+    <p class="sh-note" id="shHint">Tap a book to read about it and score it.</p>
     <div class="sh-ledge">
       <div class="sh-case"><div class="sh-niche"><div class="sh-stack" id="shStack"></div></div></div>
     </div>
@@ -920,6 +944,7 @@ _BOOK_VOTE_BODY = """
   </div>
   <div class="sh-veil" id="shVeil"></div>
   <div class="sh-sheet" id="shBook" role="dialog" aria-modal="true" aria-label="Book" tabindex="-1"></div>
+  <div class="sh-sheet" id="shReadSheet" role="dialog" aria-modal="true" aria-label="A book we read" tabindex="-1"></div>
   <div class="sh-sheet" id="shCompare" role="dialog" aria-modal="true" aria-label="Compare all books" tabindex="-1">
     <button class="sh-x" data-close="1" aria-label="Close">&times;</button><div class="sh-grab"></div>
     <h3 class="sh-h3">Compare all books</h3>
@@ -986,6 +1011,10 @@ _BOOK_VOTE_BODY = """
 
 <!-- History tab -->
 <div class="tab-panel" id="tab-history">
+  <div class="sh-wrap sh-hist" id="histShelf" hidden>
+    <p class="sh-note">Every book we have read. The newest is on top.</p>
+    <div class="sh-ledge"><div class="sh-case"><div class="sh-niche"><div class="sh-stack" id="shRead"></div></div></div></div>
+  </div>
   <div id="historyList"></div>
   <div class="results-empty" id="historyEmpty" style="display:none">No past votes yet &mdash; history appears once a round is closed.</div>
 </div>
@@ -1273,11 +1302,12 @@ _BOOK_VOTE_BODY = """
       return '<button class="sh-bk sp-' + sp.type + '" data-book="' + i + '" aria-label="' + _escHtml(label) + '"'
         + ' style="--h:' + bookHeight(b) + 'px;--ol:' + o[0] + ';--or:' + o[1] + ';--c:' + sp.bg + ';--ink:' + sp.ink + ';--ink2:' + sp.ink2 + '">'
         + '<span class="sh-tx"><span class="sh-t">' + _escHtml(sp.short || inf.main) + '</span><span class="sh-a">' + _escHtml(b.author || "") + '</span></span>'
-        + (has ? scoreLabel(scores[b.title]) : '') + '</button>';
+        + (has ? scoreLabel(scores[b.title]) : '<span class="sh-slot" aria-hidden="true"></span>') + '</button>';
     }).join("");
     document.getElementById("shStack").innerHTML = html;
     fitSpines();
     var n = scoredCount();
+    document.getElementById("shHint").hidden = n > 0;
     document.getElementById("shCount").textContent = n + " of " + BOOKS.length + " scored";
     // one clear first step: start, carry on, then review once every book has a score
     document.getElementById("shReview").textContent = n === 0 ? "Start voting" : n < BOOKS.length ? "Continue voting" : "Review scores";
@@ -1287,8 +1317,8 @@ _BOOK_VOTE_BODY = """
   // never a break in the middle and never cut off.
   // A spine's thickness comes from the page count, never from its lettering:
   // the title stays on one line and the type shrinks until it fits the spine.
-  function fitSpines() {
-    document.querySelectorAll("#shStack .sh-bk").forEach(function(bk) {
+  function fitSpines(sel) {
+    document.querySelectorAll(sel || "#shStack .sh-bk").forEach(function(bk) {
       var tx = bk.querySelector(".sh-tx"), t = bk.querySelector(".sh-t"), a = bk.querySelector(".sh-a");
       t.style.fontSize = a.style.fontSize = "";
       var ft = parseFloat(getComputedStyle(t).fontSize), fa = parseFloat(getComputedStyle(a).fontSize);
@@ -1310,7 +1340,18 @@ _BOOK_VOTE_BODY = """
     });
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { if (BOOKS.length) fitSpines(); });
-  window.addEventListener("resize", function() { if (BOOKS.length) fitSpines(); });
+  if (window.matchMedia && matchMedia("(hover: hover)").matches) document.getElementById("shHint").textContent = "Click a book to read about it and score it.";
+  // On a first visit the top book slides out a little and back, once, to show the books move.
+  setTimeout(function() {
+    var first = document.querySelector("#shStack .sh-bk");
+    var seen = false; try { seen = localStorage.getItem("bc_nudged") === "1"; } catch(e) {}
+    if (!first || seen || scoredCount() > 0) return;
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    first.classList.add("sh-nudge");
+    first.addEventListener("animationend", function() { first.classList.remove("sh-nudge"); }, { once: true });
+    try { localStorage.setItem("bc_nudged", "1"); } catch(e) {}
+  }, 1100);
+  window.addEventListener("resize", function() { if (BOOKS.length) fitSpines(); if (READ.length) fitSpines("#shRead .sh-bk"); });
   document.getElementById("shStack").addEventListener("click", function(e) {
     var btn = e.target.closest(".sh-bk");
     if (!btn) return;
@@ -1320,7 +1361,7 @@ _BOOK_VOTE_BODY = """
 
   // Sheets live on the page body, so a fixed sheet is placed against the screen
   // and never against a card further down the page (which cut its top off).
-  ["shVeil", "shBook", "shCompare", "shReviewSheet"].forEach(function(id) {
+  ["shVeil", "shBook", "shCompare", "shReviewSheet", "shReadSheet"].forEach(function(id) {
     var el = document.getElementById(id);
     if (el) document.body.appendChild(el);
   });
@@ -1601,8 +1642,13 @@ _BOOK_VOTE_BODY = """
     const topTwo = document.getElementById("topTwo");
     const books = data.books || [];
     if (!data.total_ballots) {
-      list.innerHTML = '<li class="results-empty">No votes yet.</li>';
-      subtitle.textContent = "0 votes cast";
+      const ev = data.expected_voters || [];
+      subtitle.textContent = "";
+      topTwo.innerHTML = '<div class="sealed"><div class="sealed-n">No votes yet</div>'
+        + (ev.length ? '<div class="awaiting-block"><div class="awaiting-label">Awaiting votes from</div><div class="awaiting-names">' + ev.map(_escHtml).join(", ") + '</div></div>' : '')
+        + '</div>';
+      list.innerHTML = "";
+      await initCarousel(true);
       return;
     }
     subtitle.textContent = "";
@@ -1860,273 +1906,97 @@ _BOOK_VOTE_BODY = """
     }
   }
 
-  // --- Waiting-room card carousel ---
-  var _carouselCards = [];
-  var _carouselIdx = 0;
-
-  var SEED_CARDS = [];
-
   function _escHtml(s) {
     return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   }
 
-  function _hopRabbit() {
-    var r = document.getElementById("carouselRabbit");
-    if (!r) return;
-    r.classList.remove("hopping");
-    void r.offsetHeight;
-    r.classList.add("hopping");
-    setTimeout(function(){ r.classList.remove("hopping"); }, 1300);
-  }
-
-  function _renderCarouselCard(idx) {
-    var card = document.getElementById("carouselCard");
-    var dots = document.getElementById("carouselDots");
-    if (!card || !_carouselCards.length) return;
-    var c = _carouselCards[idx];
-    var deleteBtn = c.id
-      ? '<button class="card-delete-btn" data-id="' + c.id + '" title="Delete this card">\u00d7</button>'
-      : "";
-    card.innerHTML = deleteBtn
-      + '<div class="card-text">\u201c' + _escHtml(c.text) + '\u201d</div>'
-      + '<div class="card-author">\u2014 ' + _escHtml(c.author) + '</div>';
-    card.style.animation = "none";
-    void card.offsetHeight;
-    card.style.animation = "";
-    if (dots) dots.textContent = (idx + 1) + " / " + _carouselCards.length;
-    var db = card.querySelector(".card-delete-btn");
-    if (db) db.addEventListener("click", async function() {
-      if (!confirm("Delete this card? This cannot be undone.")) return;
-      var resp = await fetch("/vote/cards/" + c.id, {method: "DELETE"});
-      if (!resp.ok) { alert("Failed to delete card."); return; }
-      _carouselCards.splice(idx, 1);
-      if (!_carouselCards.length) {
-        var stage = document.getElementById("carouselStage");
-        if (stage) stage.style.display = "none";
-        return;
-      }
-      _carouselIdx = Math.min(idx, _carouselCards.length - 1);
-      _renderCarouselCard(_carouselIdx);
-    });
-  }
-
+  // Notes: anyone can leave one while the votes come in; only its writer
+  // (this browser holds its key) or the admin can remove it.
+  function _noteKeys() { try { return JSON.parse(localStorage.getItem("bc_note_keys") || "{}") || {}; } catch(e) { return {}; } }
+  function _saveNoteKeys(k) { try { localStorage.setItem("bc_note_keys", JSON.stringify(k)); } catch(e) {} }
   async function initCarousel(isWaiting) {
     var wrap = document.getElementById("cardCarousel");
     if (!wrap) return;
-    var dbCards = [];
-    try {
-      var cr = await fetch("/vote/cards");
-      var cd = await cr.json();
-      dbCards = (cd.cards || []).slice().reverse();
-    } catch(e) {}
-    _carouselCards = SEED_CARDS.concat(dbCards.map(function(c){ return {text:c.text, author:c.author, id:c.id}; }));
-    _carouselIdx = 0;
-    var ctaText = isWaiting
-      ? "While we await the final votes &mdash; browse some cards &#8594;"
-      : "Browse some cards &#8594;";
-    wrap.innerHTML =
-      '<div class="card-carousel-wrap">'
-      + '<div class="card-carousel-cta" id="carouselCTA">' + ctaText + '</div>'
-      + '<div id="carouselStage" style="display:none;width:100%;">'
-      +   '<div class="card-stage"><div id="carouselCard" class="carousel-card"></div></div>'
-      +   '<div class="rabbit-gif" id="carouselRabbit"></div>'
-      +   '<div class="carousel-nav" id="carouselNav">'
-      +     '<button id="carouselPrev">&#8592;</button>'
-      +     '<div class="carousel-dots" id="carouselDots"></div>'
-      +     '<button id="carouselNext">&#8594;</button>'
-      +   '</div>'
-      + '</div>'
-      + '<div class="add-card-wrap" id="addCardWrap" style="display:none;">'
-      +   '<button class="add-card-btn" id="addCardBtn">+ Add a card</button>'
-      +   '<div class="add-card-form" id="addCardForm">'
-      +     '<p class="add-card-prompt">Add something funny, interesting, or share who you think is most likely to be kicked out of the club.</p>'
-      +     '<textarea id="cardText" placeholder="Your thought..." maxlength="280"></textarea>'
-      +     '<div class="char-count"><span id="cardCharCount">0</span> / 280</div>'
-      +     '<div class="add-card-actions">'
-      +       '<button class="add-card-cancel" id="addCardCancel">Cancel</button>'
-      +       '<button class="add-card-submit" id="addCardSubmit">Add Card</button>'
-      +     '</div>'
-      +   '</div>'
-      + '</div>'
-      + '</div>';
-    document.getElementById("carouselCTA").addEventListener("click", function(){
-      this.style.display = "none";
-      var stage = document.getElementById("carouselStage");
-      var addWrap = document.getElementById("addCardWrap");
-      if (stage) stage.style.display = "";
-      if (addWrap) addWrap.style.display = "";
-      _renderCarouselCard(_carouselIdx);
-      document.getElementById("carouselPrev").addEventListener("click", function(){
-        _carouselIdx = (_carouselIdx - 1 + _carouselCards.length) % _carouselCards.length;
-        _renderCarouselCard(_carouselIdx);
-        _hopRabbit();
-      });
-      document.getElementById("carouselNext").addEventListener("click", function(){
-        _carouselIdx = (_carouselIdx + 1) % _carouselCards.length;
-        _renderCarouselCard(_carouselIdx);
-        _hopRabbit();
-      });
-      document.getElementById("addCardBtn").addEventListener("click", function(){
-        document.getElementById("addCardForm").classList.add("open");
-        this.style.display = "none";
-      });
-      document.getElementById("addCardCancel").addEventListener("click", function(){
-        document.getElementById("addCardForm").classList.remove("open");
-        document.getElementById("addCardBtn").style.display = "";
-        document.getElementById("cardText").value = "";
-        document.getElementById("cardCharCount").textContent = "0";
-      });
-      document.getElementById("cardText").addEventListener("input", function(){
-        document.getElementById("cardCharCount").textContent = this.value.length;
-      });
-      document.getElementById("addCardSubmit").addEventListener("click", async function(){
-        var text = (document.getElementById("cardText").value || "").trim();
-        if (!text) return;
-        var author = (document.getElementById("displayName").value || "").trim() || "Anonymous";
-        this.textContent = "Adding...";
-        this.disabled = true;
-        try {
-          var resp = await fetch("/vote/cards", {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({author: author, text: text})
-          });
-          if (!resp.ok) throw new Error("fail");
-          var result = await resp.json();
-          _carouselCards.push({text: result.card.text, author: result.card.author});
-          _carouselIdx = _carouselCards.length - 1;
-          document.getElementById("addCardForm").classList.remove("open");
-          document.getElementById("addCardBtn").style.display = "";
-          document.getElementById("cardText").value = "";
-          document.getElementById("cardCharCount").textContent = "0";
-          _renderCarouselCard(_carouselIdx);
-          _hopRabbit();
-        } catch(e) {}
-        this.textContent = "Add Card";
-        this.disabled = false;
-      });
+    var notes = [];
+    try { notes = ((await (await fetch("/vote/cards")).json()).cards || []); } catch(e) {}
+    var keys = _noteKeys(), name = "";
+    try { name = localStorage.getItem("bc_name") || ""; } catch(e) {}
+    function when(iso) { try { return new Date(iso + "Z").toLocaleDateString(undefined, { month: "short", day: "numeric" }); } catch(e) { return ""; } }
+    wrap.innerHTML = '<section class="nt">'
+      + '<h3 class="nt-h">Notes</h3>'
+      + (isWaiting ? '<p class="nt-sub">Leave a note for the club while the votes come in.</p>' : '')
+      + '<ul class="nt-list" id="ntList">' + (notes.length ? notes.map(function(n) {
+          return '<li class="nt-i"><p>' + _escHtml(n.text) + '</p><div class="nt-by">' + _escHtml(n.author) + ' &middot; ' + when(n.created_at)
+            + (keys[n.id] ? ' <button class="nt-rm" data-id="' + n.id + '">Remove</button>' : '') + '</div></li>';
+        }).join("") : '<li class="nt-none">No notes yet.</li>') + '</ul>'
+      + '<div class="nt-form"><input type="text" id="ntName" placeholder="Your name" autocomplete="name" value="' + _escHtml(name) + '">'
+      + '<textarea id="ntText" maxlength="280" placeholder="Your note"></textarea>'
+      + '<div class="nt-row"><span class="nt-err" id="ntErr"></span><button class="sh-go nt-go" id="ntAdd">Add note</button></div></div>'
+      + '</section>';
+    document.getElementById("ntAdd").addEventListener("click", async function() {
+      var text = document.getElementById("ntText").value.trim(), author = document.getElementById("ntName").value.trim();
+      var err = document.getElementById("ntErr");
+      if (!author) { err.textContent = "Add your name first."; return; }
+      if (!text) { err.textContent = "Write a note first."; return; }
+      this.disabled = true;
+      try {
+        var r = await fetch("/vote/cards", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ author: author, text: text }) });
+        if (!r.ok) throw new Error("fail");
+        var c = (await r.json()).card, k = _noteKeys();
+        k[c.id] = c.owner_key; _saveNoteKeys(k);
+        try { localStorage.setItem("bc_name", author); } catch(e) {}
+        await initCarousel(isWaiting);
+      } catch(e) { err.textContent = "Could not save the note. Please try again."; this.disabled = false; }
+    });
+    document.getElementById("ntList").addEventListener("click", async function(e) {
+      var b = e.target.closest(".nt-rm"); if (!b) return;
+      if (!confirm("Remove your note?")) return;
+      var k = _noteKeys();
+      var r = await fetch("/vote/cards/" + b.dataset.id + "?key=" + encodeURIComponent(k[b.dataset.id] || ""), { method: "DELETE" });
+      if (r.ok || r.status === 404) { delete k[b.dataset.id]; _saveNoteKeys(k); await initCarousel(isWaiting); }
     });
   }
 
-  // --- Admin: votes viewer (uses the stored admin password) ---
-  async function loadAdminBallots() {
-    const table = document.getElementById("adminBallotTable");
-    const body = document.getElementById("adminBallotBody");
-    const empty = document.getElementById("adminBallotEmpty");
-    empty.style.display = "none";
-    table.style.display = "none";
-    try {
-      const resp = await fetch("/vote/ballots?password=" + encodeURIComponent(_adminPw), {method: "POST"});
-      if (!resp.ok) { empty.style.display = "block"; empty.textContent = "Could not load votes."; return; }
-      const data = await resp.json();
-      const ballots = data.ballots || [];
-      if (!ballots.length) { empty.style.display = "block"; empty.textContent = "No votes yet."; return; }
-      body.innerHTML = ballots.map(b => {
-        const safeVoter = _escHtml(b.voter);
-        return "<tr>"
-          + "<td>" + _escHtml(b.voter) + "</td>"
-          + "<td>" + ballotText(b) + "</td>"
-          + "<td><button class=\\"ballot-delete-btn\\" data-voter=\\"" + safeVoter + "\\" title=\\"Delete vote\\">\\u2715</button></td>"
-          + "</tr>";
-      }).join("");
-      table.style.display = "table";
-    } catch(e) {
-      empty.style.display = "block"; empty.textContent = "Network error.";
-    }
+  // History: the books we have read, in the same bookcase, newest on top.
+  var READ = [], HIST_ROUNDS = {};
+  // A round is dated by its last vote; rounds closed before that was kept use the closing day.
+  function roundDate(r) {
+    var t = r.last_vote_at || r.created_at;
+    return t ? new Date(t.replace(/Z$/, "") + "Z").toLocaleDateString(undefined, {year: "numeric", month: "long", day: "numeric"}) : "";
   }
-
-  document.getElementById("adminBallotBody").addEventListener("click", async function(e) {
-    const btn = e.target.closest(".ballot-delete-btn");
-    if (!btn) return;
-    const voter = btn.dataset.voter;
-    if (!confirm("Delete the vote submitted by \\u201c" + voter + "\\u201d?\\n\\nThis cannot be undone.")) return;
-    try {
-      const resp = await fetch("/vote/ballot/" + encodeURIComponent(voter) + "?password=" + encodeURIComponent(_adminPw), {method: "DELETE"});
-      if (!resp.ok) { alert("Failed to delete vote."); return; }
-      await loadAdminBallots();
-    } catch(e) {
-      alert("Network error.");
-    }
+  function drawReadShelf(read) {
+    READ = read.slice().reverse();
+    var box = document.getElementById("histShelf");
+    box.hidden = !READ.length;
+    document.getElementById("shRead").innerHTML = READ.map(function(b, i) {
+      var sp = spineOf(b), o = OFFSETS[(i + 2) % OFFSETS.length];
+      return '<button class="sh-bk sp-' + sp.type + '" data-read="' + i + '" aria-label="' + _escHtml(b.title + (b.author ? " by " + b.author : "")) + '"'
+        + ' style="--h:' + bookHeight(b) + 'px;--ol:' + o[0] + ';--or:' + o[1] + ';--c:' + sp.bg + ';--ink:' + sp.ink + ';--ink2:' + sp.ink2 + '">'
+        + '<span class="sh-tx"><span class="sh-t">' + _escHtml(sp.short || b.title) + '</span><span class="sh-a">' + _escHtml(b.author || "") + '</span></span></button>';
+    }).join("");
+    fitSpines("#shRead .sh-bk");
+  }
+  document.getElementById("shRead").addEventListener("click", function(e) {
+    var btn = e.target.closest(".sh-bk"); if (!btn) return;
+    var b = READ[parseInt(btn.dataset.read, 10)], sp = spineOf(b), r = b.round_id ? HIST_ROUNDS[b.round_id] : null;
+    var sheet = document.getElementById("shReadSheet");
+    sheet.innerHTML = '<button class="sh-x" data-close="1" aria-label="Close">&times;</button><div class="sh-grab"></div>'
+      + '<div class="sh-top"><div class="sh-cover" style="--c:' + sp.bg + '"><img alt="Cover of ' + _escHtml(b.title) + '" src="/vote/cover/img?title=' + encodeURIComponent(b.title) + '&author=' + encodeURIComponent(b.author || "") + '"></div>'
+      + '<div><h3 class="sh-h3">' + _escHtml(b.title) + '</h3><div class="sh-sub">' + _escHtml(b.author || "") + '</div>'
+      + (b.year ? '<div class="sh-facts">Published ' + b.year + '</div>' : '')
+      + (r ? '<p class="sh-p">Chosen by vote, ' + roundDate(r) + ', from ' + r.total_ballots + ' ballots.</p><button class="sh-link" id="shReadRound" data-id="' + r.id + '">See that vote &rsaquo;</button>' : '')
+      + '</div></div>';
+    var img = sheet.querySelector(".sh-cover img");
+    img.addEventListener("error", function() { var p = img.parentNode; img.remove(); p.innerHTML = '<span class="sh-jk" style="color:' + sp.ink + '">' + _escHtml(b.title) + '</span>'; });
+    var see = document.getElementById("shReadRound");
+    if (see) see.addEventListener("click", function() {
+      closeSheet();
+      var db = document.querySelector('.history-detail-btn[data-id="' + see.dataset.id + '"]');
+      if (db) { if (document.getElementById("hist-detail-" + see.dataset.id).style.display === "none") db.click(); db.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    });
+    openSheet("shReadSheet");
   });
 
-  document.getElementById("refreshBtn").addEventListener("click", loadResults);
-
-  // --- Suggest tab (public, read-only list) ---
-  async function loadSuggestions() {
-    const list = document.getElementById("suggestionList");
-    const empty = document.getElementById("suggestionEmpty");
-    try {
-      const resp = await fetch("/vote/suggestions");
-      const data = await resp.json();
-      const items = data.suggestions || [];
-      empty.style.display = items.length ? "none" : "block";
-      list.innerHTML = items.map(function(s) {
-        return '<li class="book-item">'
-          + '<div class="book-badge">&#10047;</div>'
-          + '<div class="book-info">'
-          +   '<div class="book-title">' + _escHtml(s.title) + '</div>'
-          +   '<div class="book-author">' + _escHtml(s.author)
-          +     (s.suggested_by ? ' &mdash; suggested by ' + _escHtml(s.suggested_by) : '') + '</div>'
-          +   (s.desc ? '<div class="book-desc open">' + _escHtml(s.desc) + '</div>' : '')
-          +   (s.url ? '<a class="book-link" href="' + _escHtml(s.url) + '" target="_blank" rel="noreferrer">Link</a>' : '')
-          + '</div>'
-          + '</li>';
-      }).join("");
-    } catch(e) {
-      list.innerHTML = "";
-      empty.style.display = "block";
-    }
-  }
-
-  document.getElementById("sgSubmit").addEventListener("click", async function() {
-    const toast = document.getElementById("sgToast");
-    const title = document.getElementById("sgTitle").value.trim();
-    const author = document.getElementById("sgAuthor").value.trim();
-    toast.style.display = "none";
-    if (!title || !author) {
-      toast.style.display = "block";
-      toast.style.color = "#c0392b";
-      toast.textContent = "Title and author are required.";
-      return;
-    }
-    this.disabled = true;
-    this.textContent = "Suggesting...";
-    try {
-      const resp = await fetch("/vote/suggest", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({
-          title: title,
-          author: author,
-          url: document.getElementById("sgUrl").value.trim() || null,
-          note: document.getElementById("sgNote").value.trim() || null,
-          suggested_by: document.getElementById("sgName").value.trim() || null,
-        }),
-      });
-      const data = await resp.json();
-      toast.style.display = "block";
-      if (resp.ok) {
-        toast.style.color = "var(--accent)";
-        toast.textContent = "Suggestion added! It joins the ballot once approved.";
-        document.getElementById("sgTitle").value = "";
-        document.getElementById("sgAuthor").value = "";
-        document.getElementById("sgUrl").value = "";
-        document.getElementById("sgNote").value = "";
-        loadSuggestions();
-      } else {
-        toast.style.color = "#c0392b";
-        toast.textContent = data.detail || "Could not save suggestion.";
-      }
-    } catch(e) {
-      toast.style.display = "block";
-      toast.style.color = "#c0392b";
-      toast.textContent = "Network error. Please try again.";
-    }
-    this.disabled = false;
-    this.textContent = "Suggest Book";
-  });
-
-  // --- History tab ---
   async function loadHistory() {
     const wrap = document.getElementById("historyList");
     const empty = document.getElementById("historyEmpty");
@@ -2135,11 +2005,11 @@ _BOOK_VOTE_BODY = """
       const resp = await fetch("/vote/history");
       const data = await resp.json();
       const rounds = data.rounds || [];
+      HIST_ROUNDS = {}; rounds.forEach(function(r) { HIST_ROUNDS[r.id] = r; });
+      drawReadShelf(data.read || []);
       empty.style.display = rounds.length ? "none" : "block";
       wrap.innerHTML = rounds.map(function(r) {
-        const date = r.created_at
-          ? new Date(r.created_at + "Z").toLocaleDateString(undefined, {year: "numeric", month: "long", day: "numeric"})
-          : "";
+        const date = roundDate(r);
         return '<div class="round-block">'
           + '<div class="round-title">' + (r.label ? _escHtml(r.label) : "Round #" + r.id) + (date ? ' &mdash; ' + date : '') + '</div>'
           + '<div class="history-winner">Winner: <strong>' + _escHtml(r.winner || "\\u2014") + '</strong> &middot; ' + r.total_ballots + ' ballots</div>'

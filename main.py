@@ -69,6 +69,7 @@ from database import (
     get_cached_cover,
     get_round,
     get_rounds,
+    read_books,
     get_settings,
     get_vote_cards,
     get_vote_results,
@@ -267,9 +268,14 @@ async def create_vote_card(payload: CardSubmitRequest):
 
 
 @app.delete("/vote/cards/{card_id}")
-async def remove_vote_card(card_id: int):
-    if not delete_vote_card(card_id):
-        raise HTTPException(status_code=404, detail="Card not found.")
+async def remove_vote_card(card_id: int, key: Optional[str] = Query(None), password: Optional[str] = Query(None)):
+    """A note is removed by the person who wrote it (the key their browser
+    was given) or by the admin."""
+    done = delete_vote_card(card_id, owner_key=key, admin=password == BALLOT_PASSWORD)
+    if done is False:
+        raise HTTPException(status_code=404, detail="Note not found.")
+    if done is None:
+        raise HTTPException(status_code=403, detail="Only the person who wrote a note can remove it.")
     return {"success": True}
 
 
@@ -563,7 +569,7 @@ async def update_setting(payload: SettingRequest, password: str = Query(...)):
 
 @app.get("/vote/history")
 async def vote_history():
-    return {"rounds": get_rounds()}
+    return {"rounds": get_rounds(), "read": read_books()}
 
 
 @app.get("/vote/history/{round_id}")

@@ -97,3 +97,8 @@ you never touch real ballots.
   (that is a half sentence).
 - No emojis unless Alexander asks.
 - Commits: `Type: Brief description`.
+
+Notes (`/vote/cards`, shown on Results while votes come in): the writer's browser keeps
+the note's `owner_key`; a note is removed only with that key or the admin password.
+History stands `database.READ_BOOKS` (plus any later round winner) in the bookcase, and
+dates each round by its last vote (`last_vote_at`, kept in snapshots from 2026-12-18 on).

@@ -54,6 +54,8 @@ class VoteCard(Base):
     id = Column(Integer, primary_key=True)
     author = Column(String, nullable=False)
     text = Column(Text, nullable=False)
+    # A secret handed to the writer's browser, so only they can remove the note.
+    owner_key = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
 
@@ -163,10 +165,18 @@ def _add_missing_book_columns() -> List[str]:
     return added
 
 
+def _add_missing_card_columns() -> None:
+    existing = {c["name"] for c in inspect(engine).get_columns("vote_cards")}
+    if "owner_key" not in existing:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE vote_cards ADD COLUMN owner_key VARCHAR"))
+
+
 def init_db() -> None:
     """Create tables on startup and add any new book columns. Idempotent."""
     Base.metadata.create_all(bind=engine)
     _add_missing_book_columns()
+    _add_missing_card_columns()
 
 
 # ---------------------------------------------------------------------------
@@ -690,9 +700,11 @@ def get_vote_cards() -> List[Dict]:
 
 
 def add_vote_card(author: str, text: str) -> Dict:
+    """Save a note. The returned owner_key goes only to the writer's browser."""
+    import secrets
     db = SessionLocal()
     try:
-        card = VoteCard(author=author, text=text)
+        card = VoteCard(author=author, text=text, owner_key=secrets.token_urlsafe(24))
         db.add(card)
         db.commit()
         db.refresh(card)
@@ -701,17 +713,22 @@ def add_vote_card(author: str, text: str) -> Dict:
             "author": card.author,
             "text": card.text,
             "created_at": card.created_at.isoformat(),
+            "owner_key": card.owner_key,
         }
     finally:
         db.close()
 
 
-def delete_vote_card(card_id: int) -> bool:
+def delete_vote_card(card_id: int, owner_key: Optional[str] = None, admin: bool = False) -> Optional[bool]:
+    """Remove a note: its writer (by owner_key) or the admin. None when the key is wrong."""
+    import hmac
     db = SessionLocal()
     try:
         card = db.query(VoteCard).filter(VoteCard.id == card_id).first()
         if not card:
             return False
+        if not admin and not (card.owner_key and owner_key and hmac.compare_digest(card.owner_key, owner_key)):
+            return None
         db.delete(card)
         db.commit()
         return True
@@ -1285,6 +1302,7 @@ def reset_round(label: Optional[str] = None, archive: bool = True) -> Dict:
             ranking = results.get("ranking") or []
             winner = ranking[-1] if ranking else None
             snapshot = {
+                "last_vote_at": last_vote_at(),
                 "label": label,
                 "books": active_books,
                 "ballots": ballots,
@@ -1378,6 +1396,68 @@ def latest_round_books() -> Dict:
     return {"label": "", "books": []}
 
 
+# Every book the club has read, oldest first (Alexander, 2026-12-18). The
+# History tab stands them in the bookcase. Spine colours and type are taken
+# from each book's cover; pages only set how thick the spine looks.
+READ_BOOKS = [
+    {"title": "The Power Broker", "author": "Robert A. Caro", "year": 1974, "pages": 1336,
+     "spine": {"bg": "#f4efe6", "ink": "#c8231e", "ink2": "#1a1a1a", "type": "serif"}},
+    {"title": "Team of Rivals", "author": "Doris Kearns Goodwin", "year": 2005, "pages": 944,
+     "spine": {"bg": "#3b3d34", "ink": "#ece2c8", "ink2": "#c9a85a", "type": "serif"}},
+    {"title": "Go Tell It on the Mountain", "author": "James Baldwin", "year": 1953, "pages": 272,
+     "spine": {"bg": "#5e5a52", "ink": "#f1ece0", "ink2": "#d9d2c2", "type": "serif"}},
+    {"title": "Sapiens", "author": "Yuval Noah Harari", "year": 2011, "pages": 443,
+     "spine": {"bg": "#f7f3ec", "ink": "#c8362a", "ink2": "#222222", "type": "serif"}},
+    {"title": "Orbital", "author": "Samantha Harvey", "year": 2023, "pages": 207,
+     "spine": {"bg": "#24214f", "ink": "#f3ead8", "ink2": "#f2b13c", "type": "spaced"}},
+    {"title": "The Radicalism of the American Revolution", "author": "Gordon S. Wood", "year": 1992, "pages": 447,
+     "spine": {"bg": "#efe8d6", "ink": "#a3281f", "ink2": "#1d1d1d", "type": "condensed"}},
+    {"title": "Working", "author": "Robert A. Caro", "year": 2019, "pages": 207,
+     "spine": {"bg": "#f5f1e8", "ink": "#b3261e", "ink2": "#333333", "type": "serif"}},
+    {"title": "Everything Is Tuberculosis", "author": "John Green", "year": 2025, "pages": 198,
+     "spine": {"bg": "#f2d33b", "ink": "#1a1a1a", "ink2": "#b83a1f", "type": "condensed"}},
+    {"title": "Americanos", "author": "John Charles Chasteen", "year": 2008, "pages": 202,
+     "spine": {"bg": "#e7e4dc", "ink": "#2a2a2a", "ink2": "#6b6b6b", "type": "spaced"}},
+    {"title": "The Metaphysical Club", "author": "Louis Menand", "year": 2001, "pages": 546,
+     "spine": {"bg": "#efe7d8", "ink": "#1d1d1d", "ink2": "#b0302a", "type": "serif"}},
+]
+
+
+def _title_key(t: str) -> str:
+    """'The Metaphysical Club (2001)' and 'Americanos: Latin America's...' -> their short title."""
+    t = (t or "").split("(")[0].split(":")[0]
+    return " ".join(t.lower().split())
+
+
+def read_books() -> List[Dict]:
+    """The club's read books, oldest first, each with the vote round that
+    chose it (if any). A round winner not yet on the list is added at the end."""
+    rounds = list(reversed(get_rounds()))   # oldest first
+    by_key = {_title_key(r.get("winner") or ""): r for r in rounds if r.get("winner")}
+    out = []
+    for b in READ_BOOKS:
+        r = by_key.pop(_title_key(b["title"]), None)
+        out.append(dict(b, round_id=r["id"] if r else None))
+    for r in rounds:
+        if _title_key(r.get("winner") or "") in by_key:
+            out.append({"title": r["winner"].split(" (")[0], "author": "", "year": None, "pages": None,
+                        "spine": {}, "round_id": r["id"]})
+    return out
+
+
+def last_vote_at() -> Optional[str]:
+    """When the latest ballot was cast or changed, ISO time in UTC, or None."""
+    from sqlalchemy import func
+    db = SessionLocal()
+    try:
+        t = db.query(func.max(func.coalesce(BookVote.updated_at, BookVote.created_at))).scalar()
+        if isinstance(t, str):
+            return t.replace(" ", "T")
+        return t.isoformat() if t else None
+    finally:
+        db.close()
+
+
 def get_rounds() -> List[Dict]:
     """History listing, newest first. Summaries only — no full snapshots."""
     db = SessionLocal()
@@ -1390,11 +1470,21 @@ def get_rounds() -> List[Dict]:
                 "winner": r.winner,
                 "total_ballots": r.total_ballots,
                 "created_at": r.created_at.isoformat() if r.created_at else None,
+                # the day the last vote was cast; rounds closed before this was
+                # recorded fall back to the day the round closed
+                "last_vote_at": _snapshot_field(r.snapshot, "last_vote_at"),
             }
             for r in rows
         ]
     finally:
         db.close()
+
+
+def _snapshot_field(raw: str, key: str):
+    try:
+        return (_json.loads(raw) or {}).get(key)
+    except Exception:
+        return None
 
 
 def get_round(round_id: int) -> Optional[Dict]:

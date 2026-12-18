@@ -69,6 +69,30 @@ class VotePageInBrowserTest(unittest.TestCase):
         cls.server.terminate()
         cls.server.wait(timeout=10)
 
+    def test_a_before_any_vote_notes_and_history(self):
+        """Runs first (by name), while no ballot exists yet."""
+        out = subprocess.run(
+            ["node", os.path.join(HERE, "ui", "notes_history.js"), f"http://127.0.0.1:{self.port}/vote", os.environ.get("VOTE_UI_SHOTS", "")],
+            capture_output=True, text=True, timeout=120,
+        )
+        self.assertEqual(out.returncode, 0, out.stderr)
+        report = json.loads(out.stdout.strip().splitlines()[-1])
+        for width, r in report.items():
+            with self.subTest(width=width):
+                self.assertEqual(r["errors"], [])
+                self.assertIn("AWAITING VOTES FROM", r["awaiting"].upper(), "an empty result names who is awaited")
+                self.assertIn("Gloria", r["awaiting"])
+                self.assertTrue(r["noteShown"], "a note can be left while waiting")
+                self.assertEqual(r["removeButtons"], 1, "only your own note can be removed")
+                self.assertTrue(r["noteGone"], "and removing it works")
+                self.assertEqual(r["readBooks"], 10, "every book read stands in the history bookcase")
+                self.assertEqual(r["readTop"], "The Metaphysical Club", "the newest on top")
+                self.assertEqual(r["readClipped"], [], "every spine's lettering fits")
+                s = r["readSheet"]
+                self.assertTrue(s["on"] and "The Power Broker" in s["text"], "tapping a read book opens it")
+                self.assertGreaterEqual(s["top"], 0)
+                self.assertLessEqual(s["bottom"], s["vh"])
+
     def test_page_at_phone_and_desktop_width(self):
         out = subprocess.run(
             ["node", SCRIPT, f"http://127.0.0.1:{self.port}/vote", os.environ.get("VOTE_UI_SHOTS", "")],
@@ -85,6 +109,11 @@ class VotePageInBrowserTest(unittest.TestCase):
                 self.assertEqual(r["clippedAllScored"], [], "still fits with every book scored")
                 self.assertLessEqual(r["scrollWidth"], r["viewport"], "no sideways scroll")
                 self.assertEqual(r["labelsBefore"], 0, "no score shows before you vote")
+                self.assertEqual(r["slots"], 5, "an empty box on each book shows where its score goes")
+                self.assertEqual(r["slotsAfter"], 4, "the scored book's box fills")
+                self.assertIn("a book to read about it and score it", r["hint"])
+                self.assertTrue(r["hintAfter"], "the hint goes after the first score")
+                self.assertTrue(r["nudged"], "the top book slides out once on a first visit")
                 self.assertTrue(r["sheetOpen"], "tapping a book opens it")
                 self.assertEqual(r["labelsAfter"], ["+2"], "the scored book shows its score")
                 self.assertTrue(r["labelInsideBook"], "the score label sits on its book")

@@ -1,5 +1,5 @@
 from pathlib import Path
-"""Tests for score voting (-2 to +3 per book) and the art route.
+"""Tests for score voting (-1 to +2 per book) and the art route.
 
 Run with:  python3 -m unittest test_score_vote -v
 Uses a throwaway SQLite file, so it never touches the real database.
@@ -239,3 +239,46 @@ class SealedResultsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NotesAndHistoryTest(unittest.TestCase):
+    def setUp(self):
+        database.Base.metadata.drop_all(bind=database.engine)
+        database.init_db()
+        from fastapi.testclient import TestClient
+        import main
+        self.client = TestClient(main.app)
+
+    def test_only_the_writer_or_admin_removes_a_note(self):
+        r = self.client.post("/vote/cards", json={"author": "Ann", "text": "Looking forward to it"}).json()["card"]
+        self.assertTrue(r["owner_key"])
+        self.assertNotIn("owner_key", self.client.get("/vote/cards").json()["cards"][0], "keys never go to other readers")
+        self.assertEqual(self.client.delete(f"/vote/cards/{r['id']}").status_code, 403)
+        self.assertEqual(self.client.delete(f"/vote/cards/{r['id']}?key=wrong").status_code, 403)
+        self.assertEqual(self.client.delete(f"/vote/cards/{r['id']}?key={r['owner_key']}").status_code, 200)
+        r2 = self.client.post("/vote/cards", json={"author": "Bob", "text": "Hi"}).json()["card"]
+        from main import BALLOT_PASSWORD
+        self.assertEqual(self.client.delete(f"/vote/cards/{r2['id']}?password={BALLOT_PASSWORD}").status_code, 200)
+        self.assertEqual(self.client.get("/vote/cards").json()["cards"], [])
+
+    def test_read_shelf_links_round_winners_and_adds_new_ones(self):
+        db = database.SessionLocal()
+        db.add(database.VoteRound(winner="The Metaphysical Club (2001)", total_ballots=9, snapshot="{}"))
+        db.add(database.VoteRound(winner="Some New Book (2026)", total_ballots=8, snapshot="{}"))
+        db.commit(); db.close()
+        read = self.client.get("/vote/history").json()["read"]
+        titles = [b["title"] for b in read]
+        self.assertEqual(titles[0], "The Power Broker")
+        self.assertEqual(titles[9], "The Metaphysical Club")
+        self.assertIsNotNone(read[9]["round_id"], "the winner links to its vote")
+        self.assertEqual(titles[-1], "Some New Book", "a later winner joins the shelf")
+        self.assertIsNone(read[0]["round_id"])
+
+    def test_round_remembers_when_the_last_vote_came_in(self):
+        for t in TITLES:
+            database.add_book(t, "Author")
+        database.upsert_book_vote("Ann", {"scores": {t: 0 for t in TITLES}})
+        database.reset_round()
+        r = self.client.get("/vote/history").json()["rounds"][0]
+        self.assertTrue(r["last_vote_at"])
+        self.assertTrue(r["last_vote_at"][:4].isdigit())

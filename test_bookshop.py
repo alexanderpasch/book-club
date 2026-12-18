@@ -74,7 +74,7 @@ class ShopCssTest(unittest.TestCase):
         rule = re.search(r"\.sh-t\s*\{([^}]*)\}", css).group(1)
         self.assertNotIn("anywhere", rule, "never break a word in the middle")
         self.assertNotIn("ellipsis", rule)
-        self.assertIn("function fitSpines()", body)
+        self.assertIn("function fitSpines(sel)", body)
         self.assertIn("flex-wrap: wrap", re.search(r"\.sh-tx\s*\{([^}]*)\}", css).group(1))
 
 
@@ -283,7 +283,7 @@ class RoutesTest(unittest.TestCase):
     def test_page_has_the_shop_and_its_script_parses(self):
         page = self.client.get("/vote").text
         self.assertIn('id="bsShop"', page)
-        self.assertNotIn("Tap a book to read about it", page)
+        self.assertIn("Tap a book to read about it and score it.", page, "one hint, hidden after the first score")
         node = shutil.which("node")
         if not node:
             self.skipTest("node is not installed")
