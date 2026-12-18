@@ -42,7 +42,7 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) { console.error('vote_p
     r.sideAlign = await p.evaluate(() => {
       const c = document.querySelector('.sh-case').getBoundingClientRect();
       const f = document.querySelector('.sh-foot').getBoundingClientRect(), h = document.querySelector('.sh-how').getBoundingClientRect();
-      return { top: Math.round(f.top - (c.top + c.width * 0.1125)), bottom: Math.round(c.bottom - h.bottom) };
+      return { top: Math.round(f.top - (c.top + c.width * 0.1125)), bottom: Math.round(c.bottom - f.bottom) };
     });
     // the books stand inside the drawn case's open bay, and the page sits on the marbled endpaper
     r.inBay = await p.evaluate(() => {
