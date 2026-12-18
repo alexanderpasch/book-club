@@ -737,15 +737,14 @@ _BOOK_VOTE_BODY = """
   .sh-case { position: relative; border-style: solid; border-color: transparent;
     border-image: url(/vote/art/bookcase.webp?v=7) 515 203 240 316 fill stretch;
     border-width: 25.75cqw 10.15cqw 12cqw 15.8cqw; mix-blend-mode: multiply; }
-  /* The case stands on the floor: a soft shadow under its feet and a double floor rule that fades into the page.
-     The ledge is its own layer, multiplied onto the paper, so the case blends over the rule and shadow. */
+  /* The case stands on drawn floorboards (hand-coloured like the case), with a soft shadow under it.
+     The ledge is its own layer, multiplied onto the paper, so the case's white blends into the boards. */
   .sh-ledge { isolation: isolate; mix-blend-mode: multiply; }
-  .sh-case { margin-bottom: 1.2cqw; }
-  .sh-ledge::after { content: ""; position: absolute; z-index: -1; left: 4%; right: 4%; bottom: .3cqw; height: 1.8cqw;
-    background: radial-gradient(closest-side, rgba(60,36,16,.22), transparent); pointer-events: none; }
-  /* the floor: the masthead's own double rule, in the same red, the width of the page's content */
-  .sh-ledge::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: calc(1.2cqw - 5px); height: 5px;
-    border-top: 1px solid var(--acc); border-bottom: 1px solid var(--acc); opacity: .7; pointer-events: none; }
+  .sh-case { margin-bottom: 8cqw; }
+  .sh-ledge::before { content: ""; position: absolute; z-index: -1; left: -4%; right: -4%; bottom: 0; height: 9.6cqw;
+    background: url(/vote/art/floor.webp?v=1) center / 100% 100% no-repeat; pointer-events: none; }
+  .sh-ledge::after { content: ""; position: absolute; z-index: -1; left: 3%; right: 3%; bottom: calc(8cqw - .9cqw); height: 2cqw;
+    background: radial-gradient(closest-side, rgba(40,20,6,.45), transparent); pointer-events: none; }
   /* The shop sign: a wrought-iron bracket on the left wall, an oval board lettered in gilt; the hint beside it */
   .sh-signrow { container-type: inline-size; display: flex; align-items: center; gap: 4cqw; margin: 8px 0 0; }
   .sh-sign { position: relative; flex: none; width: 64cqw; aspect-ratio: 1600 / 878; pointer-events: none; }
@@ -910,12 +909,11 @@ _BOOK_VOTE_BODY = """
     .sh-sign { width: 46cqw; } .sh-sign-face span { font-size: 2.4cqw; }
     .sh-signrow .sh-note { margin-top: 8cqw; font-size: 16.5px; }
     .sh-ledge { grid-column: 1; grid-row: 2; margin: 12px 0 0; }
-    #bsShop .sh-ledge::before { right: calc(-56px - 330px); }
     .sp-condensed .sh-t { font-size: 32px; }
     /* The side column starts at the case's top moulding (11.25% of the drawing's width below its top)
        and ends at the case's foot, so both columns share a top and a bottom line. */
     .sh-wrap { container-type: inline-size; }
-    .sh-foot { grid-column: 2; grid-row: 2; margin: calc(12px + (100cqw - 386px) * .1125) 0 calc((100cqw - 386px) * .012);
+    .sh-foot { grid-column: 2; grid-row: 2; margin: calc(12px + (100cqw - 386px) * .1125) 0 calc((100cqw - 386px) * .08);
       align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
     .sh-foot .sh-link { align-self: center; }
     .sh-go { max-width: none; }
