@@ -63,6 +63,7 @@ _BOOK_VOTE_BODY = """
   .tc-caps { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0 0;
     font: 600 15px 'EB Garamond', Georgia, serif; letter-spacing: .32em; text-transform: uppercase; color: var(--acc); }
   .tc-caps::before, .tc-caps::after { content: ""; width: 34px; height: 5px; border-top: 1px solid currentColor; border-bottom: 1px solid currentColor; opacity: .7; }
+  .tc h1.tc-title[hidden] { display: none; }
   .tc h1.tc-title { margin: 4px 0 6px; font: 600 30px/1.05 'EB Garamond', Georgia, serif; color: #1f1712; -webkit-text-fill-color: currentColor; background: none; }
   .tc .tabs { justify-content: center; gap: 0; border: 0; margin: 6px 0 0; flex-wrap: nowrap; }
   .tc .tab-btn { flex: none; margin: 0 !important; color: #6f604f; background: none; border: 0; font: 500 17px 'EB Garamond', Georgia, serif;
@@ -1214,6 +1215,8 @@ _BOOK_VOTE_BODY = """
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
       this.classList.add("active");
       document.getElementById("tab-" + this.dataset.tab).classList.add("active");
+      // the page title belongs to the Vote tab only
+      document.querySelector(".tc-title").hidden = this.dataset.tab !== "vote";
       if (this.dataset.tab === "results") loadResults();
       if (this.dataset.tab === "suggest") loadSuggestions();
       if (this.dataset.tab === "history") loadHistory();
