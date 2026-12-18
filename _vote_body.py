@@ -686,16 +686,19 @@ _BOOK_VOTE_BODY = """
   .sh-note { margin: 6px 0 0; text-align: center; font: italic 400 15px 'EB Garamond', Georgia, serif; color: #6f604f; }
   .sh-ledge { position: relative; margin: 14px 0 0; }
   .sh-stack { position: relative; display: flex; flex-direction: column; }
-  .sh-bk { position: relative; display: flex; align-items: center; gap: 10px; width: auto; height: var(--h); margin: 0; padding: 5px 14px 5px 16px;
+  .sh-bk { position: relative; display: flex; align-items: center; gap: 10px; width: auto; height: var(--h); margin: 0; padding: 5px 20px 5px 22px;
     border: 0; text-align: left; cursor: pointer; font: inherit; color: var(--ink); background-color: var(--c); border-radius: 2px 1px 1px 2px;
-    box-shadow: 0 1px 1px rgba(30,18,8,.45); -webkit-tap-highlight-color: transparent; transition: transform .15s; }
+    box-shadow: 0 0 0 1px rgba(38,20,8,.85), 0 2px 0 rgba(38,20,8,.25); -webkit-tap-highlight-color: transparent; transition: transform .15s; }
   .sh-bk + .sh-bk { margin-top: 1px; }
   .sh-bk { margin-left: calc(var(--ol, 0) * .5px); margin-right: calc(var(--or, 0) * .5px); }
   @media (min-width: 640px) { .sh-bk { margin-left: calc(var(--ol, 0) * 1px); margin-right: calc(var(--or, 0) * 1px); } }
-  .sh-bk::before { content: ""; position: absolute; inset: 0; background: var(--noise); mix-blend-mode: multiply; opacity: .16; pointer-events: none; }
-  /* matte cloth: no sheen, only the boards' edges top and bottom and a rounded end */
-  .sh-bk::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -2px 0 rgba(0,0,0,.18), inset 3px 0 0 rgba(255,255,255,.06), inset -3px 0 0 rgba(0,0,0,.14); }
+  /* drawn like the case: an ink outline, a faint cloth weave, two fine rules at each end, a hatched shadow along the bottom */
+  .sh-bk::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 1px, transparent 1px 3px), repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 1px, transparent 1px 3px); }
+  .sh-bk::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .9;
+    background: linear-gradient(90deg, transparent 7px, var(--ink2, var(--ink)) 7px 8px, transparent 8px 10px, var(--ink2, var(--ink)) 10px 11px, transparent 11px calc(100% - 11px),
+        var(--ink2, var(--ink)) calc(100% - 11px) calc(100% - 10px), transparent calc(100% - 10px) calc(100% - 8px), var(--ink2, var(--ink)) calc(100% - 8px) calc(100% - 7px), transparent calc(100% - 7px)),
+      repeating-linear-gradient(0deg, rgba(30,15,5,.28) 0 1px, transparent 1px 3px) bottom / 100% 7px no-repeat; }
   .sh-bk:active { transform: translateX(3px); }
   @media (hover: hover) {
     .sh-bk { transition: transform .18s ease, box-shadow .18s ease, filter .18s ease; }
