@@ -153,6 +153,7 @@ _ART_DIR = Path(__file__).resolve().parent / "art"
 _ART_FILES = {
     "flowers.png": "image/png",
     "bookcase.jpg": "image/jpeg",
+    "bookcase.webp": "image/webp",
     "marbled.jpg": "image/jpeg",
     "cover-james.jpg": "image/jpeg",
 }

@@ -161,7 +161,7 @@ class VotePageInBrowserTest(unittest.TestCase):
                     self.assertEqual(c["groups"][:4], ["Length", "Genre", "Published", "Awards"], "grouped by what is compared")
                     self.assertEqual(set(c["booksPerGroup"]), {5}, "every book in every group")
                     self.assertTrue(c["moreHidden"], "descriptions fold away")
-                self.assertIn("bookcase.jpg", r["caseArt"], "the oak bookcase is drawn round the books")
+                self.assertIn("bookcase.webp", r["caseArt"], "the oak bookcase is drawn round the books")
                 self.assertIn("marbled.jpg", r["marble"], "the page sits on the marbled endpaper")
                 if width == "desktop":
                     self.assertLess(r["shelfTop"], 700, "the bookcase starts on the first screen")

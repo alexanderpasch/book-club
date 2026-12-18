@@ -696,7 +696,7 @@ _BOOK_VOTE_BODY = """
   .sh-stack, .sh-niche { min-width: 0; }
   .sh-t, .sh-a { min-width: 0; }
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-  @media (max-width: 360px) { .sh-bk { padding: 4px 14px 4px 16px; gap: 6px; } .sh-bk .sh-score { min-width: 36px; height: 28px; font-size: 18px; padding: 0 4px; } }
+  @media (max-width: 360px) { .sh-bk { padding: 4px 10px 4px 13px; gap: 5px; } .sh-niche { padding-left: 2px; padding-right: 2px; } .sh-bk .sh-score { min-width: 36px; height: 28px; font-size: 18px; padding: 0 4px; } }
   .sh-bk { margin-left: calc(var(--ol, 0) * .5px); margin-right: calc(var(--or, 0) * .5px); }
   @media (min-width: 640px) { .sh-bk { margin-left: calc(var(--ol, 0) * 1px); margin-right: calc(var(--or, 0) * 1px); } }
   /* drawn like the case: an ink outline, a faint cloth weave, two fine rules at each end, a hatched shadow along the bottom */
@@ -735,8 +735,17 @@ _BOOK_VOTE_BODY = """
      Its border widths follow the case's own width (cqw), so the drawing keeps its proportions. */
   .sh-ledge { container-type: inline-size; }
   .sh-case { position: relative; border-style: solid; border-color: transparent;
-    border-image: url(/vote/art/bookcase.jpg?v=4) 318 126 161 176 fill stretch;
-    border-width: 26.5cqw 10.5cqw 13.42cqw 14.67cqw; mix-blend-mode: multiply; }
+    border-image: url(/vote/art/bookcase.webp?v=5) 513 202 241 314 fill stretch;
+    border-width: 25.65cqw 10.1cqw 12.05cqw 15.7cqw; mix-blend-mode: multiply; }
+  /* The case stands on the floor: a soft shadow under its feet and a double floor rule that fades into the page.
+     The ledge is its own layer, multiplied onto the paper, so the case blends over the rule and shadow. */
+  .sh-ledge { isolation: isolate; mix-blend-mode: multiply; }
+  .sh-case { margin-bottom: 1.2cqw; }
+  .sh-ledge::after { content: ""; position: absolute; z-index: -1; left: 6%; right: 6%; bottom: -.2cqw; height: 2.8cqw;
+    background: radial-gradient(closest-side, rgba(50,28,10,.5), transparent); pointer-events: none; }
+  .sh-ledge::before { content: ""; position: absolute; z-index: -1; left: -16%; right: -16%; bottom: calc(1.2cqw - 4px); height: 5px;
+    border-top: 1px solid #6b4a2c; border-bottom: 1px solid #6b4a2c; pointer-events: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
   .sh-niche { position: relative; padding: 14px 4px 0; }
   .sh-niche .sh-stack { z-index: 1; }
   .sh-foot { margin: 22px 0 0; text-align: center; }
