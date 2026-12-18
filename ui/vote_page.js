@@ -7,7 +7,7 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) { console.error('vote_p
 (async () => {
   const browser = await chromium.launch();
   const report = {};
-  for (const [name, vp] of [['phone', { width: 390, height: 844 }], ['desktop', { width: 1366, height: 900 }]]) {
+  for (const [name, vp] of [['phone', { width: 390, height: 844 }], ['small', { width: 320, height: 568 }], ['desktop', { width: 1366, height: 900 }]]) {
     const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: shots ? 2 : 1 });
     const p = await ctx.newPage();
     const errors = [];

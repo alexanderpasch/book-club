@@ -691,6 +691,14 @@ _BOOK_VOTE_BODY = """
     border: 0; text-align: left; cursor: pointer; font: inherit; color: var(--ink); background-color: var(--c); border-radius: 2px 1px 1px 2px;
     box-shadow: 0 0 0 1px rgba(38,20,8,.85), 0 2px 0 rgba(38,20,8,.25); -webkit-tap-highlight-color: transparent; transition: transform .15s; }
   .sh-bk + .sh-bk { margin-top: 1px; }
+  /* A spine's size comes from its page count and the bay, never from its lettering:
+     pinned height, no intrinsic width, plain box in every browser (Safari included). */
+  .sh-bk { -webkit-appearance: none; appearance: none; box-sizing: border-box; min-width: 0; max-width: 100%;
+    min-height: var(--h); max-height: var(--h); overflow: hidden; }
+  .sh-stack, .sh-niche { min-width: 0; }
+  .sh-t, .sh-a { min-width: 0; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  @media (max-width: 360px) { .sh-bk { padding: 4px 14px 4px 16px; gap: 6px; } .sh-bk .sh-score { min-width: 36px; height: 28px; font-size: 18px; padding: 0 4px; } }
   .sh-bk { margin-left: calc(var(--ol, 0) * .5px); margin-right: calc(var(--or, 0) * .5px); }
   @media (min-width: 640px) { .sh-bk { margin-left: calc(var(--ol, 0) * 1px); margin-right: calc(var(--or, 0) * 1px); } }
   /* drawn like the case: an ink outline, a faint cloth weave, two fine rules at each end, a hatched shadow along the bottom */
@@ -1334,9 +1342,9 @@ _BOOK_VOTE_BODY = """
       shrink(a, 8);
       ft = parseFloat(t.style.fontSize || ft); fa = parseFloat(a.style.fontSize || fa);
       var room = bk.clientHeight - 8;
-      while (tx.offsetHeight > room && (ft > 10 || fa > 8)) {
-        if (ft > 10) { ft -= 1; t.style.fontSize = ft + "px"; }
-        if (fa > 8 && tx.offsetHeight > room) { fa -= 0.5; a.style.fontSize = fa + "px"; }
+      while (tx.offsetHeight > room && (ft > 9 || fa > 7)) {
+        if (ft > 9) { ft -= 1; t.style.fontSize = ft + "px"; }
+        if (fa > 7 && tx.offsetHeight > room) { fa -= 0.5; a.style.fontSize = fa + "px"; }
       }
     });
   }
