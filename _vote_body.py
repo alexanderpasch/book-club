@@ -735,7 +735,7 @@ _BOOK_VOTE_BODY = """
      Its border widths follow the case's own width (cqw), so the drawing keeps its proportions. */
   .sh-ledge { container-type: inline-size; }
   .sh-case { position: relative; border-style: solid; border-color: transparent;
-    border-image: url(/vote/art/bookcase.webp?v=5) 513 202 241 314 fill stretch;
+    border-image: url(/vote/art/bookcase.webp?v=6) 513 202 241 314 fill stretch;
     border-width: 25.65cqw 10.1cqw 12.05cqw 15.7cqw; mix-blend-mode: multiply; }
   /* The case stands on the floor: a soft shadow under its feet and a double floor rule that fades into the page.
      The ledge is its own layer, multiplied onto the paper, so the case blends over the rule and shadow. */
@@ -743,9 +743,9 @@ _BOOK_VOTE_BODY = """
   .sh-case { margin-bottom: 1.2cqw; }
   .sh-ledge::after { content: ""; position: absolute; z-index: -1; left: 6%; right: 6%; bottom: -.2cqw; height: 2.8cqw;
     background: radial-gradient(closest-side, rgba(50,28,10,.5), transparent); pointer-events: none; }
-  .sh-ledge::before { content: ""; position: absolute; z-index: -1; left: -16%; right: -16%; bottom: calc(1.2cqw - 4px); height: 5px;
+  .sh-ledge::before { content: ""; position: absolute; z-index: -1; left: -3%; right: -3%; bottom: calc(1.2cqw - 4px); height: 5px;
     border-top: 1px solid #6b4a2c; border-bottom: 1px solid #6b4a2c; pointer-events: none;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
   .sh-niche { position: relative; padding: 14px 4px 0; }
   .sh-niche .sh-stack { z-index: 1; }
   .sh-foot { margin: 22px 0 0; text-align: center; }
