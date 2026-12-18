@@ -203,6 +203,7 @@ class SubmitRouteTest(unittest.TestCase):
     def test_art_route_serves_only_its_files(self):
         self.assertEqual(self.client.get("/vote/art/bookcase.jpg").status_code, 200)
         self.assertEqual(self.client.get("/vote/art/bookcase.webp").headers["content-type"], "image/webp")
+        self.assertEqual(self.client.get("/vote/art/shop-sign.webp").headers["content-type"], "image/webp")
         self.assertEqual(self.client.get("/vote/art/flowers.png").headers["content-type"], "image/png")
         for name in ("main.py", "..%2Fmain.py", "book_club.db", "CLAUDE.md"):
             self.assertEqual(self.client.get("/vote/art/" + name).status_code, 404, name)
@@ -216,6 +217,7 @@ class SubmitRouteTest(unittest.TestCase):
         page = self.client.get("/vote").text
         self.assertIn("Review scores", page)
         self.assertIn("/vote/art/bookcase.webp", page)
+        self.assertIn("/vote/art/shop-sign.webp", page)
         self.assertNotIn("tc-oval", page)
         self.assertNotIn("Rank this book", page)
 

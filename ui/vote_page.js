@@ -18,7 +18,8 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) { console.error('vote_p
     const r = { errors, viewport: vp.width };
     r.books = await p.$$eval('.sh-bk', els => els.length);
     r.clipped = await p.$$eval('.sh-bk', els => els.flatMap(b => [...b.querySelectorAll('.sh-t,.sh-a')]
-      .filter(t => t.scrollWidth > t.clientWidth + 1 || t.getBoundingClientRect().right > b.getBoundingClientRect().right + 1)
+      .filter(t => { const g = document.createRange(); g.selectNodeContents(t); const x = g.getBoundingClientRect(), bb = b.getBoundingClientRect();
+        return t.scrollWidth > t.clientWidth + 1 || x.left < bb.left || x.right > bb.right + 1 || x.top < bb.top || x.bottom > bb.bottom + 1; })
       .map(t => t.textContent)));
     r.scrollWidth = await p.evaluate(() => document.documentElement.scrollWidth);
     r.clippedAfterScoring = null;
@@ -52,6 +53,16 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) { console.error('vote_p
         && parseFloat(st.borderTopWidth) > 40;
     });
     r.caseArt = await p.$eval('.sh-case', e => getComputedStyle(e).borderImageSource);
+    // the shop sign hangs over the case: loaded, below the hint, lettering inside the oval and unclipped
+    r.sign = await p.evaluate(() => {
+      const s = document.querySelector('#bsShop .sh-sign'), img = s.querySelector('img'), b = s.getBoundingClientRect();
+      const c = document.querySelector('#bsShop .sh-case').getBoundingClientRect(), h = document.getElementById('shHint').getBoundingClientRect();
+      const f = s.querySelector('.sh-sign-face').getBoundingClientRect();
+      const spans = [...s.querySelectorAll('.sh-sign-face span')];
+      return { loaded: img.complete && img.naturalWidth > 0, text: spans.map(e => e.textContent),
+        aboveCase: b.bottom <= c.top + 1, hintBeside: h.left >= b.right - 1 && h.top < b.bottom && h.bottom > b.top,
+        textInOval: spans.every(e => { const r = e.getBoundingClientRect(); return r.left >= f.left - 1 && r.right <= f.right + 1 && r.top >= f.top - 1 && r.bottom <= f.bottom + 1 && r.height > 6; }) };
+    });
     r.marble = await p.evaluate(() => getComputedStyle(document.body, '::before').backgroundImage);
     r.narration = await p.evaluate(() => /Engravings|drawn for us/.test(document.body.innerText));
     // on a first visit the top book slides out once, to show the books move
@@ -112,7 +123,8 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) { console.error('vote_p
     });
     r.labelFontPx = await p.$eval('.sh-score', l => parseFloat(getComputedStyle(l).fontSize));
     r.clippedAfterScoring = await p.$$eval('.sh-bk', els => els.flatMap(b => [...b.querySelectorAll('.sh-t,.sh-a')]
-      .filter(t => t.scrollWidth > t.clientWidth + 1 || t.getBoundingClientRect().right > b.getBoundingClientRect().right + 1)
+      .filter(t => { const g = document.createRange(); g.selectNodeContents(t); const x = g.getBoundingClientRect(), bb = b.getBoundingClientRect();
+        return t.scrollWidth > t.clientWidth + 1 || x.left < bb.left || x.right > bb.right + 1 || x.top < bb.top || x.bottom > bb.bottom + 1; })
       .map(t => t.textContent)));
     r.count = await p.$eval('#shCount', e => e.textContent);
     r.reviewButton = await p.$eval('#shReview', e => e.textContent);
@@ -133,7 +145,8 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) { console.error('vote_p
     await p.fill('#displayName', 'Tester ' + name);
     if (shots) await p.screenshot({ path: `${shots}/${name}-review.png` });
     r.clippedAllScored = await p.$$eval('.sh-bk', els => els.flatMap(b => [...b.querySelectorAll('.sh-t,.sh-a')]
-      .filter(t => t.scrollWidth > t.clientWidth + 1 || t.getBoundingClientRect().right > b.getBoundingClientRect().right + 1)
+      .filter(t => { const g = document.createRange(); g.selectNodeContents(t); const x = g.getBoundingClientRect(), bb = b.getBoundingClientRect();
+        return t.scrollWidth > t.clientWidth + 1 || x.left < bb.left || x.right > bb.right + 1 || x.top < bb.top || x.bottom > bb.bottom + 1; })
       .map(t => t.textContent)));
     await p.click('#submitBtn');
     await p.waitForTimeout(600);

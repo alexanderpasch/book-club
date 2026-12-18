@@ -137,7 +137,8 @@ class VotePageInBrowserTest(unittest.TestCase):
                 self.assertTrue(r["movedOn"], "the button opens another book")
                 self.assertTrue(r["movedToUnscored"], "and it is one still to score")
                 self.assertTrue(r["sameOrder"], "a returning visitor finds the books where they left them")
-                self.assertGreater(r["thickest"], r["thinnest"] * 2, "longer books look thicker")
+                self.assertGreater(r["thickest"], r["thinnest"] * 1.3, "longer books look thicker")
+                self.assertLessEqual(r["thickest"], 72, "but never fat: the longest book is at most 72px")
                 self.assertFalse(r["narration"], "no captions narrating the pictures")
                 self.assertFalse(r["emptyCritics"], "no empty critics sections")
                 self.assertIn("Ties go to", r["howText"], "the voting rules are explained")
@@ -163,6 +164,12 @@ class VotePageInBrowserTest(unittest.TestCase):
                     self.assertTrue(c["moreHidden"], "descriptions fold away")
                 self.assertIn("bookcase.webp", r["caseArt"], "the oak bookcase is drawn round the books")
                 self.assertIn("marbled.jpg", r["marble"], "the page sits on the marbled endpaper")
+                sg = r["sign"]
+                self.assertTrue(sg["loaded"], "the shop sign image loads")
+                self.assertEqual(sg["text"], ["TTBB Club", "Book Shop"])
+                self.assertTrue(sg["aboveCase"], "the sign hangs above the case")
+                self.assertTrue(sg["hintBeside"], "the hint sits to the right of the sign")
+                self.assertTrue(sg["textInOval"], "the sign's lettering sits inside the oval")
                 if width == "desktop":
                     self.assertLess(r["shelfTop"], 700, "the bookcase starts on the first screen")
                     self.assertLessEqual(abs(r["sideAlign"]["top"]), 3, "side column starts at the case's top moulding")

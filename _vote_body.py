@@ -715,7 +715,7 @@ _BOOK_VOTE_BODY = """
       box-shadow: 0 1px 0 rgba(0,0,0,.35), -10px 10px 16px -6px rgba(0,0,0,.6); }
   }
   .sh-bk:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
-  .sh-tx { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; }
+  .sh-tx { position: relative; z-index: 1; flex: 1; min-width: 0; max-height: 100%; overflow: hidden; display: flex; align-items: baseline; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; }
   .sh-t { min-width: 0; max-width: 100%; color: var(--ink); line-height: 1.04; white-space: nowrap; overflow: hidden; }
   .sh-a { color: var(--ink2, var(--ink)); white-space: nowrap; }
   .sp-serif .sh-t { font: 500 16px 'Libre Baskerville', Georgia, serif; letter-spacing: .06em; text-transform: uppercase; }
@@ -746,6 +746,16 @@ _BOOK_VOTE_BODY = """
   /* the floor: the masthead's own double rule, in the same red, the width of the page's content */
   .sh-ledge::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: calc(1.2cqw - 5px); height: 5px;
     border-top: 1px solid var(--acc); border-bottom: 1px solid var(--acc); opacity: .7; pointer-events: none; }
+  /* The shop sign: a wrought-iron bracket on the left wall, an oval board lettered in gilt; the hint beside it */
+  .sh-signrow { container-type: inline-size; display: flex; align-items: center; gap: 4cqw; margin: 8px 0 0; }
+  .sh-sign { position: relative; flex: none; width: 64cqw; aspect-ratio: 1600 / 878; pointer-events: none; }
+  .sh-sign img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sh-sign-face { position: absolute; left: 38.5%; top: 47%; width: 43%; height: 38%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: .2em; }
+  .sh-sign-face span { font: 600 3.3cqw/1.05 'EB Garamond', Georgia, serif; letter-spacing: .16em; padding-left: .16em; text-transform: uppercase;
+    white-space: nowrap; color: #ecd08a; background: linear-gradient(180deg, #fbe9b4 0%, #e2bd62 45%, #b98a35 55%, #f1d68f 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 1px 0 rgba(30,10,5,.55)); }
+  .sh-signrow .sh-note { flex: 1; min-width: 0; margin: 12cqw 0 0; text-align: left; font-size: 15px; line-height: 1.3; }
   .sh-niche { position: relative; padding: 14px 4px 0; }
   .sh-niche .sh-stack { z-index: 1; }
   .sh-foot { margin: 22px 0 0; text-align: center; }
@@ -841,7 +851,7 @@ _BOOK_VOTE_BODY = """
   .sh-row .tt { flex: 1; min-width: 0; font: 500 17px/1.2 'EB Garamond', Georgia, serif; }
   .sh-row .sh-score { min-width: 44px; height: 30px; font-size: 18px; }
   .sh-row .todo { font: italic 400 14px 'EB Garamond', serif; color: #a0402f; }
-  .sh-name { display: block; margin-top: 16px; font: 400 16.5px 'EB Garamond', Georgia, serif; color: #6f604f; }
+  .sh-name { display: block; margin-top: 16px; font: 600 16.5px 'EB Garamond', Georgia, serif; color: #33281f; }
   .sh-name input { display: block; width: 100%; margin-top: 6px; min-height: 46px; padding: 0 2px; border: 0; border-bottom: 1px solid #7a5a3a; border-radius: 0; background: transparent;
     font: 400 22px 'EB Garamond', Georgia, serif; color: #221a14; outline: none; }
   .sh-err { margin-top: 10px; font: 400 14px 'EB Garamond', serif; color: #a0402f; min-height: 0; }
@@ -893,7 +903,9 @@ _BOOK_VOTE_BODY = """
     .tc .tab-btn { font-size: 18px; padding: 8px 10px 6px; }
     .sh-wrap { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) 330px; column-gap: 56px; padding: 0 0 8px; }
     .sh-foot .sh-link { padding-left: 0; padding-right: 0; }
-    .sh-note { grid-column: 1; margin-top: 18px; }
+    .sh-signrow { grid-column: 1; grid-row: 1; }
+    .sh-sign { width: 46cqw; } .sh-sign-face span { font-size: 2.4cqw; }
+    .sh-signrow .sh-note { margin-top: 8cqw; font-size: 16.5px; }
     .sh-ledge { grid-column: 1; grid-row: 2; margin: 12px 0 0; }
     #bsShop .sh-ledge::before { right: calc(-56px - 330px); }
     .sp-condensed .sh-t { font-size: 32px; }
@@ -947,7 +959,10 @@ _BOOK_VOTE_BODY = """
   </div>
 
   <div class="sh-wrap" id="bsShop" style="display:none">
-    <p class="sh-note" id="shHint">Tap a book to read about it and score it.</p>
+    <div class="sh-signrow">
+      <div class="sh-sign" id="shSign"><img src="/vote/art/shop-sign.webp?v=2" alt="" width="1600" height="878"><div class="sh-sign-face"><span>TTBB Club</span><span>Book Shop</span></div></div>
+      <p class="sh-note" id="shHint">Tap a book to read about it and score it.</p>
+    </div>
     <div class="sh-ledge">
       <div class="sh-case"><div class="sh-niche"><div class="sh-stack" id="shStack"></div></div></div>
     </div>
@@ -1150,6 +1165,15 @@ _BOOK_VOTE_BODY = """
 </div>
 
 <script>
+  // The sign's iron post is bolted to the page's frame line, the "wall" of the shop.
+  function _hangSign() {
+    var sign = document.getElementById("shSign"), card = document.querySelector(".card");
+    if (!sign || !card || !sign.offsetParent) return;
+    sign.style.marginLeft = "0px";
+    var d = card.getBoundingClientRect().left - sign.getBoundingClientRect().left;
+    sign.style.marginLeft = Math.min(0, Math.round(d)) + "px";
+  }
+  window.addEventListener("resize", _hangSign);
 (function(){
   // Books come from the DB (see /vote/books); admins manage them in the Admin tab.
   var BOOKS = [];
@@ -1311,7 +1335,7 @@ _BOOK_VOTE_BODY = """
   }
 
   // Shelf. A book's thickness follows its length.
-  function bookHeight(b) { var p = b.pages || 300; return Math.max(44, Math.min(120, Math.round(24 + p * 0.09))); }
+  function bookHeight(b) { var p = b.pages || 300; return Math.max(44, Math.min(72, Math.round(24 + p * 0.09))); }
   function scoreLabel(v) { return '<span class="sh-score" aria-hidden="true"><span>' + fmt(v) + '</span></span>'; }
   function drawShelf() {
     var html = BOOKS.map(function(b, i) {
@@ -1336,27 +1360,40 @@ _BOOK_VOTE_BODY = """
   // never a break in the middle and never cut off.
   // A spine's thickness comes from the page count, never from its lettering:
   // the title stays on one line and the type shrinks until it fits the spine.
+  // Fit is judged by where the letters actually sit (their text boxes) against the spine's inner edges,
+  // never by an element's scrollWidth, which iOS Safari reports differently.
+  function _textBox(el) { var r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); }
   function fitSpines(sel) {
     document.querySelectorAll(sel || "#shStack .sh-bk").forEach(function(bk) {
-      var tx = bk.querySelector(".sh-tx"), t = bk.querySelector(".sh-t"), a = bk.querySelector(".sh-a");
-      t.style.fontSize = a.style.fontSize = "";
+      if (!bk.getClientRects().length) return;  // hidden now: fitted when it is shown (ResizeObserver below)
+      var t = bk.querySelector(".sh-t"), a = bk.querySelector(".sh-a"), sc = bk.querySelector(".sh-score");
+      t.style.fontSize = a.style.fontSize = ""; t.style.whiteSpace = "";
       var ft = parseFloat(getComputedStyle(t).fontSize), fa = parseFloat(getComputedStyle(a).fontSize);
-      t.style.whiteSpace = "";
-      function shrink(el, min) {
-        var fs = parseFloat(getComputedStyle(el).fontSize);
-        while (el.scrollWidth > el.clientWidth + 1 && fs > min) { fs -= 1; el.style.fontSize = fs + "px"; }
-        return el.scrollWidth <= el.clientWidth + 1;
+      function set() { t.style.fontSize = ft + "px"; a.style.fontSize = fa + "px"; }
+      function fits() {
+        var b = bk.getBoundingClientRect(), cs = getComputedStyle(bk);
+        var L = b.left + Math.max(14, parseFloat(cs.paddingLeft)) - 1, R = (sc ? sc.getBoundingClientRect().left : b.right - Math.max(15, parseFloat(cs.paddingRight))) + 1;
+        var T = b.top + 2, B = b.bottom - 2;
+        return [t, a].every(function(el) { var r = _textBox(el); return r.width === 0 || (el.scrollWidth <= el.clientWidth + 1 && r.left >= L && r.right <= R && r.top >= T && r.bottom <= B); });
       }
-      // one line if it reads at 13px or more; otherwise two lines, on a spine thick enough for them
-      if (!shrink(t, 13)) { t.style.fontSize = ""; t.style.whiteSpace = "normal"; shrink(t, 10); }
-      shrink(a, 8);
-      ft = parseFloat(t.style.fontSize || ft); fa = parseFloat(a.style.fontSize || fa);
-      var room = bk.clientHeight - 8;
-      while (tx.offsetHeight > room && (ft > 9 || fa > 7)) {
-        if (ft > 9) { ft -= 1; t.style.fontSize = ft + "px"; }
-        if (fa > 7 && tx.offsetHeight > room) { fa -= 0.5; a.style.fontSize = fa + "px"; }
+      var f0 = ft, a0 = fa;
+      // the largest title that fits, shrinking the author first at each size;
+      // one line if the title reads at 13px or more, otherwise two lines
+      function tryDown(minT, minA) {
+        for (ft = f0; ft >= minT; ft -= 1) {
+          for (fa = a0; fa >= Math.min(minA, a0); fa -= 0.5) { set(); if (fits()) return true; }
+        }
+        return false;
       }
+      if (!tryDown(13, 9.5)) { t.style.whiteSpace = "normal"; if (!tryDown(9, 9) && !tryDown(8, 7)) { ft = 8; fa = 7; set(); } }
     });
+  }
+  function _refit() { if (BOOKS.length) fitSpines(); if (typeof READ !== "undefined" && READ.length) fitSpines("#shRead .sh-bk"); }
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", _refit);
+  window.addEventListener("load", _refit);
+  if (window.ResizeObserver) {
+    var _ro = new ResizeObserver(function() { _refit(); });
+    ["shStack", "shRead"].forEach(function(id) { var el = document.getElementById(id); if (el) _ro.observe(el); });
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { if (BOOKS.length) fitSpines(); });
   if (window.matchMedia && matchMedia("(hover: hover)").matches) document.getElementById("shHint").textContent = "Click a book to read about it and score it.";
@@ -1580,6 +1617,7 @@ _BOOK_VOTE_BODY = """
     document.getElementById("votingClosedNotice").style.display = closed ? "" : "none";
     document.getElementById("curationNotice").style.display = (tooFew && !closed) ? "" : "none";
     document.getElementById("bsShop").style.display = shop ? "" : "none";
+    _hangSign();
     if (!shop) { closeSheet(); return; }
     drawShelf();
     preloadCovers();

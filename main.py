@@ -156,6 +156,7 @@ _ART_FILES = {
     "flowers.png": "image/png",
     "bookcase.jpg": "image/jpeg",
     "bookcase.webp": "image/webp",
+    "shop-sign.webp": "image/webp",
     "marbled.jpg": "image/jpeg",
     "cover-james.jpg": "image/jpeg",
 }
