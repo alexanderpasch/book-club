@@ -25,6 +25,11 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) { console.error('vote_p
     const hs = await p.$$eval('.sh-bk', els => els.map(e => e.getBoundingClientRect().height));
     r.thickest = Math.max(...hs); r.thinnest = Math.min(...hs);
     r.bookLefts = await p.$$eval('.sh-bk', els => new Set(els.map(e => Math.round(e.getBoundingClientRect().left))).size);
+    // books sit a little unevenly, as real ones do, but never far out of line
+    r.bookSpread = await p.$$eval('.sh-bk', els => { const L = els.map(e => e.getBoundingClientRect().left), R = els.map(e => e.getBoundingClientRect().right);
+      return Math.round(Math.max(Math.max(...L) - Math.min(...L), Math.max(...R) - Math.min(...R))); });
+    r.startButton = await p.$eval('#shReview', e => e.textContent);
+    r.howGap = await p.evaluate(() => Math.round(document.querySelector('.sh-how').getBoundingClientRect().top - document.getElementById('shCompareBtn').getBoundingClientRect().bottom));
     // a spine is as thick as its page count says, however long its title
     r.spinesGrew = await p.$$eval('.sh-bk', els => els.filter(e => Math.abs(e.getBoundingClientRect().height - parseFloat(e.style.getPropertyValue('--h'))) > 1
       || e.querySelector('.sh-tx').getBoundingClientRect().height > e.clientHeight).map(e => e.textContent));
@@ -58,6 +63,17 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) { console.error('vote_p
       await p.mouse.move(5, 5);
       await p.waitForTimeout(250);
     }
+    // a book sheet never runs off the top or bottom of a short screen, and scrolls inside
+    const vp0 = p.viewportSize();
+    await p.setViewportSize({ width: vp0.width, height: 540 });
+    await p.click('.sh-bk');
+    await p.waitForTimeout(450);
+    r.sheetFits = await p.$eval('#shBook', e => { const b = e.getBoundingClientRect();
+      return { top: Math.round(b.top), bottom: Math.round(b.bottom), vh: innerHeight, scrolls: e.scrollHeight > e.clientHeight }; });
+    await p.keyboard.press('Escape');
+    await p.waitForTimeout(350);
+    await p.setViewportSize(vp0);
+    await p.waitForTimeout(200);
     const target = await p.$('.sh-bk >> text=Headshot');
     await target.click();
     await p.waitForTimeout(350);
@@ -92,23 +108,20 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) { console.error('vote_p
     r.count = await p.$eval('#shCount', e => e.textContent);
     r.reviewButton = await p.$eval('#shReview', e => e.textContent);
     if (shots) await p.screenshot({ path: `${shots}/${name}-scored.png`, fullPage: true });
+    // the main button carries on with a book still to score, then leads to the review
     await p.click('#shReview');
     await p.waitForTimeout(350);
-    r.reviewRows = await p.$$eval('#shRows .sh-row', e => e.length);
-    await p.fill('#displayName', 'Tester ' + name);
-    await p.click('#submitBtn');
-    await p.waitForTimeout(300);
-    r.earlyError = await p.$eval('#nameError', e => e.textContent);
-    // score the rest from the review list
-    for (let i = 0; i < 5; i++) {
-      const todo = await p.$('#shRows .sh-row:has(.todo)');
-      if (!todo) break;
-      await todo.click();
-      await p.waitForTimeout(300);
+    r.continueOpensUnscored = await p.$eval('#shBook', e => e.classList.contains('on') && e.querySelector('#shSc').classList.contains('unset'));
+    for (let i = 0; i < 6; i++) {
       await p.$eval('#shRange', e => e.dispatchEvent(new Event('change', { bubbles: true })));
+      await p.waitForTimeout(150);
+      const last = (await p.$eval('#shNext', e => e.textContent)) === 'Review scores';
       await p.click('#shNext');
       await p.waitForTimeout(300);
+      if (last) break;
     }
+    r.reviewRows = await p.$$eval('#shRows .sh-row', e => e.length);
+    await p.fill('#displayName', 'Tester ' + name);
     if (shots) await p.screenshot({ path: `${shots}/${name}-review.png` });
     r.clippedAllScored = await p.$$eval('.sh-bk', els => els.flatMap(b => [...b.querySelectorAll('.sh-t,.sh-a')]
       .filter(t => t.scrollWidth > t.clientWidth + 1 || t.getBoundingClientRect().right > b.getBoundingClientRect().right + 1)
@@ -138,8 +151,9 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) { console.error('vote_p
       const tableOn = getComputedStyle(t).display !== 'none';
       return { button: document.getElementById('shCompareBtn').textContent, tableOn,
         listOn: getComputedStyle(l).display !== 'none',
-        columns: tableOn ? t.querySelectorAll('thead th').length - 1 : l.querySelectorAll('h4:first-of-type ~ .r').length,
-        sections: l.querySelectorAll('h4').length,
+        columns: tableOn ? t.querySelectorAll('thead th').length - 1 : l.querySelectorAll('.sh-cc').length,
+        cards: l.querySelectorAll('.sh-cc').length,
+        moreHidden: [...l.querySelectorAll('.sh-cc details')].every(d => !d.open),
         spills: e.scrollWidth > e.clientWidth + 1,
         text: e.innerText };
     });

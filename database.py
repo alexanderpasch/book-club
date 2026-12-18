@@ -893,10 +893,17 @@ def seed_known_spines() -> int:
 BLURBS_SETTING = "blurbs_v1"
 KNOWN_BLURBS = {
     "regeneration": "Craiglockhart war hospital, 1917. The decorated officer and poet Siegfried Sassoon has publicly refused to keep fighting, and the army doctor W. H. R. Rivers must decide whether to send him back. Real people and invented ones meet in a spare, unflinching novel about what war does to the mind.",
-    "james": "Huckleberry Finn's journey down the Mississippi, told this time by the enslaved man Jim. Everett gives him his own voice, wit and hidden learning, and turns a famous American story into something harrowing, funny and new. Winner of the 2025 Pulitzer Prize for Fiction.",
+    "james": "Huckleberry Finn's journey down the Mississippi, told this time by the enslaved man Jim. Everett gives him his own voice, wit and hidden learning, and turns a famous American story into something harrowing, funny and new.",
     "the wilderness warrior": "Douglas Brinkley's history of Theodore Roosevelt the naturalist: the bird-watcher and hunter who, as president, protected about 230 million acres, from national forests and bird refuges to the first national monuments. A long, detailed account of how American conservation began.",
     "headshot": "Eight teenage girls meet at a run-down boxing gym in Reno to fight for the Daughters of America Cup. Each bout is a chapter, and each one jumps back and forward through the boxers' lives. A short, sharp debut novel about ambition, bodies and growing up.",
     "land is a big deal": "Lars Doucet argues that rising land values quietly drive high rents and low wages, because owners collect gains the whole community creates. He makes a plain-spoken case for Henry George's fix, a tax on the value of land, and answers the usual objections.",
+}
+
+
+# Earlier blurbs replaced by better ones. A stored description still equal to
+# one of these was never edited by hand, so the new blurb takes its place.
+_REPLACED_BLURBS = {
+    "james": [KNOWN_BLURBS["james"] + " Winner of the 2025 Pulitzer Prize for Fiction."],
 }
 
 
@@ -904,6 +911,14 @@ def seed_known_blurbs() -> int:
     """Write KNOWN_BLURBS over the stored descriptions, once."""
     db = SessionLocal()
     try:
+        changed = False
+        for b in db.query(Book).all():
+            key = _known_key(b.title, KNOWN_BLURBS)
+            if key and b.description in _REPLACED_BLURBS.get(key, []):
+                b.description = KNOWN_BLURBS[key]
+                changed = True
+        if changed:
+            db.commit()
         if db.query(Setting).filter(Setting.key == BLURBS_SETTING).first():
             return 0
         n = 0

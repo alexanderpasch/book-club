@@ -128,6 +128,16 @@ class SpineTest(unittest.TestCase):
         self.assertEqual((got["bg"], got["ink"]), ("#e8530e", "#141414"))
         self.assertEqual(database.seed_known_spines(), 0, "runs once")
 
+    def test_james_description_drops_the_prize_line_but_keeps_hand_edits(self):
+        old = database.KNOWN_BLURBS["james"] + " Winner of the 2025 Pulitzer Prize for Fiction."
+        b = database.add_book("James (2024)", "Percival Everett", description=old)["book"]
+        h = database.add_book("Headshot", "Rita Bullwinkel", description="Written by hand.")["book"]
+        database.set_setting(database.BLURBS_SETTING, "1")
+        database.seed_known_blurbs()
+        got = {x["id"]: x["desc"] for x in database.get_books()}
+        self.assertNotIn("Pulitzer", got[b["id"]])
+        self.assertEqual(got[h["id"]], "Written by hand.")
+
     def test_known_spines_fill_only_unset(self):
         a = database.add_book("Headshot", "Rita Bullwinkel")["book"]
         b = database.add_book("James", "Percival Everett", details={"spine": {"bg": "#111111", "ink": "#eeeeee"}})["book"]
