@@ -5,8 +5,7 @@ _BOOK_VOTE_BODY = """
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='85'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
 <header class="tc">
   <div class="tc-flowers"></div>
-  <div class="tc-caps">ATX Book Club</div>
-  <h1 class="tc-title">Vote for our next read</h1>
+  <h1 class="tc-caps">ATX Book Club</h1>
 <div class="tabs">
   <button class="tab-btn active" data-tab="vote">Vote</button>
   <button class="tab-btn" id="suggestTabBtn" data-tab="suggest">Suggest</button>
@@ -60,11 +59,9 @@ _BOOK_VOTE_BODY = """
   .tc, .sh-wrap { background: #f1eadb var(--paper); isolation: isolate; }
   .tc { position: relative; text-align: center; padding: 14px 18px 0; color: #221a14; }
   .tc-flowers { height: 20px; background: url(/vote/art/flowers.png) center/auto 100%; background-repeat: space no-repeat; mix-blend-mode: multiply; }
-  .tc-caps { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0 0;
-    font: 600 15px 'EB Garamond', Georgia, serif; letter-spacing: .32em; text-transform: uppercase; color: var(--acc); }
+  .tc-caps { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0 6px;
+    font: 600 15px 'EB Garamond', Georgia, serif; letter-spacing: .32em; text-transform: uppercase; color: var(--acc); -webkit-text-fill-color: currentColor; background: none; }
   .tc-caps::before, .tc-caps::after { content: ""; width: 34px; height: 5px; border-top: 1px solid currentColor; border-bottom: 1px solid currentColor; opacity: .7; }
-  .tc h1.tc-title[hidden] { display: none; }
-  .tc h1.tc-title { margin: 4px 0 6px; font: 600 30px/1.05 'EB Garamond', Georgia, serif; color: #1f1712; -webkit-text-fill-color: currentColor; background: none; }
   .tc .tabs { justify-content: center; gap: 0; border: 0; margin: 6px 0 0; flex-wrap: nowrap; }
   .tc .tab-btn { flex: none; margin: 0 !important; color: #6f604f; background: none; border: 0; font: 500 17px 'EB Garamond', Georgia, serif;
     font-variant-caps: all-small-caps; letter-spacing: .09em; padding: 10px 10px 8px; }
@@ -803,6 +800,12 @@ _BOOK_VOTE_BODY = """
   .nt-err { font: 400 15px 'EB Garamond', serif; color: #a0402f; }
   .sh-go.nt-go { width: auto; margin: 0; padding: 10px 22px; }
   .sh-hist { margin-bottom: 24px; }
+  /* when we read it: a small paper library label at the end of the spine */
+  .sh-when { position: relative; z-index: 2; flex: none; min-width: 66px; padding: 3px 7px; background: #f4ecd9; color: #2a1c10;
+    font: 500 11.5px/1.15 'EB Garamond', Georgia, serif; text-align: center; white-space: nowrap;
+    box-shadow: 0 0 0 1px rgba(40,22,8,.6), 0 1px 1px rgba(0,0,0,.25); }
+  @media (max-width: 420px) { .sh-when { min-width: 0; padding: 2px 4px; font-size: 10px; }
+    #shRead .sh-a { letter-spacing: .05em; } }
   .sh-hist .sh-note { margin-bottom: 4px; }
   @media (min-width: 1000px) { .sh-wrap.sh-hist:not([hidden]) { display: block; max-width: 760px; } .sh-wrap.sh-hist .sh-ledge { margin-top: 12px; } }
   .sh-wrap.sh-hist[hidden] { display: none; }
@@ -876,7 +879,6 @@ _BOOK_VOTE_BODY = """
     .tc-caps { justify-content: flex-start; font-size: 15px; margin-top: 14px; }
     .tc-caps::before { display: none; }
     .tc-caps::after { flex: 1; width: auto; }
-    .tc h1.tc-title { text-align: left; font-size: 58px; line-height: 1; font-weight: 500; margin: 14px 0 10px; }
     .tc .tabs { justify-content: flex-start; margin-left: -10px; }
     .tc .tab-btn { font-size: 18px; padding: 8px 10px 6px; }
     .sh-wrap { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) 330px; column-gap: 56px; padding: 0 0 8px; }
@@ -1019,7 +1021,6 @@ _BOOK_VOTE_BODY = """
 <!-- History tab -->
 <div class="tab-panel" id="tab-history">
   <div class="sh-wrap sh-hist" id="histShelf" hidden>
-    <p class="sh-note">Every book we have read. The newest is on top.</p>
     <div class="sh-ledge"><div class="sh-case"><div class="sh-niche"><div class="sh-stack" id="shRead"></div></div></div></div>
   </div>
   <div id="historyList"></div>
@@ -1221,8 +1222,6 @@ _BOOK_VOTE_BODY = """
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
       this.classList.add("active");
       document.getElementById("tab-" + this.dataset.tab).classList.add("active");
-      // the page title belongs to the Vote tab only
-      document.querySelector(".tc-title").hidden = this.dataset.tab !== "vote";
       if (this.dataset.tab === "results") loadResults();
       if (this.dataset.tab === "suggest") loadSuggestions();
       if (this.dataset.tab === "history") loadHistory();
@@ -1985,7 +1984,9 @@ _BOOK_VOTE_BODY = """
       var sp = spineOf(b), o = OFFSETS[(i + 2) % OFFSETS.length];
       return '<button class="sh-bk sp-' + sp.type + '" data-read="' + i + '" aria-label="' + _escHtml(b.title + (b.author ? " by " + b.author : "")) + '"'
         + ' style="--h:' + bookHeight(b) + 'px;--ol:' + o[0] + ';--or:' + o[1] + ';--c:' + sp.bg + ';--ink:' + sp.ink + ';--ink2:' + sp.ink2 + '">'
-        + '<span class="sh-tx"><span class="sh-t">' + _escHtml(sp.short || b.title) + '</span><span class="sh-a">' + _escHtml(b.author || "") + '</span></span></button>';
+        + '<span class="sh-tx"><span class="sh-t">' + _escHtml(sp.short || b.title) + '</span><span class="sh-a">' + _escHtml(b.author || "") + '</span></span>'
+        + (b.reading && b.reading.length ? '<span class="sh-when" aria-label="Read ' + _escHtml(b.reading.join(" ")) + '">' + b.reading.map(_escHtml).join("<br>") + '</span>' : '')
+        + '</button>';
     }).join("");
     fitSpines("#shRead .sh-bk");
   }
@@ -1997,8 +1998,9 @@ _BOOK_VOTE_BODY = """
       + '<div class="sh-top"><div class="sh-cover" style="--c:' + sp.bg + '"><img alt="Cover of ' + _escHtml(b.title) + '" src="/vote/cover/img?title=' + encodeURIComponent(b.title) + '&author=' + encodeURIComponent(b.author || "") + '"></div>'
       + '<div><h3 class="sh-h3">' + _escHtml(b.title) + '</h3><div class="sh-sub">' + _escHtml(b.author || "") + '</div>'
       + (b.year ? '<div class="sh-facts">Published ' + b.year + '</div>' : '')
-      + (!r && b.month ? '<p class="sh-p">Read for the ' + roundDate({ month: b.month }) + ' meeting.</p>' : '')
-      + (r ? '<p class="sh-p">Chosen by vote, ' + roundDate(r) + ', from ' + r.total_ballots + ' ballots.</p><button class="sh-link" id="shReadRound" data-id="' + r.id + '">See that vote &rsaquo;</button>' : '')
+      + (r ? '<p class="sh-p">Read starting ' + roundDate(r) + '</p>'
+           : (b.reading && b.reading.length ? '<p class="sh-p">Read ' + _escHtml(b.reading.join(" ").replace(/\s+/g, " ")) + '</p>' : ''))
+      + (r ? '<button class="sh-link" id="shReadRound" data-id="' + r.id + '">See that vote &rsaquo;</button>' : '')
       + '</div></div>';
     var img = sheet.querySelector(".sh-cover img");
     img.addEventListener("error", function() { var p = img.parentNode; img.remove(); p.innerHTML = '<span class="sh-jk" style="color:' + sp.ink + '">' + _escHtml(b.title) + '</span>'; });

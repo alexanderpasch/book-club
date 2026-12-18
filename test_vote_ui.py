@@ -85,7 +85,7 @@ class VotePageInBrowserTest(unittest.TestCase):
                 self.assertTrue(r["noteShown"], "a note can be left while waiting")
                 self.assertEqual(r["removeButtons"], 1, "only your own note can be removed")
                 self.assertTrue(r["noteGone"], "and removing it works")
-                self.assertFalse(r["titleOnHistory"], "the page title shows on the Vote tab only")
+                self.assertFalse(r["titleShown"], "no page title")
                 self.assertEqual(r["readBooks"], 10, "every book read stands in the history bookcase")
                 self.assertEqual(r["readTop"], "The Metaphysical Club", "the newest on top")
                 self.assertEqual(r["readClipped"], [], "every spine's lettering fits")

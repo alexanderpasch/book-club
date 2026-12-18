@@ -53,7 +53,8 @@ class ShopCssTest(unittest.TestCase):
         body, css = self._css()
         self.assertNotIn("vote-hero", body)
         mast = body.split('<header class="tc">', 1)[1].split("</header>", 1)[0]
-        self.assertIn("Vote for our next read", mast)
+        self.assertIn("ATX Book Club", mast)
+        self.assertNotIn("Vote for our next read", mast, "no page title (Alexander, 2026-12-18)")
         self.assertIn('data-tab="vote"', mast)
         self.assertNotRegex(css, r"(^|\n)\s*h1\s*\{")
 

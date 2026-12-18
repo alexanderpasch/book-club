@@ -29,7 +29,7 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) { console.error('notes_
     r.noteGone = await p.$eval('#ntList', e => !e.innerText.includes('A note from ' + name));
     await p.click('.tab-btn[data-tab="history"]');
     await p.waitForTimeout(800);
-    r.titleOnHistory = await p.$eval('.tc-title', e => getComputedStyle(e).display !== 'none');
+    r.titleShown = await p.evaluate(() => document.body.innerText.includes('Vote for our next read'));
     r.readBooks = await p.$$eval('#shRead .sh-bk', e => e.length);
     r.readTop = await p.$eval('#shRead .sh-bk .sh-t', e => e.textContent);
     r.readClipped = await p.$$eval('#shRead .sh-bk', els => els.flatMap(b => [...b.querySelectorAll('.sh-t,.sh-a')]

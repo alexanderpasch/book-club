@@ -1397,30 +1397,31 @@ def latest_round_books() -> Dict:
 
 
 # Every book the club has read, oldest first (Alexander, 2026-12-18).
-# "month" is the club meeting for that book, as Alexander gave it; rounds closed
+# "reading" is when the club read it (from its vote to the month before the next vote), shown on its
+# spine as a library label, two lines. "month" is the club meeting for that book, as Alexander gave it; rounds closed
 # before the last vote's time was kept are dated by it. The
 # History tab stands them in the bookcase. Spine colours and type are taken
 # from each book's cover; pages only set how thick the spine looks.
 READ_BOOKS = [
-    {"title": "The Power Broker", "author": "Robert A. Caro", "year": 1974, "pages": 1336,
+    {"title": "The Power Broker", "reading": ["Fall 2024 \u2013", "Spring 2025"], "author": "Robert A. Caro", "year": 1974, "pages": 1336,
      "spine": {"bg": "#f4efe6", "ink": "#c8231e", "ink2": "#1a1a1a", "type": "serif"}},
-    {"title": "Team of Rivals", "author": "Doris Kearns Goodwin", "year": 2005, "pages": 944,
+    {"title": "Team of Rivals", "reading": ["Summer \u2013", "Fall 2025"], "author": "Doris Kearns Goodwin", "year": 2005, "pages": 944,
      "spine": {"bg": "#3b3d34", "ink": "#ece2c8", "ink2": "#c9a85a", "type": "serif"}},
-    {"title": "Go Tell It on the Mountain", "author": "James Baldwin", "year": 1953, "pages": 272,
+    {"title": "Go Tell It on the Mountain", "reading": ["Winter", "2025"], "author": "James Baldwin", "year": 1953, "pages": 272,
      "spine": {"bg": "#5e5a52", "ink": "#f1ece0", "ink2": "#d9d2c2", "type": "serif"}},
-    {"title": "Sapiens", "month": "2026-01", "author": "Yuval Noah Harari", "year": 2011, "pages": 443,
+    {"title": "Sapiens", "reading": ["January \u2013", "February 2026"], "month": "2026-01", "author": "Yuval Noah Harari", "year": 2011, "pages": 443,
      "spine": {"bg": "#f7f3ec", "ink": "#c8362a", "ink2": "#222222", "type": "serif"}},
-    {"title": "Orbital", "month": "2026-03", "author": "Samantha Harvey", "year": 2023, "pages": 207,
+    {"title": "Orbital", "reading": ["March \u2013", "April 2026"], "month": "2026-03", "author": "Samantha Harvey", "year": 2023, "pages": 207,
      "spine": {"bg": "#24214f", "ink": "#f3ead8", "ink2": "#f2b13c", "type": "spaced"}},
-    {"title": "The Radicalism of the American Revolution", "month": "2026-05", "author": "Gordon S. Wood", "year": 1992, "pages": 447,
+    {"title": "The Radicalism of the American Revolution", "reading": ["May \u2013", "June 2026"], "month": "2026-05", "author": "Gordon S. Wood", "year": 1992, "pages": 447,
      "spine": {"bg": "#efe8d6", "ink": "#a3281f", "ink2": "#1d1d1d", "type": "condensed"}},
-    {"title": "Working", "month": "2026-07", "author": "Robert A. Caro", "year": 2019, "pages": 207,
+    {"title": "Working", "reading": ["July", "2026"], "month": "2026-07", "author": "Robert A. Caro", "year": 2019, "pages": 207,
      "spine": {"bg": "#f5f1e8", "ink": "#b3261e", "ink2": "#333333", "type": "serif"}},
-    {"title": "Everything Is Tuberculosis", "month": "2026-08", "author": "John Green", "year": 2025, "pages": 198,
+    {"title": "Everything Is Tuberculosis", "reading": ["August", "2026"], "month": "2026-08", "author": "John Green", "year": 2025, "pages": 198,
      "spine": {"bg": "#f2d33b", "ink": "#1a1a1a", "ink2": "#b83a1f", "type": "condensed"}},
-    {"title": "Americanos", "month": "2026-09", "author": "John Charles Chasteen", "year": 2008, "pages": 202,
+    {"title": "Americanos", "reading": ["September", "2026"], "month": "2026-09", "author": "John Charles Chasteen", "year": 2008, "pages": 202,
      "spine": {"bg": "#e7e4dc", "ink": "#2a2a2a", "ink2": "#6b6b6b", "type": "spaced"}},
-    {"title": "The Metaphysical Club", "month": "2026-10", "author": "Louis Menand", "year": 2001, "pages": 546,
+    {"title": "The Metaphysical Club", "reading": ["October \u2013", "December 2026"], "month": "2026-10", "author": "Louis Menand", "year": 2001, "pages": 546,
      "spine": {"bg": "#efe7d8", "ink": "#1d1d1d", "ink2": "#b0302a", "type": "serif"}},
 ]
 
