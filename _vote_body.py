@@ -735,17 +735,17 @@ _BOOK_VOTE_BODY = """
      Its border widths follow the case's own width (cqw), so the drawing keeps its proportions. */
   .sh-ledge { container-type: inline-size; }
   .sh-case { position: relative; border-style: solid; border-color: transparent;
-    border-image: url(/vote/art/bookcase.webp?v=6) 513 202 241 314 fill stretch;
-    border-width: 25.65cqw 10.1cqw 12.05cqw 15.7cqw; mix-blend-mode: multiply; }
+    border-image: url(/vote/art/bookcase.webp?v=7) 515 203 240 316 fill stretch;
+    border-width: 25.75cqw 10.15cqw 12cqw 15.8cqw; mix-blend-mode: multiply; }
   /* The case stands on the floor: a soft shadow under its feet and a double floor rule that fades into the page.
      The ledge is its own layer, multiplied onto the paper, so the case blends over the rule and shadow. */
   .sh-ledge { isolation: isolate; mix-blend-mode: multiply; }
   .sh-case { margin-bottom: 1.2cqw; }
-  .sh-ledge::after { content: ""; position: absolute; z-index: -1; left: 6%; right: 6%; bottom: -.2cqw; height: 2.8cqw;
-    background: radial-gradient(closest-side, rgba(50,28,10,.5), transparent); pointer-events: none; }
-  .sh-ledge::before { content: ""; position: absolute; z-index: -1; left: -3%; right: -3%; bottom: calc(1.2cqw - 4px); height: 5px;
-    border-top: 1px solid #6b4a2c; border-bottom: 1px solid #6b4a2c; pointer-events: none;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
+  .sh-ledge::after { content: ""; position: absolute; z-index: -1; left: 4%; right: 4%; bottom: .3cqw; height: 1.8cqw;
+    background: radial-gradient(closest-side, rgba(60,36,16,.22), transparent); pointer-events: none; }
+  /* the floor: the masthead's own double rule, in the same red, the width of the page's content */
+  .sh-ledge::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: calc(1.2cqw - 5px); height: 5px;
+    border-top: 1px solid var(--acc); border-bottom: 1px solid var(--acc); opacity: .7; pointer-events: none; }
   .sh-niche { position: relative; padding: 14px 4px 0; }
   .sh-niche .sh-stack { z-index: 1; }
   .sh-foot { margin: 22px 0 0; text-align: center; }
@@ -895,6 +895,7 @@ _BOOK_VOTE_BODY = """
     .sh-foot .sh-link { padding-left: 0; padding-right: 0; }
     .sh-note { grid-column: 1; margin-top: 18px; }
     .sh-ledge { grid-column: 1; grid-row: 2; margin: 12px 0 0; }
+    #bsShop .sh-ledge::before { right: calc(-56px - 330px); }
     .sp-condensed .sh-t { font-size: 32px; }
     /* The side column starts at the case's top moulding (11.25% of the drawing's width below its top)
        and ends at the case's foot, so both columns share a top and a bottom line. */
