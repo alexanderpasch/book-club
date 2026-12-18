@@ -1009,12 +1009,12 @@ KNOWN_REASONS = {
         "Almost no battle scenes and a slow plot: it is mostly conversations in a hospital",
     ),
     "james": (
-        "The most praised novel of 2024, winner of the Pulitzer Prize and the National Book Award. Funny, fast and harrowing, and short enough for one month",
+        "The most praised novel of 2024, winner of the Pulitzer Prize and the National Book Award. Funny, fast and harrowing",
         "It leans on Huckleberry Finn, so it reads best if you know Twain's book. One critic felt it changes the Jim and Huck friendship for the worse",
     ),
     "the wilderness warrior": (
         "The full story of how Theodore Roosevelt protected 230 million acres of American wilderness. For anyone who likes big history and the outdoors",
-        "960 pages, about 24 hours of reading: hard to finish in a month. Reviewers found it heavy on detail",
+        "960 pages, about 24 hours of reading. Reviewers found it heavy on detail",
     ),
     "headshot": (
         "A short, unusual debut about eight teenage boxers. A Pulitzer finalist and on the Booker longlist",
@@ -1026,6 +1026,39 @@ KNOWN_REASONS = {
     ),
 }
 REASONS_SETTING = "reasons_v1"
+
+
+# Length is not a problem for this club: it read The Power Broker over six months
+# (Alexander, 2026-12-18). These phrases are taken out of stored book text, once.
+MONTH_PHRASES = (": hard to finish in a month", ", and short enough for one month")
+MONTH_FIX_SETTING = "reasons_no_month_v1"
+
+
+def drop_month_worries() -> int:
+    """Remove the 'finish in a month' remarks from saved book text, once."""
+    db = SessionLocal()
+    try:
+        if db.query(Setting).filter(Setting.key == MONTH_FIX_SETTING).first():
+            return 0
+        n = 0
+        for b in db.query(Book).all():
+            for field in ("good_if", "skip_if"):
+                text = getattr(b, field) or ""
+                new = text
+                for ph in MONTH_PHRASES:
+                    new = new.replace(ph, "")
+                if new != text:
+                    setattr(b, field, new)
+                    n += 1
+        db.add(Setting(key=MONTH_FIX_SETTING, value="1"))
+        db.commit()
+        return n
+    except Exception as e:
+        db.rollback()
+        logger.error(f"drop_month_worries failed: {e}")
+        return 0
+    finally:
+        db.close()
 
 
 def seed_known_reasons() -> int:

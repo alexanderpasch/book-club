@@ -59,6 +59,7 @@ from database import (
     seed_known_blurbs,
     seed_known_notices,
     seed_known_reasons,
+    drop_month_worries,
     copy_round_books,
     delete_ballot_by_name,
     delete_book,
@@ -115,6 +116,7 @@ def _startup() -> None:
     blurbs = seed_known_blurbs()
     notices = seed_known_notices()
     seed_known_reasons()
+    drop_month_worries()
     if notices:
         logger.info(f"Added critics' notices for {notices} books")
     if blurbs:

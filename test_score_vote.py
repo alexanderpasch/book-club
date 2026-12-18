@@ -298,3 +298,33 @@ class PastRoundMonthsTest(unittest.TestCase):
         rows = {r["winner"]: r for r in database.get_rounds()}
         self.assertEqual(rows["The Metaphysical Club (2001)"]["month"], "2026-10")
         self.assertNotIn("month", rows["Working"], "a recorded last vote wins")
+
+
+class NoMonthWorryTest(unittest.TestCase):
+    """Length is not a problem for this club (Alexander, 2026-12-18): the 'finish in a month' remarks go."""
+
+    def setUp(self):
+        database.Base.metadata.drop_all(bind=database.engine)
+        database.init_db()
+        database.add_book("The Wilderness Warrior", "Douglas Brinkley")
+        database.add_book("James", "Percival Everett")
+        db = database.SessionLocal()
+        for b in db.query(database.Book).all():
+            if b.title == "James":
+                b.good_if = "Funny, fast and harrowing, and short enough for one month"
+            else:
+                b.skip_if = "960 pages, about 24 hours of reading: hard to finish in a month. Reviewers found it heavy on detail"
+        db.commit(); db.close()
+
+    def test_phrases_removed_once(self):
+        self.assertEqual(database.drop_month_worries(), 2)
+        db = database.SessionLocal()
+        text = {b.title: (b.good_if or "") + (b.skip_if or "") for b in db.query(database.Book).all()}
+        db.close()
+        self.assertEqual(text["The Wilderness Warrior"], "960 pages, about 24 hours of reading. Reviewers found it heavy on detail")
+        self.assertEqual(text["James"], "Funny, fast and harrowing")
+        self.assertEqual(database.drop_month_worries(), 0)
+
+    def test_seed_text_has_no_month_worry(self):
+        for good, skip in database.KNOWN_REASONS.values():
+            self.assertNotIn("month", good + skip)
