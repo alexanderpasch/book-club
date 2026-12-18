@@ -1,6 +1,6 @@
 # Book Club
 
-> ATX Book Club
+> Tiny Type Big Book Club
 
 Standalone voting site for an in-person book club. Score voting (each book gets -1 to +2; highest total wins, ties go to fewer -1s, then more +2s) + a waiting-room carousel of user-submitted cards. The book list lives in the database and is managed in the UI: anyone can suggest books, an admin approves them onto the ballot, and closing a round archives the full vote to a History tab.
 

@@ -5,7 +5,7 @@ _BOOK_VOTE_BODY = """
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='85'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
 <header class="tc">
   <div class="tc-flowers"></div>
-  <h1 class="tc-caps">ATX Book Club</h1>
+  <h1 class="tc-caps"><span>Tiny Type <span class="nw">Big Book Club</span></span></h1>
 <div class="tabs">
   <button class="tab-btn active" data-tab="vote">Vote</button>
   <button class="tab-btn" id="suggestTabBtn" data-tab="suggest">Suggest</button>
@@ -61,6 +61,7 @@ _BOOK_VOTE_BODY = """
   .tc-flowers { height: 20px; background: url(/vote/art/flowers.png) center/auto 100%; background-repeat: space no-repeat; mix-blend-mode: multiply; }
   .tc-caps { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0 6px;
     font: 600 15px 'EB Garamond', Georgia, serif; letter-spacing: .32em; text-transform: uppercase; color: var(--acc); -webkit-text-fill-color: currentColor; background: none; }
+  .tc-caps .nw { white-space: nowrap; }
   .tc-caps::before, .tc-caps::after { content: ""; width: 34px; height: 5px; border-top: 1px solid currentColor; border-bottom: 1px solid currentColor; opacity: .7; }
   .tc .tabs { justify-content: center; gap: 0; border: 0; margin: 6px 0 0; flex-wrap: nowrap; }
   .tc .tab-btn { flex: none; margin: 0 !important; color: #6f604f; background: none; border: 0; font: 500 17px 'EB Garamond', Georgia, serif;
@@ -946,7 +947,7 @@ _BOOK_VOTE_BODY = """
       <button class="sh-link" id="shCompareBtn">Compare all books</button>
       <div class="sh-how">
         <div class="sh-how-h">How the vote works</div>
-        <p>Score every book: &minus;1 would rather not, 0 indifferent, +1 would like to read, +2 would love to read. The highest total wins.</p>
+        <p>Score each book from &minus;1 to +2. Highest total wins.</p>
         <p>Ties go to the book with fewer &minus;1s, then more +2s.</p>
       </div>
     </div>

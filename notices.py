@@ -235,7 +235,7 @@ async def draft_details(title: str, author: str, api_key: Optional[str] = None) 
     headers = {
         "Authorization": f"Bearer {key}",
         "Content-Type": "application/json",
-        "X-Title": "ATX Book Club",
+        "X-Title": "Tiny Type Big Book Club",
     }
     try:
         async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT_SECONDS) as client:

@@ -1,6 +1,6 @@
 # Book Club
 
-Standalone FastAPI voting site for the ATX Book Club, at
+Standalone FastAPI voting site for the Tiny Type Big Book Club, at
 https://atxbookclub.up.railway.app/vote. Extracted from the Life project in April 2026 so
 the personal stack stays private. Flat layout: `main.py` (routes), `database.py` (models +
 logic), `_vote_body.py` (the whole page — HTML/CSS/JS inside one Python string),

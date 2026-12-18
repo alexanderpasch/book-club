@@ -102,7 +102,7 @@ logger = logging.getLogger("book-club")
 BALLOT_PASSWORD = os.getenv("BALLOT_PASSWORD", "bookclub2026")
 ADMIN_SEED_TOKEN = os.getenv("ADMIN_SEED_TOKEN")  # required to hit /_admin/seed
 
-app = FastAPI(title="Book Club")
+app = FastAPI(title="Tiny Type Big Book Club")
 
 
 @app.on_event("startup")
@@ -174,7 +174,7 @@ async def vote_art(name: str):
 
 @app.get("/vote", response_class=HTMLResponse)
 async def book_vote():
-    return _render_page("Book Vote", _BOOK_VOTE_BODY)
+    return _render_page("Tiny Type Big Book Club", _BOOK_VOTE_BODY)
 
 
 class VoteSubmitRequest(BaseModel):

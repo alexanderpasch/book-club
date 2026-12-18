@@ -150,7 +150,7 @@ async def generate_description(
     headers = {
         "Authorization": f"Bearer {key}",
         "Content-Type": "application/json",
-        "X-Title": "ATX Book Club",
+        "X-Title": "Tiny Type Big Book Club",
     }
 
     try:
