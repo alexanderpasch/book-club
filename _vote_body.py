@@ -701,8 +701,6 @@ _BOOK_VOTE_BODY = """
         var(--ink2, var(--ink)) calc(100% - 11px) calc(100% - 10px), transparent calc(100% - 10px) calc(100% - 8px), var(--ink2, var(--ink)) calc(100% - 8px) calc(100% - 7px), transparent calc(100% - 7px)),
       repeating-linear-gradient(0deg, rgba(30,15,5,.28) 0 1px, transparent 1px 3px) bottom / 100% 7px no-repeat; }
   .sh-bk:active { transform: translateX(3px); }
-  /* where the score will go: an empty dotted box until the book is scored */
-  .sh-slot { position: relative; z-index: 2; flex: none; width: 40px; height: 28px; border: 1px dashed var(--ink2, var(--ink)); border-radius: 2px; opacity: .6; }
   @keyframes shNudge { 0%, 100% { transform: none; } 45%, 60% { transform: translateX(16px); } }
   .sh-bk.sh-nudge { animation: shNudge 1.1s ease-in-out; z-index: 3; }
   @media (hover: hover) {
@@ -1305,7 +1303,7 @@ _BOOK_VOTE_BODY = """
       return '<button class="sh-bk sp-' + sp.type + '" data-book="' + i + '" aria-label="' + _escHtml(label) + '"'
         + ' style="--h:' + bookHeight(b) + 'px;--ol:' + o[0] + ';--or:' + o[1] + ';--c:' + sp.bg + ';--ink:' + sp.ink + ';--ink2:' + sp.ink2 + '">'
         + '<span class="sh-tx"><span class="sh-t">' + _escHtml(sp.short || inf.main) + '</span><span class="sh-a">' + _escHtml(b.author || "") + '</span></span>'
-        + (has ? scoreLabel(scores[b.title]) : '<span class="sh-slot" aria-hidden="true"></span>') + '</button>';
+        + (has ? scoreLabel(scores[b.title]) : '') + '</button>';
     }).join("");
     document.getElementById("shStack").innerHTML = html;
     fitSpines();
