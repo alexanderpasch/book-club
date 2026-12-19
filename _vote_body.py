@@ -613,6 +613,23 @@ _BOOK_VOTE_BODY = """
   .admin-hist-name { flex: 1; min-width: 0; font-size: 14px; color: var(--text); }
   .admin-hist-name span { color: var(--muted); font-size: 12.5px; font-style: italic; }
   .admin-hint { margin: 0 0 10px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .admin-read-row {
+    display: grid; grid-template-columns: 2fr 1.4fr 1.7fr 72px 72px auto; gap: 6px;
+    align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(139,100,60,.08);
+  }
+  .admin-read-row input {
+    min-width: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(139,100,60,.18);
+    background: #faf8f4; color: var(--text); font-size: 14px; font-family: inherit; outline: none;
+  }
+  .admin-read-row input:focus { border-color: var(--accent); }
+  .admin-read-btns { display: flex; gap: 4px; }
+  .admin-read-btns .admin-book-btn { padding: 6px 9px; }
+  .admin-read-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  @media (max-width: 700px) {
+    .admin-read-row { grid-template-columns: 1fr 1fr; }
+    .admin-read-row .rd-title, .admin-read-row .rd-author, .admin-read-row .rd-when { grid-column: 1 / -1; }
+    .admin-read-btns { grid-column: 1 / -1; justify-content: flex-end; }
+  }
   .book-form {
     margin-top: 12px; padding: 18px; border-radius: 14px; text-align: left;
     background: var(--panel); border: 1px solid var(--border);
@@ -1141,6 +1158,18 @@ _BOOK_VOTE_BODY = """
         <tbody id="adminBallotBody"></tbody>
       </table>
       <div class="results-empty" id="adminBallotEmpty" style="display:none">No votes yet.</div>
+    </div>
+
+    <div class="admin-section">
+      <h3 class="admin-h3">Books we have read</h3>
+      <p class="admin-hint">The bookcase on the History tab, oldest first. Write when the club read each book like &ldquo;June &ndash; August 2026&rdquo; or &ldquo;May 2026&rdquo;. Nothing changes until you press Save.</p>
+      <div id="adminReadList"></div>
+      <div class="admin-read-actions">
+        <button class="results-refresh" id="readAddBtn">+ Add book</button>
+        <button class="results-refresh" id="readSaveBtn">Save list</button>
+        <span class="bf-gen-status" id="readStatus"></span>
+      </div>
+      <div class="dl-error" id="readError"></div>
     </div>
 
     <div class="admin-section">
@@ -2163,8 +2192,8 @@ _BOOK_VOTE_BODY = """
       + '<div class="sh-top"><div class="sh-cover" style="--c:' + sp.bg + '"><img alt="Cover of ' + _escHtml(b.title) + '" src="/vote/cover/img?title=' + encodeURIComponent(b.title) + '&author=' + encodeURIComponent(b.author || "") + '"></div>'
       + '<div><h3 class="sh-h3">' + _escHtml(b.title) + '</h3><div class="sh-sub">' + _escHtml(b.author || "") + '</div>'
       + (b.year ? '<div class="sh-facts">Published ' + b.year + '</div>' : '')
-      + (r ? '<p class="sh-p">Read starting ' + roundDate(r) + '</p>'
-           : (b.reading && b.reading.length ? '<p class="sh-p">Read ' + _escHtml(b.reading.join(" ").replace(/\s+/g, " ")) + '</p>' : ''))
+      + (b.reading && b.reading.length ? '<p class="sh-p">Read ' + _escHtml(b.reading.join(" ").replace(/\\s+/g, " ")) + '</p>'
+           : (r ? '<p class="sh-p">Read starting ' + roundDate(r) + '</p>' : ''))
       + (r ? '<button class="sh-link" id="shReadRound" data-id="' + r.id + '">See that vote &rsaquo;</button>' : '')
       + '</div></div>';
     var img = sheet.querySelector(".sh-cover img");
@@ -2309,6 +2338,7 @@ _BOOK_VOTE_BODY = """
     renderAdminSuggestions();
     loadAdminBallots();
     renderAdminHistory();
+    loadAdminRead();
   }
 
   // Called when the Admin tab is opened.
@@ -2812,6 +2842,93 @@ _BOOK_VOTE_BODY = """
       if (!resp.ok) { alert("Delete failed."); return; }
       renderAdminHistory();
     }
+  });
+
+  // --- Admin: books we have read (the History bookcase) ---
+  var ADMIN_READ = [];
+  function _readWhen(b) { var w = b.reading || []; return (typeof w === "string" ? w : w.join(" ")).replace(/\\s+/g, " ").trim(); }
+  function drawAdminRead() {
+    var wrap = document.getElementById("adminReadList");
+    wrap.innerHTML = ADMIN_READ.map(function(b, i) {
+      return '<div class="admin-read-row" data-i="' + i + '">'
+        + '<input class="rd-title" aria-label="Title" placeholder="Title *" value="' + _escHtml(b.title || "") + '">'
+        + '<input class="rd-author" aria-label="Author" placeholder="Author" value="' + _escHtml(b.author || "") + '">'
+        + '<input class="rd-when" aria-label="When read" placeholder="When read (June \u2013 August 2026)" value="' + _escHtml(_readWhen(b)) + '">'
+        + '<input class="rd-year" aria-label="Year published" type="number" placeholder="Year" value="' + (b.year || "") + '">'
+        + '<input class="rd-pages" aria-label="Pages" type="number" placeholder="Pages" value="' + (b.pages || "") + '">'
+        + '<div class="admin-read-btns">'
+        +   '<button class="admin-book-btn" data-act="up" aria-label="Move up"' + (i === 0 ? ' disabled' : '') + '>&uarr;</button>'
+        +   '<button class="admin-book-btn" data-act="down" aria-label="Move down"' + (i === ADMIN_READ.length - 1 ? ' disabled' : '') + '>&darr;</button>'
+        +   '<button class="admin-book-btn admin-del" data-act="remove" aria-label="Remove">&times;</button>'
+        + '</div></div>';
+    }).join("");
+  }
+  // Copy what is typed back into ADMIN_READ before the rows are redrawn or saved.
+  function collectAdminRead() {
+    document.querySelectorAll("#adminReadList .admin-read-row").forEach(function(row) {
+      var b = ADMIN_READ[parseInt(row.dataset.i, 10)];
+      b.title = row.querySelector(".rd-title").value.trim();
+      b.author = row.querySelector(".rd-author").value.trim();
+      b.reading = row.querySelector(".rd-when").value.trim();
+      b.year = row.querySelector(".rd-year").value.trim();
+      b.pages = row.querySelector(".rd-pages").value.trim();
+    });
+  }
+  async function loadAdminRead() {
+    document.getElementById("readStatus").textContent = "";
+    try {
+      var read = (await (await fetch("/vote/history")).json()).read || [];
+      ADMIN_READ = read.map(function(b) {
+        return {title: b.title, author: b.author || "", reading: b.reading || [], year: b.year || "", pages: b.pages || "", spine: b.spine || {}};
+      });
+      drawAdminRead();
+    } catch(e) { document.getElementById("adminReadList").innerHTML = '<div class="results-empty">Failed to load the book list.</div>'; }
+  }
+  document.getElementById("adminReadList").addEventListener("click", function(e) {
+    var btn = e.target.closest("button"); if (!btn) return;
+    collectAdminRead();
+    var i = parseInt(btn.closest(".admin-read-row").dataset.i, 10), act = btn.dataset.act;
+    if (act === "up" && i > 0) ADMIN_READ.splice(i - 1, 0, ADMIN_READ.splice(i, 1)[0]);
+    else if (act === "down" && i < ADMIN_READ.length - 1) ADMIN_READ.splice(i + 1, 0, ADMIN_READ.splice(i, 1)[0]);
+    else if (act === "remove") {
+      if (!confirm("Take " + (ADMIN_READ[i].title || "this book") + " off the list? It is gone once you press Save.")) return;
+      ADMIN_READ.splice(i, 1);
+    }
+    document.getElementById("readStatus").textContent = "Not saved yet";
+    drawAdminRead();
+  });
+  document.getElementById("adminReadList").addEventListener("input", function() {
+    document.getElementById("readStatus").textContent = "Not saved yet";
+  });
+  document.getElementById("readAddBtn").addEventListener("click", function() {
+    collectAdminRead();
+    ADMIN_READ.push({title: "", author: "", reading: "", year: "", pages: "", spine: {}});
+    drawAdminRead();
+    var rows = document.querySelectorAll("#adminReadList .admin-read-row");
+    rows[rows.length - 1].querySelector(".rd-title").focus();
+  });
+  document.getElementById("readSaveBtn").addEventListener("click", async function() {
+    collectAdminRead();
+    var err = document.getElementById("readError"), status = document.getElementById("readStatus");
+    err.style.display = "none";
+    var missing = ADMIN_READ.filter(function(b) { return !b.title && (b.author || b.reading); });
+    if (missing.length) { err.style.display = "block"; err.textContent = "Every book needs a title. Fill it in or remove the row."; return; }
+    this.disabled = true; status.textContent = "Saving\u2026";
+    try {
+      var resp = await fetch("/vote/read-books?password=" + encodeURIComponent(_adminPw), {
+        method: "PUT", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({books: ADMIN_READ.filter(function(b) { return b.title; })})
+      });
+      if (!resp.ok) throw new Error("fail");
+      status.textContent = "Saved";
+      await loadAdminRead();
+      status.textContent = "Saved";
+      loadHistory();
+    } catch(e) {
+      status.textContent = "";
+      err.style.display = "block"; err.textContent = "Could not save the list. Check your connection and try again.";
+    }
+    this.disabled = false;
   });
 
   // --- Admin: end the round ---

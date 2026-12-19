@@ -27,6 +27,7 @@ Routes:
   POST /vote/reset?password&archive=true|false → close round (admin)
   GET  /vote/history          → past rounds (summaries)
   GET  /vote/history/{id}     → full frozen snapshot of a past round
+  PUT  /vote/read-books?password      → replace the "books we have read" list (admin)
   PUT  /vote/history/{id}?password    → rename a past round (admin)
   DELETE /vote/history/{id}?password  → delete a past round (admin)
   POST /vote/history/{id}/copy?password → copy that round's books onto the ballot (admin)
@@ -71,6 +72,7 @@ from database import (
     get_round,
     get_rounds,
     read_books,
+    save_read_list,
     get_settings,
     get_vote_cards,
     get_vote_results,
@@ -575,6 +577,20 @@ async def update_setting(payload: SettingRequest, password: str = Query(...)):
 @app.get("/vote/history")
 async def vote_history():
     return {"rounds": get_rounds(), "read": read_books()}
+
+
+class ReadListRequest(BaseModel):
+    books: List[dict] = []
+
+
+@app.put("/vote/read-books")
+async def update_read_books(payload: ReadListRequest, password: str = Query(...)):
+    """Admin edit of the History bookcase: titles, authors and when each was read."""
+    _require_password(password)
+    result = save_read_list(payload.books)
+    if not result.get("success"):
+        raise HTTPException(status_code=500, detail="Could not save the book list.")
+    return {"success": True, "read": read_books()}
 
 
 @app.get("/vote/history/{round_id}")

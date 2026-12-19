@@ -300,7 +300,7 @@ class PastRoundMonthsTest(unittest.TestCase):
         db.add(database.VoteRound(winner="Working", total_ballots=9, snapshot='{"last_vote_at": "2026-07-01T10:00:00"}'))
         db.commit(); db.close()
         rows = {r["winner"]: r for r in database.get_rounds()}
-        self.assertEqual(rows["The Metaphysical Club (2001)"]["month"], "2026-10")
+        self.assertEqual(rows["The Metaphysical Club (2001)"]["month"], "2026-11")
         self.assertNotIn("month", rows["Working"], "a recorded last vote wins")
 
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json as _json
 import logging
+import re
 import os
 from datetime import datetime
 from typing import Dict, List, Optional
@@ -1429,7 +1430,9 @@ def latest_round_books() -> Dict:
     return {"label": "", "books": []}
 
 
-# Every book the club has read, oldest first (Alexander, 2026-12-18).
+# Every book the club has read, oldest first (Alexander, 2026-12-18). This is
+# the starting list: once the admin saves the list in the Admin tab, the saved
+# copy (setting READ_LIST_SETTING) is used instead. Dates corrected 2026-12-19.
 # "reading" is when the club read it (from its vote to the month before the next vote), shown on its
 # spine as a library label, two lines. "month" is the club meeting for that book, as Alexander gave it; rounds closed
 # before the last vote's time was kept are dated by it. The
@@ -1442,19 +1445,19 @@ READ_BOOKS = [
      "spine": {"bg": "#3b3d34", "ink": "#ece2c8", "ink2": "#c9a85a", "type": "serif"}},
     {"title": "Go Tell It on the Mountain", "reading": ["Winter", "2025"], "author": "James Baldwin", "year": 1953, "pages": 272,
      "spine": {"bg": "#5e5a52", "ink": "#f1ece0", "ink2": "#d9d2c2", "type": "serif"}},
-    {"title": "Sapiens", "reading": ["January \u2013", "February 2026"], "month": "2026-01", "author": "Yuval Noah Harari", "year": 2011, "pages": 443,
+    {"title": "Sapiens", "reading": ["January \u2013", "April 2026"], "month": "2026-01", "author": "Yuval Noah Harari", "year": 2011, "pages": 443,
      "spine": {"bg": "#f7f3ec", "ink": "#c8362a", "ink2": "#222222", "type": "serif"}},
-    {"title": "Orbital", "reading": ["March \u2013", "April 2026"], "month": "2026-03", "author": "Samantha Harvey", "year": 2023, "pages": 207,
+    {"title": "Orbital", "reading": ["May", "2026"], "month": "2026-05", "author": "Samantha Harvey", "year": 2023, "pages": 207,
      "spine": {"bg": "#24214f", "ink": "#f3ead8", "ink2": "#f2b13c", "type": "spaced"}},
-    {"title": "The Radicalism of the American Revolution", "reading": ["May \u2013", "June 2026"], "month": "2026-05", "author": "Gordon S. Wood", "year": 1992, "pages": 447,
+    {"title": "The Radicalism of the American Revolution", "reading": ["June \u2013", "August 2026"], "month": "2026-06", "author": "Gordon S. Wood", "year": 1992, "pages": 447,
      "spine": {"bg": "#efe8d6", "ink": "#a3281f", "ink2": "#1d1d1d", "type": "condensed"}},
     {"title": "Working", "reading": ["July", "2026"], "month": "2026-07", "author": "Robert A. Caro", "year": 2019, "pages": 207,
      "spine": {"bg": "#f5f1e8", "ink": "#b3261e", "ink2": "#333333", "type": "serif"}},
-    {"title": "Everything Is Tuberculosis", "reading": ["August", "2026"], "month": "2026-08", "author": "John Green", "year": 2025, "pages": 198,
+    {"title": "Everything Is Tuberculosis", "reading": ["September", "2026"], "month": "2026-09", "author": "John Green", "year": 2025, "pages": 198,
      "spine": {"bg": "#f2d33b", "ink": "#1a1a1a", "ink2": "#b83a1f", "type": "condensed"}},
-    {"title": "Americanos", "reading": ["September", "2026"], "month": "2026-09", "author": "John Charles Chasteen", "year": 2008, "pages": 202,
+    {"title": "Americanos", "reading": ["October", "2026"], "month": "2026-10", "author": "John Charles Chasteen", "year": 2008, "pages": 202,
      "spine": {"bg": "#e7e4dc", "ink": "#2a2a2a", "ink2": "#6b6b6b", "type": "spaced"}},
-    {"title": "The Metaphysical Club", "reading": ["October \u2013", "December 2026"], "month": "2026-10", "author": "Louis Menand", "year": 2001, "pages": 546,
+    {"title": "The Metaphysical Club", "reading": ["November \u2013", "December 2026"], "month": "2026-11", "author": "Louis Menand", "year": 2001, "pages": 546,
      "spine": {"bg": "#efe7d8", "ink": "#1d1d1d", "ink2": "#b0302a", "type": "serif"}},
 ]
 
@@ -1465,14 +1468,121 @@ def _title_key(t: str) -> str:
     return " ".join(t.lower().split())
 
 
+READ_LIST_SETTING = "read_books"
+
+_MONTHS = ["january", "february", "march", "april", "may", "june", "july",
+           "august", "september", "october", "november", "december"]
+
+
+def reading_lines(text: str) -> List[str]:
+    """'January - April 2026' -> ['January \u2013', 'April 2026'] (two spine lines);
+    'September 2026' -> ['September', '2026']. Blank -> []."""
+    t = " ".join((text or "").replace("\u2014", "\u2013").split())
+    if not t:
+        return []
+    m = re.match(r"^(.*?)\s*(?:\u2013|-)\s*(.*)$", t)
+    if m and m.group(1) and m.group(2):
+        return [m.group(1) + " \u2013", m.group(2)]
+    if " " in t:
+        head, tail = t.rsplit(" ", 1)
+        return [head, tail]
+    return [t]
+
+
+def reading_month(lines: List[str]) -> Optional[str]:
+    """The first month named, with the first year named: 'YYYY-MM', or None."""
+    text = " ".join(lines or []).lower()
+    year = re.search(r"\b(19|20)\d\d\b", text)
+    for word in re.findall(r"[a-z]+", text):
+        for i, name in enumerate(_MONTHS):
+            if len(word) >= 3 and name.startswith(word):
+                return f"{year.group(0)}-{i + 1:02d}" if year else None
+    return None
+
+
+def _int_or_none(v) -> Optional[int]:
+    try:
+        n = int(str(v).strip())
+        return n if n > 0 else None
+    except (TypeError, ValueError):
+        return None
+
+
+def get_read_list() -> List[Dict]:
+    """The read-books list as the admin last saved it, else READ_BOOKS."""
+    db = SessionLocal()
+    try:
+        row = db.query(Setting).filter(Setting.key == READ_LIST_SETTING).first()
+        if row:
+            try:
+                saved = _json.loads(row.value)
+                if isinstance(saved, list):
+                    return saved
+            except Exception:
+                logger.error("read_books setting is not valid JSON; using the starting list")
+        return [dict(b) for b in READ_BOOKS]
+    finally:
+        db.close()
+
+
+def save_read_list(items: List[Dict]) -> Dict:
+    """Replace the read-books list (oldest first). Each item: title (required),
+    author, reading (text like 'June - August 2026' or a list of lines), year,
+    pages, spine. Returns {"success", "books"} or {"success": False, "reason"}."""
+    clean: List[Dict] = []
+    for it in items or []:
+        if not isinstance(it, dict):
+            continue
+        title = " ".join(str(it.get("title") or "").split())
+        if not title:
+            continue
+        reading = it.get("reading")
+        lines = reading_lines(" ".join(reading) if isinstance(reading, list) else str(reading or ""))
+        spine = it.get("spine") if isinstance(it.get("spine"), dict) else {}
+        spine = {k: str(v) for k, v in spine.items() if k in ("bg", "ink", "ink2", "type", "short") and v}
+        # Colours go into a style attribute on the page: hex only.
+        spine = {k: v for k, v in spine.items()
+                 if k in ("type", "short") or re.fullmatch(r"#[0-9a-fA-F]{3,8}", v)}
+        if not re.fullmatch(r"[a-z]{1,20}", spine.get("type", "serif")):
+            spine.pop("type", None)
+        book = {
+            "title": title,
+            "reading": lines,
+            "author": " ".join(str(it.get("author") or "").split()),
+            "year": _int_or_none(it.get("year")),
+            "pages": _int_or_none(it.get("pages")),
+            "spine": spine,
+        }
+        month = reading_month(lines)
+        if month:
+            book["month"] = month
+        clean.append(book)
+    db = SessionLocal()
+    try:
+        row = db.query(Setting).filter(Setting.key == READ_LIST_SETTING).first()
+        value = _json.dumps(clean)
+        if row:
+            row.value = value
+        else:
+            db.add(Setting(key=READ_LIST_SETTING, value=value))
+        db.commit()
+        return {"success": True, "books": clean}
+    except Exception as e:
+        db.rollback()
+        logger.error(f"save_read_list failed: {e}")
+        return {"success": False, "reason": "error"}
+    finally:
+        db.close()
+
+
 def read_books() -> List[Dict]:
     """The club's read books, oldest first, each with the vote round that
     chose it (if any). A round winner not yet on the list is added at the end."""
     rounds = list(reversed(_get_rounds()))   # oldest first
     by_key = {_title_key(r.get("winner") or ""): r for r in rounds if r.get("winner")}
     out = []
-    for b in READ_BOOKS:
-        r = by_key.pop(_title_key(b["title"]), None)
+    for b in get_read_list():
+        r = by_key.pop(_title_key(b.get("title") or ""), None)
         out.append(dict(b, round_id=r["id"] if r else None))
     for r in rounds:
         if _title_key(r.get("winner") or "") in by_key:
@@ -1499,7 +1609,7 @@ def get_rounds() -> List[Dict]:
     A round without a recorded last vote carries the month of its book's
     club meeting ("month", YYYY-MM) when the winner is a known read book."""
     rows = _get_rounds()
-    months = {_title_key(b["title"]): b.get("month") for b in READ_BOOKS}
+    months = {_title_key(b.get("title") or ""): b.get("month") for b in get_read_list()}
     for r in rows:
         if not r.get("last_vote_at"):
             m = months.get(_title_key(r.get("winner") or ""))

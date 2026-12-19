@@ -105,5 +105,7 @@ you never touch real ballots.
 
 Notes (`/vote/cards`, shown on Results while votes come in): the writer's browser keeps
 the note's `owner_key`; a note is removed only with that key or the admin password.
-History stands `database.READ_BOOKS` (plus any later round winner) in the bookcase, and
+History stands the read-books list (plus any later round winner) in the bookcase: the Admin tab's
+"Books we have read" editor saves it to the `read_books` setting (`PUT /vote/read-books`), and
+`database.READ_BOOKS` is only the starting list until the first save. It
 dates each round by its last vote (`last_vote_at`, kept in snapshots from 2026-12-18 on).
