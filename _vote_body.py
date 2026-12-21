@@ -1363,6 +1363,11 @@ _BOOK_VOTE_BODY = """
 
   // Shelf. A book's thickness follows its length.
   function bookHeight(b) { var p = b.pages || 300; return Math.max(44, Math.min(72, Math.round(24 + p * 0.09))); }
+  // History bookcase: thickness is proportional to length, with no cap, so a
+  // 1,336-page book stands about six times as thick as a 200-page one.
+  // Only a book under 220 pages is held at 44px (the ballot's thinnest), so its lettering still fits.
+  var READ_PX_PER_PAGE = 0.2;
+  function readBookHeight(b) { var p = parseInt(b.pages, 10) || 300; return Math.max(44, Math.round(p * READ_PX_PER_PAGE)); }
   function scoreLabel(v) { return '<span class="sh-score" aria-hidden="true"><span>' + fmt(v) + '</span></span>'; }
   function drawShelf() {
     var html = BOOKS.map(function(b, i) {
@@ -1400,7 +1405,8 @@ _BOOK_VOTE_BODY = """
       function fits() {
         var b = bk.getBoundingClientRect(), cs = getComputedStyle(bk);
         var L = b.left + Math.max(14, parseFloat(cs.paddingLeft)) - 1, R = (sc ? sc.getBoundingClientRect().left : b.right - Math.max(15, parseFloat(cs.paddingRight))) + 1;
-        var T = b.top + 2, B = b.bottom - 2;
+        // .sh-tx is what clips the lettering (the spine less its padding), so judge top and bottom by it
+        var x = bk.querySelector(".sh-tx").getBoundingClientRect(), T = Math.max(b.top + 2, x.top) - 0.5, B = Math.min(b.bottom - 2, x.bottom) + 0.5;
         return [t, a].every(function(el) { var r = _textBox(el); return r.width === 0 || (el.scrollWidth <= el.clientWidth + 1 && r.left >= L && r.right <= R && r.top >= T && r.bottom <= B); });
       }
       var f0 = ft, a0 = fa;
@@ -2177,7 +2183,7 @@ _BOOK_VOTE_BODY = """
     document.getElementById("shRead").innerHTML = READ.map(function(b, i) {
       var sp = spineOf(b), o = OFFSETS[(i + 2) % OFFSETS.length];
       return '<button class="sh-bk sp-' + sp.type + '" data-read="' + i + '" aria-label="' + _escHtml(b.title + (b.author ? " by " + b.author : "")) + '"'
-        + ' style="--h:' + bookHeight(b) + 'px;--ol:' + o[0] + ';--or:' + o[1] + ';--c:' + sp.bg + ';--ink:' + sp.ink + ';--ink2:' + sp.ink2 + '">'
+        + ' style="--h:' + readBookHeight(b) + 'px;--ol:' + o[0] + ';--or:' + o[1] + ';--c:' + sp.bg + ';--ink:' + sp.ink + ';--ink2:' + sp.ink2 + '">'
         + '<span class="sh-tx"><span class="sh-t">' + _escHtml(sp.short || b.title) + '</span><span class="sh-a">' + _escHtml(b.author || "") + '</span></span>'
         + (b.reading && b.reading.length ? '<span class="sh-when" aria-label="Read ' + _escHtml(b.reading.join(" ")) + '">' + b.reading.map(_escHtml).join("<br>") + '</span>' : '')
         + '</button>';

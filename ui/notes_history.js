@@ -33,7 +33,11 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) { console.error('notes_
     r.readBooks = await p.$$eval('#shRead .sh-bk', e => e.length);
     r.readTop = await p.$eval('#shRead .sh-bk .sh-t', e => e.textContent);
     r.readClipped = await p.$$eval('#shRead .sh-bk', els => els.flatMap(b => [...b.querySelectorAll('.sh-t,.sh-a')]
-      .filter(t => t.scrollWidth > t.clientWidth + 1).map(t => t.textContent)));
+      .filter(t => { const g = document.createRange(); g.selectNodeContents(t); const r = g.getBoundingClientRect(), x = t.closest('.sh-tx').getBoundingClientRect();
+        return t.scrollWidth > t.clientWidth + 1 || r.top < x.top - 1 || r.bottom > x.bottom + 1; }).map(t => t.textContent)));
+    // rendered thickness of each read spine, with its title and page count
+    r.readSpines = await p.$$eval('#shRead .sh-bk', els => els.map(b => ({ title: b.querySelector('.sh-t').textContent,
+      h: b.getBoundingClientRect().height })));
     if (shots) await p.screenshot({ path: `${shots}/${name}-history.png`, fullPage: true });
     await p.click('#shRead .sh-bk:last-child');
     await p.waitForTimeout(450);

@@ -90,6 +90,16 @@ class VotePageInBrowserTest(unittest.TestCase):
                 self.assertEqual(r["readBooks"], 10, "every book read stands in the history bookcase")
                 self.assertEqual(r["readTop"], "The Metaphysical Club", "the newest on top")
                 self.assertEqual(r["readClipped"], [], "every spine's lettering fits")
+                # History spines are as thick as the book is long, with no cap (Alexander, 2026-12-21)
+                read = json.load(urllib.request.urlopen(f"http://127.0.0.1:{self.port}/vote/history"))["read"]
+                pages = {b["title"]: int(b["pages"]) for b in read}
+                spines = {sp["title"]: sp["h"] for sp in r["readSpines"]}
+                self.assertEqual(max(spines, key=spines.get), "The Power Broker", "the longest book is the thickest")
+                for t, h in spines.items():
+                    if pages[t] >= 220:
+                        self.assertAlmostEqual(h / pages[t], 0.2, delta=0.006, msg=t + " is in proportion to its length")
+                self.assertGreater(spines["The Power Broker"], 2 * spines["The Metaphysical Club"],
+                                   "1,336 pages stands well over twice as thick as 546")
                 s = r["readSheet"]
                 self.assertTrue(s["on"] and "The Power Broker" in s["text"], "tapping a read book opens it")
                 self.assertGreaterEqual(s["top"], 0)
