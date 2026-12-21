@@ -840,6 +840,10 @@ _BOOK_VOTE_BODY = """
   .nt-err { font: 400 15px 'EB Garamond', serif; color: #a0402f; }
   .sh-go.nt-go { width: auto; margin: 0; padding: 10px 22px; }
   .sh-hist { margin-bottom: 24px; }
+  /* History spines: --hp is the thickness in a full-size case (640px). A narrower case (a phone) shrinks
+     every book by the same share, so a long book never swells to fill half the case; 44px stays the floor
+     so the lettering still fits. 0.15625cqw is 1/640 of the case's width. */
+  #shRead .sh-bk { --h: max(44px, min(calc(var(--hp, 60) * 1px), calc(var(--hp, 60) * .15625cqw))); }
   /* when we read it: a small paper library label at the end of the spine */
   .sh-when { position: relative; z-index: 2; flex: none; min-width: 66px; padding: 3px 7px; background: #f4ecd9; color: #2a1c10;
     font: 500 11.5px/1.15 'EB Garamond', Georgia, serif; text-align: center; white-space: nowrap;
@@ -1365,6 +1369,8 @@ _BOOK_VOTE_BODY = """
   function bookHeight(b) { var p = b.pages || 300; return Math.max(44, Math.min(72, Math.round(24 + p * 0.09))); }
   // History bookcase: thickness is proportional to length, with no cap, so a
   // 1,336-page book stands about six times as thick as a 200-page one.
+  // This is the thickness in a full-size case (640px and wider); on a narrower screen the CSS
+  // (#shRead .sh-bk) shrinks it with the case, so the books keep the proportions they have on a computer.
   // Only a book under 220 pages is held at 44px (the ballot's thinnest), so its lettering still fits.
   var READ_PX_PER_PAGE = 0.2;
   function readBookHeight(b) { var p = parseInt(b.pages, 10) || 300; return Math.max(44, Math.round(p * READ_PX_PER_PAGE)); }
@@ -2183,7 +2189,7 @@ _BOOK_VOTE_BODY = """
     document.getElementById("shRead").innerHTML = READ.map(function(b, i) {
       var sp = spineOf(b), o = OFFSETS[(i + 2) % OFFSETS.length];
       return '<button class="sh-bk sp-' + sp.type + '" data-read="' + i + '" aria-label="' + _escHtml(b.title + (b.author ? " by " + b.author : "")) + '"'
-        + ' style="--h:' + readBookHeight(b) + 'px;--ol:' + o[0] + ';--or:' + o[1] + ';--c:' + sp.bg + ';--ink:' + sp.ink + ';--ink2:' + sp.ink2 + '">'
+        + ' style="--hp:' + readBookHeight(b) + ';--ol:' + o[0] + ';--or:' + o[1] + ';--c:' + sp.bg + ';--ink:' + sp.ink + ';--ink2:' + sp.ink2 + '">'
         + '<span class="sh-tx"><span class="sh-t">' + _escHtml(sp.short || b.title) + '</span><span class="sh-a">' + _escHtml(b.author || "") + '</span></span>'
         + (b.reading && b.reading.length ? '<span class="sh-when" aria-label="Read ' + _escHtml(b.reading.join(" ")) + '">' + b.reading.map(_escHtml).join("<br>") + '</span>' : '')
         + '</button>';
