@@ -115,7 +115,7 @@ class VotePageInBrowserTest(unittest.TestCase):
                 # On a phone the books stand narrower than the case, not as bands across it (Alexander, 2026-12-22)
                 widest = max(sp["w"] for sp in r["readSpines"])
                 if width == "phone":
-                    self.assertLess(widest, 0.92 * r["nicheWidth"], "phone spines leave room either side")
+                    self.assertLess(widest, 0.8 * r["nicheWidth"], "phone spines leave clear room either side")
                 self.assertGreater(spines["The Power Broker"], 2 * spines["The Metaphysical Club"],
                                    "1,336 pages stands well over twice as thick as 546")
                 s = r["readSheet"]

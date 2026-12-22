@@ -715,9 +715,9 @@ _BOOK_VOTE_BODY = """
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* On a phone the books stand narrower than the case, each a little off true like a real stack,
      so they read as books rather than bands across the screen (Alexander, 2026-12-22) */
-  @media (max-width: 639px) { .sh-bk { padding-left: 17px; padding-right: 15px; gap: 8px; } }
+  @media (max-width: 639px) { .sh-bk { padding: 3px 15px 3px 16px; gap: 6px; } }
   @media (max-width: 360px) { .sh-bk { padding: 4px 10px 4px 13px; gap: 5px; } .sh-niche { padding-left: 2px; padding-right: 2px; } .sh-bk .sh-score { min-width: 36px; height: 28px; font-size: 18px; padding: 0 4px; } }
-  .sh-bk { margin-left: calc(5cqw + var(--ol, 0) * .5px); margin-right: calc(5cqw + var(--or, 0) * .5px); }
+  .sh-bk { margin-left: calc(10cqw + var(--ol, 0) * .5px); margin-right: calc(10cqw + var(--or, 0) * .5px); }
   @media (min-width: 640px) { .sh-bk { margin-left: calc(var(--ol, 0) * 1px); margin-right: calc(var(--or, 0) * 1px); } }
   /* drawn like the case: an ink outline, a faint cloth weave, two fine rules at each end, a hatched shadow along the bottom */
   .sh-bk::before { content: ""; position: absolute; inset: 0; pointer-events: none;
