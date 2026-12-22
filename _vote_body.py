@@ -713,8 +713,11 @@ _BOOK_VOTE_BODY = """
   .sh-stack, .sh-niche { min-width: 0; }
   .sh-t, .sh-a { min-width: 0; }
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  /* On a phone the books stand narrower than the case, each a little off true like a real stack,
+     so they read as books rather than bands across the screen (Alexander, 2026-12-22) */
+  @media (max-width: 639px) { .sh-bk { padding-left: 17px; padding-right: 15px; gap: 8px; } }
   @media (max-width: 360px) { .sh-bk { padding: 4px 10px 4px 13px; gap: 5px; } .sh-niche { padding-left: 2px; padding-right: 2px; } .sh-bk .sh-score { min-width: 36px; height: 28px; font-size: 18px; padding: 0 4px; } }
-  .sh-bk { margin-left: calc(var(--ol, 0) * .5px); margin-right: calc(var(--or, 0) * .5px); }
+  .sh-bk { margin-left: calc(5cqw + var(--ol, 0) * .5px); margin-right: calc(5cqw + var(--or, 0) * .5px); }
   @media (min-width: 640px) { .sh-bk { margin-left: calc(var(--ol, 0) * 1px); margin-right: calc(var(--or, 0) * 1px); } }
   /* drawn like the case: an ink outline, a faint cloth weave, two fine rules at each end, a hatched shadow along the bottom */
   .sh-bk::before { content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -1406,6 +1409,7 @@ _BOOK_VOTE_BODY = """
       if (!bk.getClientRects().length) return;  // hidden now: fitted when it is shown (ResizeObserver below)
       var t = bk.querySelector(".sh-t"), a = bk.querySelector(".sh-a"), sc = bk.querySelector(".sh-score");
       t.style.fontSize = a.style.fontSize = ""; t.style.whiteSpace = "";
+      bk.style.height = bk.style.minHeight = bk.style.maxHeight = ""; delete bk.dataset.grown;
       var ft = parseFloat(getComputedStyle(t).fontSize), fa = parseFloat(getComputedStyle(a).fontSize);
       function set() { t.style.fontSize = ft + "px"; a.style.fontSize = fa + "px"; }
       function fits() {
@@ -1424,7 +1428,16 @@ _BOOK_VOTE_BODY = """
         }
         return false;
       }
-      if (!tryDown(13, 9.5)) { t.style.whiteSpace = "normal"; if (!tryDown(9, 9) && !tryDown(8, 7)) { ft = 8; fa = 7; set(); } }
+      // Last resort, when even 9px type will not fit: the spine grows just enough to show all its lettering.
+      // Lettering is never cut off (Alexander, 2026-12-22).
+      function grow() {
+        var tx = bk.querySelector(".sh-tx"), cs = getComputedStyle(bk);
+        tx.style.maxHeight = "none";
+        var need = Math.ceil(Math.max(tx.scrollHeight, tx.getBoundingClientRect().height) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 6);
+        tx.style.maxHeight = "";
+        if (need > bk.getBoundingClientRect().height) { bk.style.height = bk.style.minHeight = bk.style.maxHeight = need + "px"; bk.dataset.grown = "1"; }
+      }
+      if (!tryDown(13, 9.5)) { t.style.whiteSpace = "normal"; if (!tryDown(9, 9)) { ft = 9; fa = 9; set(); grow(); } }
     });
   }
   function _refit() { if (BOOKS.length) fitSpines(); if (typeof READ !== "undefined" && READ.length) fitSpines("#shRead .sh-bk"); }
@@ -1434,7 +1447,15 @@ _BOOK_VOTE_BODY = """
     var _ro = new ResizeObserver(function() { _refit(); });
     ["shStack", "shRead"].forEach(function(id) { var el = document.getElementById(id); if (el) _ro.observe(el); });
   }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { if (BOOKS.length) fitSpines(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(_refit);
+  // A spine's type is fitted by measuring it, so fit again once every spine face has loaded.
+  // Browsers fetch a face only when it is first shown (History is hidden at first), and the
+  // stand-in font is a different size, so a fit made before then can cut the author off.
+  if (document.fonts && document.fonts.load) {
+    Promise.all(["500 16px 'Libre Baskerville'", "400 10px 'Libre Baskerville'", "600 18px Jost", "500 10px Jost", "700 20px Jost",
+      "600 27px Oswald", "500 12px Oswald", "500 11px 'EB Garamond'"].map(function(f) { return document.fonts.load(f).catch(function() {}); }))
+      .then(_refit);
+  }
   if (window.matchMedia && matchMedia("(hover: hover)").matches) document.getElementById("shHint").textContent = "Click a book to read about it and score it.";
   // On a first visit the top book slides out a little and back, once, to show the books move.
   setTimeout(function() {

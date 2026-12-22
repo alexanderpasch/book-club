@@ -37,7 +37,7 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) { console.error('notes_
         return t.scrollWidth > t.clientWidth + 1 || r.top < x.top - 1 || r.bottom > x.bottom + 1; }).map(t => t.textContent)));
     // rendered thickness of each read spine, with its title and page count
     r.readSpines = await p.$$eval('#shRead .sh-bk', els => els.map(b => ({ title: b.querySelector('.sh-t').textContent,
-      h: b.getBoundingClientRect().height })));
+      h: b.getBoundingClientRect().height, w: b.getBoundingClientRect().width, grown: b.dataset.grown === '1' })));
     // the case's width (spines scale with it below 640px) and whether the page scrolls sideways
     r.caseWidth = await p.$eval('#histShelf .sh-ledge', e => e.getBoundingClientRect().width);
     r.nicheWidth = await p.$eval('#shRead', e => e.getBoundingClientRect().width);
