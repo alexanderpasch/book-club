@@ -1408,7 +1408,7 @@ _BOOK_VOTE_BODY = """
     document.querySelectorAll(sel || "#shStack .sh-bk").forEach(function(bk) {
       if (!bk.getClientRects().length) return;  // hidden now: fitted when it is shown (ResizeObserver below)
       var t = bk.querySelector(".sh-t"), a = bk.querySelector(".sh-a"), sc = bk.querySelector(".sh-score");
-      t.style.fontSize = a.style.fontSize = ""; t.style.whiteSpace = "";
+      t.style.fontSize = a.style.fontSize = ""; t.style.whiteSpace = a.style.whiteSpace = "";
       bk.style.height = bk.style.minHeight = bk.style.maxHeight = ""; delete bk.dataset.grown;
       var ft = parseFloat(getComputedStyle(t).fontSize), fa = parseFloat(getComputedStyle(a).fontSize);
       function set() { t.style.fontSize = ft + "px"; a.style.fontSize = fa + "px"; }
@@ -1417,6 +1417,8 @@ _BOOK_VOTE_BODY = """
         var L = b.left + Math.max(14, parseFloat(cs.paddingLeft)) - 1, R = (sc ? sc.getBoundingClientRect().left : b.right - Math.max(15, parseFloat(cs.paddingRight))) + 1;
         // .sh-tx is what clips the lettering (the spine less its padding), so judge top and bottom by it
         var x = bk.querySelector(".sh-tx").getBoundingClientRect(), T = Math.max(b.top + 2, x.top) - 0.5, B = Math.min(b.bottom - 2, x.bottom) + 0.5;
+        // and left and right too: the date label on a History spine takes room the lettering cannot use
+        L = Math.max(L, x.left - 0.5); R = Math.min(R, x.right + 0.5);
         return [t, a].every(function(el) { var r = _textBox(el); return r.width === 0 || (el.scrollWidth <= el.clientWidth + 1 && r.left >= L && r.right <= R && r.top >= T && r.bottom <= B); });
       }
       var f0 = ft, a0 = fa;
@@ -1437,7 +1439,8 @@ _BOOK_VOTE_BODY = """
         tx.style.maxHeight = "";
         if (need > bk.getBoundingClientRect().height) { bk.style.height = bk.style.minHeight = bk.style.maxHeight = need + "px"; bk.dataset.grown = "1"; }
       }
-      if (!tryDown(13, 9.5)) { t.style.whiteSpace = "normal"; if (!tryDown(9, 9)) { ft = 9; fa = 9; set(); grow(); } }
+      // a long author name may take a second line too, rather than run under the date label
+      if (!tryDown(13, 9.5)) { t.style.whiteSpace = "normal"; if (!tryDown(9, 9)) { a.style.whiteSpace = "normal"; if (!tryDown(9, 9)) { ft = 9; fa = 9; set(); grow(); } } }
     });
   }
   function _refit() { if (BOOKS.length) fitSpines(); if (typeof READ !== "undefined" && READ.length) fitSpines("#shRead .sh-bk"); }
