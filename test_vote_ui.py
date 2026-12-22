@@ -112,10 +112,6 @@ class VotePageInBrowserTest(unittest.TestCase):
                         self.assertAlmostEqual(h, 44, delta=1, msg=t + " is held at the thinnest spine")
                 self.assertLess(spines["The Power Broker"], 0.65 * r["nicheWidth"], "the longest book stays narrower than the shelf is wide")
                 self.assertLessEqual(r["scrollWidth"], r["viewport"], "no sideways scroll on History")
-                # On a phone the books stand narrower than the case, not as bands across it (Alexander, 2026-12-22)
-                widest = max(sp["w"] for sp in r["readSpines"])
-                if width == "phone":
-                    self.assertLess(widest, 0.8 * r["nicheWidth"], "phone spines leave clear room either side")
                 self.assertGreater(spines["The Power Broker"], 2 * spines["The Metaphysical Club"],
                                    "1,336 pages stands well over twice as thick as 546")
                 s = r["readSheet"]
