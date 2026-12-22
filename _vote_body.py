@@ -844,6 +844,15 @@ _BOOK_VOTE_BODY = """
      every book by the same share, so a long book never swells to fill half the case; 44px stays the floor
      so the lettering still fits. 0.15625cqw is 1/640 of the case's width. */
   #shRead .sh-bk { --h: max(44px, min(calc(var(--hp, 60) * 1px), calc(var(--hp, 60) * .15625cqw))); }
+  /* On a phone the History books are half as thick again (Alexander, 2026-12-22: they lie on their sides,
+     so "narrower" means shorter top to bottom). Each keeps its length across the case; a thin book stays
+     at 30px, with its lettering and date label set tighter so all of it still shows. */
+  @media (max-width: 639px) {
+    #shRead .sh-bk { --h: max(30px, min(calc(var(--hp, 60) * 1px), calc(var(--hp, 60) * .078125cqw))); padding-top: 3px; padding-bottom: 3px; }
+    #shRead .sh-tx { row-gap: 1px; }
+    #shRead .sh-a { line-height: 1.1; }
+    #shRead .sh-when { font-size: 8.5px; line-height: 1.1; padding: 1px 3px; }
+  }
   /* when we read it: a small paper library label at the end of the spine */
   .sh-when { position: relative; z-index: 2; flex: none; min-width: 66px; padding: 3px 7px; background: #f4ecd9; color: #2a1c10;
     font: 500 11.5px/1.15 'EB Garamond', Georgia, serif; text-align: center; white-space: nowrap;

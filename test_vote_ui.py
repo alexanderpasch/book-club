@@ -97,19 +97,22 @@ class VotePageInBrowserTest(unittest.TestCase):
                 pages = {b["title"]: int(b["pages"]) for b in read}
                 spines = {sp["title"]: sp["h"] for sp in r["readSpines"]}
                 self.assertEqual(max(spines, key=spines.get), "The Power Broker", "the longest book is the thickest")
+                # on a phone the books lie half as thick again: on their sides, narrower means shorter (Alexander, 2026-12-22)
                 scale = min(1.0, r["caseWidth"] / 640)
+                floor = 44
                 if width == "desktop":
                     self.assertEqual(scale, 1.0, "a computer shows the full-size case")
                 else:
                     self.assertLess(scale, 0.75, "a phone's case is narrower")
+                    scale, floor = scale / 2, 30
                 grown = {sp["title"] for sp in r["readSpines"] if sp["grown"]}
                 for t, h in spines.items():
                     if t in grown:
                         self.assertGreaterEqual(h, pages[t] * 0.2 * scale - 1, t + " only ever grows, to show its lettering")
-                    elif pages[t] * 0.2 * scale >= 46:
+                    elif pages[t] * 0.2 * scale >= floor + 2:
                         self.assertAlmostEqual(h / pages[t], 0.2 * scale, delta=0.006, msg=t + " is in proportion to its length")
                     else:
-                        self.assertAlmostEqual(h, 44, delta=1, msg=t + " is held at the thinnest spine")
+                        self.assertAlmostEqual(h, floor, delta=1, msg=t + " is held at the thinnest spine")
                 self.assertLess(spines["The Power Broker"], 0.65 * r["nicheWidth"], "the longest book stays narrower than the shelf is wide")
                 self.assertLessEqual(r["scrollWidth"], r["viewport"], "no sideways scroll on History")
                 self.assertGreater(spines["The Power Broker"], 2 * spines["The Metaphysical Club"],
