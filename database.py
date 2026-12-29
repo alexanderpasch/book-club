@@ -221,6 +221,17 @@ def clean_notices(raw) -> List[Dict]:
     return out
 
 
+def clean_book_url(raw) -> str:
+    """A book's link, kept only when it is http(s). Anything else (notably a
+    javascript: address) becomes blank, the same rule clean_notices applies
+    to critic links: escaping alone does not stop a javascript: scheme, and
+    book addresses are rendered as links on the public page."""
+    url = str(raw or "").strip()
+    if url and not (url.startswith("https://") or url.startswith("http://")):
+        return ""
+    return url
+
+
 # ---------------------------------------------------------------------------
 # Cover cache
 
@@ -795,6 +806,8 @@ def _detail_values(fields: Dict) -> Dict:
         value = fields[attr]
         if attr == "notices":
             value = _json.dumps(clean_notices(value))
+        elif attr == "cover_url":
+            value = clean_book_url(value)
         elif attr == "spine":
             value = _json.dumps(clean_spine(value)) if clean_spine(value) else None
         elif attr == "year":
@@ -1176,7 +1189,7 @@ def add_book(
             return {"success": False, "reason": "duplicate"}
         book = Book(
             title=title.strip(), author=author.strip(), pages=pages,
-            description=description, url=url, status=status, suggested_by=suggested_by,
+            description=description, url=clean_book_url(url), status=status, suggested_by=suggested_by,
             **_detail_values(details or {}),
         )
         db.add(book)
@@ -1201,7 +1214,10 @@ def update_book(book_id: int, fields: Dict) -> Optional[Dict]:
             return None
         for attr in ("title", "author", "pages", "description", "url", "status"):
             if attr in fields and fields[attr] is not None:
-                setattr(book, attr, fields[attr])
+                value = fields[attr]
+                if attr == "url":
+                    value = clean_book_url(value)
+                setattr(book, attr, value)
         for attr, value in _detail_values(fields).items():
             setattr(book, attr, value)
         db.commit()
@@ -1216,7 +1232,11 @@ def update_book(book_id: int, fields: Dict) -> Optional[Dict]:
 
 
 def book_has_ballots(book_id: int) -> bool:
-    """True if any current ballot ranks or vetoes this book (by title)."""
+    """True if any current ballot scores, ranks or vetoes this book (by title).
+
+    Score ballots store {"scores": {title: n}}; the guard originally checked
+    only the legacy rank fields, so for every current score ballot it
+    returned False and a scored book could be deleted mid-round."""
     db = SessionLocal()
     try:
         book = db.query(Book).filter(Book.id == book_id).first()
@@ -1228,6 +1248,9 @@ def book_has_ballots(book_id: int) -> bool:
                 ballot = _json.loads(row.vote_data)
             except Exception:
                 continue
+            scores = ballot.get("scores")
+            if isinstance(scores, dict) and title in scores:
+                return True
             if title in (ballot.get("rank1"), ballot.get("rank2"),
                          ballot.get("rank3"), ballot.get("rank4"), ballot.get("veto")):
                 return True
