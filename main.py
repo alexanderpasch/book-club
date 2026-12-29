@@ -37,12 +37,13 @@ Routes:
   POST /vote/ballots?password → export all ballots (password-gated)
   DELETE /vote/ballot/{name}  → delete a specific ballot (password-gated)
   GET  /health                → health check
-  POST /_admin/seed           → one-shot migration from Life (token-gated)
 """
 
+import hmac
 import json
 import logging
 import os
+import time
 from pathlib import Path
 from typing import List, Optional
 
@@ -79,7 +80,6 @@ from database import (
     init_db,
     reset_round,
     seed_books_if_empty,
-    seed_if_empty,
     seed_known_spines,
     clean_scores,
     SCORE_MIN,
@@ -102,10 +102,35 @@ from _vote_body import _BOOK_VOTE_BODY  # type: ignore
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger("book-club")
 
-BALLOT_PASSWORD = os.getenv("BALLOT_PASSWORD", "bookclub2026")
-ADMIN_SEED_TOKEN = os.getenv("ADMIN_SEED_TOKEN")  # required to hit /_admin/seed
+# The admin password comes from the environment only. There is no default:
+# the old default was printed in the public README, so falling back to it was
+# no check at all. When the variable is unset, admin endpoints fail closed
+# (403, with the warning below) while the public site keeps working.
+BALLOT_PASSWORD = os.getenv("BALLOT_PASSWORD", "")
+if not BALLOT_PASSWORD:
+    logger.warning(
+        "BALLOT_PASSWORD is not set: admin endpoints are disabled until it is set."
+    )
 
 app = FastAPI(title="Tiny Type Big Book Club")
+
+
+@app.middleware("http")
+async def _security_headers(request, call_next):
+    """Standard browser protections on every response. script-src keeps
+    'unsafe-inline' because the vote page's own scripts are inline; the
+    policy in the deep-dive plan omitted it, which would have broken the
+    page it protects."""
+    resp = await call_next(request)
+    resp.headers["Content-Security-Policy"] = (
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; "
+        "img-src 'self' https: data:; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src https://fonts.gstatic.com"
+    )
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    resp.headers["Referrer-Policy"] = "same-origin"
+    return resp
 
 
 @app.on_event("startup")
@@ -128,9 +153,40 @@ def _startup() -> None:
     logger.info("Book Club DB initialized")
 
 
+# Failed admin password attempts are throttled across the app: after
+# _ADMIN_FAIL_LIMIT failures inside the window, admin checks answer 429
+# until the window clears. A successful check resets the count.
+_ADMIN_FAIL_LIMIT = 10
+_ADMIN_FAIL_WINDOW = 600.0
+_admin_failures: List[float] = []
+
+
+def _admin_throttled() -> bool:
+    now = time.monotonic()
+    _admin_failures[:] = [t for t in _admin_failures if now - t < _ADMIN_FAIL_WINDOW]
+    return len(_admin_failures) >= _ADMIN_FAIL_LIMIT
+
+
 def _require_password(password: str) -> None:
-    if password != BALLOT_PASSWORD:
+    if _admin_throttled():
+        raise HTTPException(
+            status_code=429,
+            detail="Too many failed attempts. Try again in a few minutes.",
+        )
+    if not BALLOT_PASSWORD:
+        logger.warning("Admin password check refused: BALLOT_PASSWORD is not set.")
+        _admin_failures.append(time.monotonic())
         raise HTTPException(status_code=403, detail="Wrong password.")
+    if not hmac.compare_digest(password or "", BALLOT_PASSWORD):
+        _admin_failures.append(time.monotonic())
+        raise HTTPException(status_code=403, detail="Wrong password.")
+    _admin_failures.clear()
+
+
+def _is_admin(password: Optional[str]) -> bool:
+    """True when `password` is the admin password (constant-time compare,
+    and never true while the password is unset)."""
+    return bool(BALLOT_PASSWORD) and bool(password) and hmac.compare_digest(password, BALLOT_PASSWORD)
 
 
 def _render_page(title: str, body: str) -> HTMLResponse:
@@ -238,15 +294,13 @@ async def vote_results_data():
 
 @app.post("/vote/ballots")
 async def vote_ballots(password: str = Query(...)):
-    if password != BALLOT_PASSWORD:
-        raise HTTPException(status_code=403, detail="Wrong password.")
+    _require_password(password)
     return {"ballots": get_all_ballots()}
 
 
 @app.delete("/vote/ballot/{voter_name}")
 async def delete_ballot(voter_name: str, password: str = Query(...)):
-    if password != BALLOT_PASSWORD:
-        raise HTTPException(status_code=403, detail="Wrong password.")
+    _require_password(password)
     if not delete_ballot_by_name(voter_name):
         raise HTTPException(status_code=404, detail="Vote not found.")
     return {"deleted": voter_name}
@@ -278,7 +332,7 @@ async def create_vote_card(payload: CardSubmitRequest):
 async def remove_vote_card(card_id: int, key: Optional[str] = Query(None), password: Optional[str] = Query(None)):
     """A note is removed by the person who wrote it (the key their browser
     was given) or by the admin."""
-    done = delete_vote_card(card_id, owner_key=key, admin=password == BALLOT_PASSWORD)
+    done = delete_vote_card(card_id, owner_key=key, admin=_is_admin(password))
     if done is False:
         raise HTTPException(status_code=404, detail="Note not found.")
     if done is None:
@@ -550,10 +604,17 @@ async def reset_vote(password: str = Query(...), archive: bool = Query(True)):
     return summary
 
 
+PUBLIC_SETTINGS = ("voting_open", "suggestions_open")
+
+
 @app.get("/vote/settings")
 async def vote_settings():
-    """Public — Vote/Suggest tabs read this to reflect open/closed state."""
-    return get_settings()
+    """Public — Vote/Suggest tabs read this to reflect open/closed state.
+    Only the two public keys leave the server: the settings table also holds
+    internal one-shot flags, and whatever anyone stores there must not
+    become public by default."""
+    all_settings = get_settings()
+    return {k: all_settings.get(k, "") for k in PUBLIC_SETTINGS}
 
 
 class SettingRequest(BaseModel):
@@ -645,23 +706,3 @@ async def copy_history_round(
         raise HTTPException(status_code=500, detail="Could not copy that round.")
     logger.info(f"Copied round {round_id} to ballot: {result}")
     return result
-
-
-# ---------------------------------------------------------------------------
-# One-shot admin route — used once to import ballots+cards exported from Life.
-# Requires ADMIN_SEED_TOKEN env var. Idempotent: skips if any ballots exist.
-
-
-class SeedRequest(BaseModel):
-    ballots: list = []
-    cards: list = []
-
-
-@app.post("/_admin/seed")
-async def admin_seed(payload: SeedRequest, token: str = Query(...)):
-    if not ADMIN_SEED_TOKEN:
-        raise HTTPException(status_code=503, detail="Seeding disabled (ADMIN_SEED_TOKEN unset).")
-    if token != ADMIN_SEED_TOKEN:
-        raise HTTPException(status_code=403, detail="Wrong token.")
-    summary = seed_if_empty({"ballots": payload.ballots, "cards": payload.cards})
-    return summary

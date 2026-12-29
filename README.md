@@ -48,8 +48,7 @@ python3 -m unittest discover -p 'test_*.py' -v
 
 | Name | Purpose | Default |
 |---|---|---|
-| `BALLOT_PASSWORD` | Password to export ballots (`POST /vote/ballots`) and delete a vote | `bookclub2026` |
-| `ADMIN_SEED_TOKEN` | Token for one-shot `POST /_admin/seed` migration endpoint | unset (endpoint disabled) |
+| `BALLOT_PASSWORD` | Admin password: gates every admin route (ballot export, book edits, settings, reset, history edits). There is no default and no fallback in code; while it is unset the admin routes refuse (403) and the public site keeps working | unset (admin disabled until set) |
 | `DATABASE_URL` | Override DB URL (otherwise SQLite at `$RAILWAY_VOLUME_MOUNT_PATH/book_club.db`) | unset |
 | `BOOK_CLUB_DB_PATH` | Override SQLite path directly | unset |
 | `OPENROUTER_API_KEY` | Writes book descriptions (*Write it for me* in the admin book form). Also read from `Open_Router` / `OPEN_ROUTER`, which is what the Railway service actually uses. Unset = the button returns a plain "not set up" message | unset |
@@ -82,32 +81,9 @@ python3 -m unittest discover -p 'test_*.py' -v
 | POST | `/vote/history/{id}/copy?password=…` | password (copy that round's books onto the ballot) |
 | GET | `/vote/cards` | — |
 | POST | `/vote/cards` | — |
-| DELETE | `/vote/cards/{id}` | — |
+| DELETE | `/vote/cards/{id}` | the note's owner key, or the admin password |
 | POST | `/vote/ballots?password=…` | password |
 | DELETE | `/vote/ballot/{name}?password=…` | password |
 | GET | `/health` | — |
-| POST | `/_admin/seed?token=…` | token (one-shot migration) |
 
 On first boot after this feature deploys, the previously hardcoded 12-book list is seeded into the new `books` table so the round in progress keeps working unchanged.
-
-## One-shot migration from Life
-
-```bash
-# On Life side — export data (already done and saved in /tmp/bookclub-migrate/):
-curl -X POST "https://life-production-a332.up.railway.app/vote/ballots?password=bookclub2026" > ballots.json
-curl "https://life-production-a332.up.railway.app/vote/cards" > cards.json
-
-# On book-club side — POST to the new site:
-python3 -c "
-import json, urllib.request
-ballots = json.load(open('ballots.json'))['ballots']
-cards = json.load(open('cards.json'))['cards']
-body = json.dumps({'ballots': ballots, 'cards': cards}).encode()
-req = urllib.request.Request(
-    'https://<new-domain>/_admin/seed?token=<admin-token>',
-    data=body, method='POST',
-    headers={'Content-Type': 'application/json'},
-)
-print(urllib.request.urlopen(req).read().decode())
-"
-```

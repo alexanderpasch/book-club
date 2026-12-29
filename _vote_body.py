@@ -1555,7 +1555,7 @@ _BOOK_VOTE_BODY = """
           + '</div>'
         : '')
       + (inf.note ? '<p class="sh-p">' + _escHtml(inf.note) + '</p>' : '')
-      + (b.url ? '<a class="sh-link" href="' + _escHtml(b.url) + '" target="_blank" rel="noreferrer">More about it &rsaquo;</a>' : '')
+      + (b.url ? '<a class="sh-link" href="' + _escHtml(_safeUrl(b.url)) + '" target="_blank" rel="noreferrer">More about it &rsaquo;</a>' : '')
       + (BOOKS.length > 1 ? '<div class="sh-nav"><button id="shPrev">&lsaquo; Previous book</button></div>' : '');
     var sheet = document.getElementById("shBook");
     sheet.innerHTML = html;
@@ -2027,6 +2027,15 @@ _BOOK_VOTE_BODY = """
     return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   }
 
+  // Only http(s) addresses may become links. Escaping alone does not stop a
+  // javascript: address, and book/suggestion links come from submitters.
+  function _safeUrl(u) {
+    try {
+      var p = new URL(u, location.origin);
+      return (p.protocol === "http:" || p.protocol === "https:") ? p.href : "#";
+    } catch(e) { return "#"; }
+  }
+
   // Notes: anyone can leave one while the votes come in; only its writer
   // (this browser holds its key) or the admin can remove it.
   function _noteKeys() { try { return JSON.parse(localStorage.getItem("bc_note_keys") || "{}") || {}; } catch(e) { return {}; } }
@@ -2044,7 +2053,7 @@ _BOOK_VOTE_BODY = """
       + (isWaiting ? '<p class="nt-sub">Leave a note for the club while the votes come in.</p>' : '')
       + '<ul class="nt-list" id="ntList">' + (notes.length ? notes.map(function(n) {
           return '<li class="nt-i"><p>' + _escHtml(n.text) + '</p><div class="nt-by">' + _escHtml(n.author) + ' &middot; ' + when(n.created_at)
-            + (keys[n.id] ? ' <button class="nt-rm" data-id="' + n.id + '">Remove</button>' : '') + '</div></li>';
+            + ((keys[n.id] || _adminPw) ? ' <button class="nt-rm" data-id="' + n.id + '">Remove</button>' : '') + '</div></li>';
         }).join("") : '<li class="nt-none">No notes yet.</li>') + '</ul>'
       + '<div class="nt-form"><input type="text" id="ntName" placeholder="Your name" autocomplete="name" value="' + _escHtml(name) + '">'
       + '<textarea id="ntText" maxlength="280" placeholder="Your note"></textarea>'
@@ -2067,9 +2076,11 @@ _BOOK_VOTE_BODY = """
     });
     document.getElementById("ntList").addEventListener("click", async function(e) {
       var b = e.target.closest(".nt-rm"); if (!b) return;
-      if (!confirm("Remove your note?")) return;
+      if (!confirm("Remove this note?")) return;
       var k = _noteKeys();
-      var r = await fetch("/vote/cards/" + b.dataset.id + "?key=" + encodeURIComponent(k[b.dataset.id] || ""), { method: "DELETE" });
+      var q = k[b.dataset.id] ? "key=" + encodeURIComponent(k[b.dataset.id])
+                               : "password=" + encodeURIComponent(_adminPw);
+      var r = await fetch("/vote/cards/" + b.dataset.id + "?" + q, { method: "DELETE" });
       if (r.ok || r.status === 404) { delete k[b.dataset.id]; _saveNoteKeys(k); await initCarousel(isWaiting); }
     });
   }
@@ -2134,7 +2145,7 @@ _BOOK_VOTE_BODY = """
           +   '<div class="book-author">' + _escHtml(s.author)
           +     (s.suggested_by ? ' &mdash; suggested by ' + _escHtml(s.suggested_by) : '') + '</div>'
           +   (s.desc ? '<div class="book-desc open">' + _escHtml(s.desc) + '</div>' : '')
-          +   (s.url ? '<a class="book-link" href="' + _escHtml(s.url) + '" target="_blank" rel="noreferrer">Link</a>' : '')
+          +   (s.url ? '<a class="book-link" href="' + _escHtml(_safeUrl(s.url)) + '" target="_blank" rel="noreferrer">Link</a>' : '')
           + '</div>'
           + '</li>';
       }).join("");
